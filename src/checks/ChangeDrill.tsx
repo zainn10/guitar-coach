@@ -95,7 +95,8 @@ export function ChangeDrill({ from, to, seconds = 60, target, onFinish }: { from
     if (note) {
       setLast(note);
       if (note.kind !== 'clean') {
-        const key = `${note.chord}|${note.text}`;
+        // the same problem counts once, whether or not other things were also wrong that strum
+        const key = `${note.chord}|${note.text.replace(/ \(\+\d+ more\)$/, '')}`;
         const t = tally.current.get(key);
         tally.current.set(key, { n: (t?.n ?? 0) + 1, chord: note.chord, text: note.text.replace(/ \(\+\d+ more\)$/, ''), fix: note.fix });
       }

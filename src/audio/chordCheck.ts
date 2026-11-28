@@ -217,7 +217,11 @@ export function analyseChord(
     }
     // Most "own" overtones first (ties: lowest overtone first)
     cands.sort((a, b) => (b.dom - a.dom) || (a.h - b.h));
-    const alone = cands[0].dom >= 3;
+    // A string whose note is 2, 3 or 4 times another sounding string's note (an octave, a twelfth,
+    // two octaves) sits right on that string's overtones, so it can't be judged on its own.
+    // (E.g. the open B in the flamenco F shape is the low E's third overtone.)
+    const twin = sounding.some(o => o.string !== s.string && [2, 3, 4].some(k => Math.abs(1200 * Math.log2(f0 / (midiToFreq(o.midi) * k))) < 20));
+    const alone = cands[0].dom >= 3 && !twin;
     const use = alone && f0 < 110 ? cands.filter(c => c.dom >= 3).slice(0, 2) : cands.slice(0, 1);
     let ev = -99, bestH = use[0].h;
     for (const c of use) {
