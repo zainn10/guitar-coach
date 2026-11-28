@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { engine } from '../audio/engine';
-import { detectPitch, tunerReading, TunerReading, TunerSmoother } from '../audio/tuner';
+import { tunerReading, TunerReading, TunerSmoother, TunerTracker } from '../audio/tuner';
 import { OPEN_STRING_MIDI, midiToFreq, STRING_SHORT, STRING_LABEL, noteName, ordinal } from '../audio/notes';
 import { addPluck } from '../audio/synth';
 import { Card, MicGate, useStore, StopListening, useAutoOff } from '../ui';
@@ -29,23 +29,29 @@ function TunerBody() {
   const [reading, setReading] = useState<TunerReading | null>(null);
   const [cents, setCents] = useState(0);
   const lastHeard = useRef(0);
+  const tracker = useRef(new TunerTracker());
+  const [fading, setFading] = useState(false); // note has faded: keep showing the last reading
   const smoother = useRef(new TunerSmoother());
   const poke = useAutoOff(120000);
 
   useEffect(() => {
-    smoother.current.reset();
+    smoother.current.reset(); tracker.current.reset();
     const id = setInterval(() => {
-      const buf = engine.latest(4096);
-      const p = detectPitch(buf, engine.sampleRate);
+      const buf = engine.latest(8192);
+      const p = tracker.current.push(buf, engine.sampleRate, performance.now());
       if (p) {
         const r = tunerReading(p.freq, p.clarity, only);
-        setReading(r);
+        // a new string: start the needle afresh
+        setReading(prev => { if (prev && prev.string !== r.string) smoother.current.reset(); return r; });
         setCents(smoother.current.push(r.cents));
+        setFading(false);
         lastHeard.current = performance.now();
         poke();
-      } else if (performance.now() - lastHeard.current > 1500) {
-        setReading(null);
-        smoother.current.reset();
+      } else {
+        const quiet = performance.now() - lastHeard.current;
+        // hold the last reading for a few seconds after the note fades, then clear
+        if (quiet > 350) setFading(true);
+        if (quiet > 5000) { setReading(null); setFading(false); smoother.current.reset(); }
       }
     }, 50);
     return () => clearInterval(id);
@@ -54,6 +60,7 @@ function TunerBody() {
   const inTune = reading && Math.abs(cents) <= THRESHOLDS.tuner.inTuneCents;
   const close = reading && Math.abs(cents) <= THRESHOLDS.tuner.closeCents;
   const advice = !reading ? 'Pluck a string…'
+    : fading ? (inTune ? 'In tune ✓ (pluck again to check)' : `Last reading: ${cents < 0 ? 'too low, tighten (tune up)' : 'too high, loosen (tune down)'}. Pluck again.`)
     : inTune ? 'In tune'
       : cents < 0 ? 'Too low: tighten the string (tune up)' : 'Too high: loosen the string (tune down)';
 
@@ -71,7 +78,7 @@ function TunerBody() {
           <span className="big">{reading ? STRING_SHORT[reading.string] : '–'}</span>
           <span className="sub">{reading ? `${reading.stringLabel} string · ${noteName(OPEN_STRING_MIDI[reading.string])}` : 'Listening'}</span>
         </div>
-        <Needle cents={reading ? cents : null} />
+        <div className={fading ? 'tuner-held' : ''}><Needle cents={reading ? cents : null} /></div>
         <p className={`advice ${inTune ? 'good' : ''}`} aria-live="polite">{advice}</p>
         {reading && <p className="small muted center">{reading.freq.toFixed(1)} Hz · {cents > 0 ? '+' : ''}{cents.toFixed(0)} cents</p>}
         <div className="center-row"><StopListening label="Finished tuning: mic off" /></div>

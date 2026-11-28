@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Lesson, songById, THRESHOLDS, COURSE_ORDER, lessonById } from '../content';
 import { engine } from '../audio/engine';
-import { detectPitch, tunerReading } from '../audio/tuner';
+import { detectPitch, tunerReading, TunerTracker } from '../audio/tuner';
 import { useStrums } from '../audio/useStrums';
 import { analyseNoteSequence } from '../audio/stringCheck';
 import { OPEN_STRING_MIDI, STRING_SHORT, STRING_LABEL, noteName, ordinal } from '../audio/notes';
@@ -76,11 +76,12 @@ function TuningCheck({ onDone }: { onDone: Done }) {
   const [running, setRunning] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const streak = useRef<{ s: number; n: number }>({ s: 0, n: 0 });
+  const tracker = useRef(new TunerTracker());
   useEffect(() => {
     if (!running) return;
     const id = setInterval(() => {
       if (!engine.running) { setRunning(false); return; }
-      const p = detectPitch(engine.latest(4096), engine.sampleRate);
+      const p = tracker.current.push(engine.latest(8192), engine.sampleRate, performance.now());
       if (!p) return;
       const r = tunerReading(p.freq, p.clarity);
       setReading({ s: r.string, c: r.cents });
