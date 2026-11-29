@@ -29,7 +29,7 @@ export interface Song {
 }
 
 export interface TimingSettings { onTimeMs: number; slightlyOffMs: number; searchWindowBeats: number }
-export const DEFAULT_TIMING: TimingSettings = { onTimeMs: 150, slightlyOffMs: 350, searchWindowBeats: 1.5 };
+export const DEFAULT_TIMING: TimingSettings = { onTimeMs: 200, slightlyOffMs: 450, searchWindowBeats: 1.5 };
 
 export type BarStatus = 'green' | 'amber' | 'red';
 

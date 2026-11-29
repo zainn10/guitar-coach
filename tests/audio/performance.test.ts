@@ -89,7 +89,7 @@ describe('play-along with a strumming pattern and two chords in a bar', () => {
   it('spots a late change and a missing down-strum', () => {
     const { signal, downbeats } = makePatternTake(2, 4);
     const r = analyseTake({ signal, sampleRate: SR, song: patSong, downbeatFrames: downbeats, library });
-    expect(r.bars[1].status).toBe('red');
+    expect(r.bars[1].status).toBe('amber'); // half a beat late: still flagged, but 'a bit late' since timing was made more generous
     expect(r.bars[1].messages[0]).toMatch(/G → C change\): about half a beat late/);
     expect(r.bars[3].status).toBe('amber');
     expect(r.bars[3].messages.join(' ')).toMatch(/of 5 strums in the pattern/);

@@ -46,8 +46,8 @@
     "sharedMissingDb": 5.5
   },
   "timing": {
-    "onTimeMs": 150,
-    "slightlyOffMs": 350,
+    "onTimeMs": 200,
+    "slightlyOffMs": 450,
     "searchWindowBeats": 1.5
   },
   "onset": {
