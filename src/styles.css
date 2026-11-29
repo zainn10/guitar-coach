@@ -749,3 +749,10 @@ ul.keys { padding-left: 1.1em; display: grid; gap: 6px; }
 .cal-days { grid-template-rows: repeat(7, 15px); }
 .cal-week { grid-template-rows: repeat(7, 15px); }
 @media (min-width: 1100px) { .lesson-layout .jump-check { display: none; } }
+
+/* Photos with callouts */
+.photo-figure { margin: 0; }
+.photo-figure svg { width: 100%; height: auto; display: block; border-radius: 12px; background: var(--surface-2); }
+.photo-figure figcaption { margin-top: 8px; }
+.photo-credit { font-size: .72rem; color: var(--muted); margin: 4px 0 0; }
+.photo-credit a { color: inherit; }
