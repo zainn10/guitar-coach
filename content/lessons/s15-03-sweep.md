@@ -85,6 +85,8 @@ E|-----------------------|
 
 Now go down and back up: **3-2-1-2**, four notes per beat, then start the next group on the 3rd string. The pick goes **down** through 3-2-1, then **up** through 2 and on to the next 3, then down again: it only turns round at the 1st and 3rd strings.
 
+**Fingerstyle**: the thumb plays 3-2-1 (down), the index plays 2 and then the next group's 3 (up, as one movement: the index plucks the 2nd string, lands on the 3rd and carries on through it). So the first group is p-p-p-i and every group after it is i-p-p-i. If that feels clumsy at first, learn the notes as an ordinary arpeggio (p-i-m-i) and switch to the sweep once the shapes are automatic.
+
 ::tab bpm=50 per=4 title=Sweep_figure:_Am,_Dm,_Em,_Am_(two_groups_each)
 e|------8---------8---|-----5-------5--|-----7-------7--|------8---------8-----|
 B|---10---10---10---10|---6---6---6---6|---8---8---8---8|---10---10---10---10--|

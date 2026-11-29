@@ -37,7 +37,7 @@ checks:
     items:
       - "I can play all four licks from memory at 70 bpm."
       - "I made three different versions of Lick 1 (rhythm changed, ending changed, a note left out) and can play each on request."
-      - "I recorded two minutes of call-and-response over a 70 bpm click: question phrase, rest, answer phrase, rest. Listening back, my questions end on D, G or E and my answers end on A."
+      - "I recorded two minutes of call-and-response over a 70 bpm click: question phrase, rest, answer phrase, rest. Listening back, my questions end on D or G (or a held E) and my answers end on A."
 ---
 ## Why this matters
 
@@ -74,13 +74,13 @@ Ends on D. Hold that last note and add vibrato: it hangs in the air, waiting for
 ::tab bpm=70 per=2 title=Lick_3:_Bend_and_fall_(bend_7_up_to_9's_pitch)
 e|--------------|
 B|-----5--------|
-G|-7-9---7-5----|
+G|-7b9---7-5----|
 D|-----------7--|
 A|--------------|
 E|--------------|
 ::end
 
-Bend the 3rd string 7th fret up a whole step (the "9" shows the target pitch; don't pick it), then fall down to A. This uses the bend from the last lesson.
+Bend the 3rd string 7th fret up a whole step (`b`: the "9" shows the target pitch; don't pick it), then fall down to A. This uses the bend from the last lesson.
 
 ::tab bpm=70 per=2 title=Lick_4:_Low_growl
 e|----------|
@@ -95,7 +95,7 @@ Low and dark, landing on the lowest A of the box. Try it quieter and then louder
 
 ## Call and response
 
-In blues, gospel and folk music, a leader sings a line and the group answers. On guitar, you play both parts: a **question** phrase that ends on an unfinished note (D, G or E), then a rest, then an **answer** that ends on A.
+In blues, gospel and folk music, a leader sings a line and the group answers. On guitar, you play both parts: a **question** phrase that ends on an unfinished note (D or G; a held E works too, as it sounds open rather than finished), then a rest, then an **answer** that ends on A.
 
 Here is Lick 2 as the call and Lick 1 as the response, with the rhythm. Each lick is one bar, followed by a bar of rest:
 

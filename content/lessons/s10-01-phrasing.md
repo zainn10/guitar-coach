@@ -42,9 +42,9 @@ In Stage 5 you learned the A minor pentatonic box. Running up and down it is goo
 
 Index finger on the 5th fret for every string, ring finger on the 7th, little finger on the 8th. The roots (A) are on the 6th string 5th fret, the 4th string 7th fret and the 1st string 5th fret.
 
-Now the same box with **note names** instead of finger numbers. Tap any dot to hear it:
+Now the same box with **note names** instead of finger numbers. The roots (A) are orange. Tap any dot to hear it:
 
-::fretboard 6:5 6:8 5:5 5:7 4:5 4:7 3:5 3:7 2:5 2:8 1:5 1:8 names from=4 to=9
+::fretboard 6:5 6:8 5:5 5:7 4:5 4:7 3:5 3:7 2:5 2:8 1:5 1:8 names root=A from=4 to=9
 
 ## The four habits of good phrasing
 

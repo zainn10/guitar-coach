@@ -52,23 +52,23 @@ We'll use Andalusian Steps: **Am, G, Fmaj7, E**, one bar each, in A minor. You k
 
 ## Where the chord tones are (5th position)
 
-All four maps cover the same area of the neck (frets 4 to 8). Notice how many notes stay put from chord to chord, and how few move.
+All four maps cover the same area of the neck (frets 4 to 8). Each chord's root is orange. Notice how many notes stay put from chord to chord, and how few move.
 
 **Am** (A, C, E):
 
-::fretboard 6:5:A 6:8:C 5:7:E 4:7:A 3:5:C 2:5:E 1:5:A 1:8:C from=3 to=9
+::fretboard 6:5:A 6:8:C 5:7:E 4:7:A 3:5:C 2:5:E 1:5:A 1:8:C root=A from=3 to=9
 
 **G** (G, B, D):
 
-::fretboard 6:7:B 5:5:D 4:5:G 3:4:B 3:7:D 2:8:G 1:7:B from=3 to=9
+::fretboard 6:7:B 5:5:D 4:5:G 3:4:B 3:7:D 2:8:G 1:7:B root=G from=3 to=9
 
 **Fmaj7** (F, A, C, E):
 
-::fretboard 6:5:A 6:8:C 5:7:E 5:8:F 4:7:A 3:5:C 2:5:E 2:6:F 1:5:A 1:8:C from=3 to=9
+::fretboard 6:5:A 6:8:C 5:7:E 5:8:F 4:7:A 3:5:C 2:5:E 2:6:F 1:5:A 1:8:C root=F from=3 to=9
 
 **E** (E, G♯, B):
 
-::fretboard 6:7:B 5:7:E 4:6:G# 3:4:B 2:5:E 1:4:G# 1:7:B from=3 to=9
+::fretboard 6:7:B 5:7:E 4:6:G# 3:4:B 2:5:E 1:4:G# 1:7:B root=E from=3 to=9
 
 ## Guide-tone lines
 

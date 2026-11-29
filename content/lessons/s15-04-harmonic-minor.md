@@ -54,9 +54,9 @@ You met **harmonic minor** in Stage 6: the natural minor scale with its 7th note
 
 ## Two octaves in one position
 
-This is the full scale from the A on the 6th string (5th fret) to the A on the 1st string (5th fret). Finger numbers in the dots:
+This is the full scale from the A on the 6th string (5th fret) to the A on the 1st string (5th fret). Finger numbers in the dots, roots (A) in orange:
 
-::fretboard 6:5:1 6:7:3 6:8:4 5:5:1 5:7:3 5:8:4 4:6:2 4:7:3 3:4:1 3:5:2 3:7:4 2:5:2 2:6:3 1:4:1 1:5:2 from=3 to=9
+::fretboard 6:5:1:r 6:7:3 6:8:4 5:5:1 5:7:3 5:8:4 4:6:2 4:7:3:r 3:4:1 3:5:2 3:7:4 2:5:2 2:6:3 1:4:1 1:5:2:r from=3 to=9
 
 - 6th and 5th strings: index 5, ring 7, little 8. 4th string: middle 6 (the G♯), ring 7.
 - From the **3rd string** on, let the hand settle one fret lower: index on the 4th fret (B, and later G♯ on the 1st string).

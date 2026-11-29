@@ -28,18 +28,19 @@ checks:
       - { string: 1, fret: 5 }
   - type: notes
     title: "Harmonics coda"
-    label: "The four natural harmonics of the coda: 5th string 12th fret, 5th string 7th fret, 4th string 7th fret, 1st string 12th fret. (7th-fret harmonics are written as fret 19, the fret that sounds the same.)"
+    label: "The four natural harmonics of the coda: 5th string 12th fret, 5th string 7th fret, 4th string 7th fret, 1st string 12th fret. Play them all as harmonics; the app lists the 7th-fret ones as 'fret 19' only because that fretted note has the same pitch."
     notes:
       - { string: 5, fret: 12 }
       - { string: 5, fret: 19 }
       - { string: 4, fret: 19 }
       - { string: 1, fret: 12 }
   - type: pick
-    title: "Tremolo at 60 (the click falls on p and on m)"
+    title: "Tremolo at 60: four notes per click (p-a-m-i), the thumb on every click"
     strict: true
     chord: Am
     pattern: p5 a1 m1 i1 p4 a1 m1 i1
-    bpm: 120
+    bpm: 60
+    per: 4
     bars: 4
   - type: self
     title: "Performance recording"
@@ -98,7 +99,7 @@ The numbers on the diagram show the order. Pluck each one firmly near the bridge
 
 ## The tremolo
 
-Play the **Tremolo Study** from the tremolo lesson at **60 bpm**, four notes per click. The timing check clicks at 120 bpm, so the click lands on every second note (p and m), exactly as in the tremolo lesson but faster.
+Play the **Tremolo Study** from the tremolo lesson at **60 bpm**, four notes per click. The timing check clicks at 60 bpm and listens for four evenly spaced notes per click, with the thumb on the click, exactly as in the tremolo lesson but faster.
 
 ::metronome bpm=60
 
@@ -111,7 +112,7 @@ Play the **Tremolo Study** from the tremolo lesson at **60 bpm**, four notes per
 
 ::tip Nerves make you rush. In your recorded performances, aim to play slightly *slower* than in practice and enjoy the long notes.
 
-::trouble plateau
+::trouble uneven-tremolo squeaky-shifts plateau
 
 ## Where next
 

@@ -59,7 +59,7 @@ You need something to play over. The simplest backing is you: put your phone on 
 
 A **target note** is a note you aim to land on, usually on beat 1 of a bar. The safest target is the **root** of the chord. In box 1 all three are close together:
 
-::fretboard 6:5:A 4:7:A 1:5:A 5:5:D 3:7:D 5:7:E 2:5:E from=4 to=9
+::fretboard 6:5:A 4:7:A 1:5:A 5:5:D 3:7:D 5:7:E 2:5:E root=A from=4 to=9
 
 - A7 bars: aim for **A** (4th string 7th fret, or 1st string 5th fret).
 - D7 bars: aim for **D** (3rd string 7th fret).
@@ -83,7 +83,7 @@ Now improvise properly, using everything from this stage, but follow one rule: *
 ## Extra flavour
 
 - **The blues curl**: over A7, bend the 3rd string 5th fret (C) up just a little, a quarter to a half step. That's the "between major and minor" sound of the blues.
-- **Mix in major pentatonic** over the A7 bars (index at the 2nd fret, from the last-but-one lesson) for a sweeter sound, then go back to minor.
+- **Mix in major pentatonic** over the A7 bars (index at the 2nd fret, from lesson 4 of this stage) for a sweeter sound, then go back to minor.
 - **Use your licks**: a question in bars 1 to 2, the answer in bars 3 to 4.
 
 ## Practice routine (about 20 minutes)

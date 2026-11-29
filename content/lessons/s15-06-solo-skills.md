@@ -62,9 +62,9 @@ Everything you learned in A minor moves **up two frets** to B minor. Box 1 at th
 
 ::scale bm-pentatonic
 
-Box 2, index at the 9th fret (the A minor box 2 shape, up two frets):
+Box 2, index at the 9th fret (the A minor box 2 shape, up two frets; roots, B, in orange):
 
-::fretboard 6:10:2 6:12:4 5:9:1 5:12:4 4:9:1 4:12:4 3:9:1 3:11:3 2:10:2 2:12:4 1:10:2 1:12:4 from=8 to=13
+::fretboard 6:10:2 6:12:4 5:9:1 5:12:4 4:9:1:r 4:12:4 3:9:1 3:11:3 2:10:2 2:12:4:r 1:10:2 1:12:4 from=8 to=13
 
 Join them with the slide you know: 3rd string, 9 to 11 (ring finger).
 
@@ -72,7 +72,7 @@ Join them with the slide you know: 3rd string, 9 to 11 (ring finger).
 
 Over Bm, G, D and Em, B minor pentatonic (B D E F♯ A) works well. Over the **F♯ chord**, its A clashes with the chord's A♯. Switch to **B harmonic minor** there: the scale you learned last-but-one lesson, moved up two frets.
 
-::fretboard 6:7:1 6:9:3 6:10:4 5:7:1 5:9:3 5:10:4 4:8:2 4:9:3 3:6:1 3:7:2 3:9:4 2:7:2 2:8:3 1:6:1 1:7:2 from=5 to=11
+::fretboard 6:7:1:r 6:9:3 6:10:4 5:7:1 5:9:3 5:10:4 4:8:2 4:9:3:r 3:6:1 3:7:2 3:9:4 2:7:2 2:8:3 1:6:1 1:7:2:r from=5 to=11
 
 The A♯s are on the **4th string 8th fret** and the **1st string 6th fret**. Over F♯, aim for A♯; when Bm comes back, let it rise to B.
 
@@ -111,13 +111,13 @@ E|------------------|
 ::tab bpm=60 per=1 title=Original_lick:_slide_in,_bend,_release,_land_on_B
 e|---------------|
 B|---------------|
-G|-7-9-11-9-7----|
+G|-7/9b11r9-7----|
 D|------------9--|
 A|---------------|
 E|---------------|
 ::end
 
-Slide from 7 to 9, bend 9 up a whole step (the 11 shows the target pitch, don't pick it), release back to 9, then 7, and land on B (4th string 9th fret) with vibrato.
+Slide from 7 to 9 (`/`), bend 9 up a whole step (`b`: the 11 shows the target pitch, don't pick it), release back to 9 (`r`), then 7, and land on B (4th string 9th fret) with vibrato.
 
 ::warn Nylon strings resist big bends. If a whole step won't reach the pitch, use a slide to the target note instead, as many players do on acoustic guitars, and keep building bend strength gradually.
 

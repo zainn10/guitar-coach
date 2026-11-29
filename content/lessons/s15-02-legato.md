@@ -7,7 +7,7 @@ summary: Long hammer-on and pull-off runs that sound smooth and even, with the l
 skills: [skill:legato]
 checks:
   - type: notes
-    label: "The Falling line, slurred (pluck only the first note on each string). If the app misses a slurred note, it was too quiet: that's the thing to fix."
+    label: "The Falling line, slurred (pluck only the first note on each string). If the app shows a \"?\" on a slurred note, it was too quiet: that's the thing to fix."
     notes:
       - { string: 1, fret: 8 }
       - { string: 1, fret: 7 }
@@ -42,25 +42,25 @@ On a nylon guitar, slurred notes fade more quickly than on an electric. So the w
 ::tab bpm=70 per=4 title=Trill_on_the_3rd_string_(pluck_the_first_note_only)
 e|------------------|
 B|------------------|
-G|-5-7-5-7-5-7-5-7--|
+G|-5h7p5h7p5h7p5h7--|
 D|------------------|
 A|------------------|
 E|------------------|
 ::end
 
-Pluck once, then hammer 5 to 7, pull 7 to 5, hammer, pull... Keep it going as long as it stays even. Then swap fingers: index and little finger (5 to 8), then middle and little (6 to 8). Ten seconds each, rest, repeat.
+Pluck once, then hammer 5 to 7, pull 7 to 5, hammer, pull... (`h` = hammer-on, `p` = pull-off in the tabs.) Keep it going as long as it stays even. Then swap fingers: index and little finger (5 to 8), then middle and little (6 to 8). Ten seconds each, rest, repeat.
 
 ## Exercise 2: pentatonic pull-offs
 
 Box 1 coming down, two notes per string: pluck the higher note, pull off to the lower one.
 
 ::tab bpm=70 per=2 title=Box_1_pull-offs_(pluck,_pull)
-e|-8-5----------------------|
-B|-----8-5------------------|
-G|---------7-5--------------|
-D|-------------7-5----------|
-A|-----------------7-5------|
-E|---------------------8-5--|
+e|-8p5----------------------|
+B|-----8p5------------------|
+G|---------7p5--------------|
+D|-------------7p5----------|
+A|-----------------7p5------|
+E|---------------------8p5--|
 ::end
 
 And going up with hammer-ons: pluck the lower note, hammer the higher one.
@@ -70,9 +70,9 @@ And going up with hammer-ons: pluck the lower note, hammer the higher one.
 Three-note groups make legato flow even more. We add two notes to the pentatonic, **B and F**, which turns it into the full **A natural minor** scale (A B C D E F G). Fingers in this position: index on the 5th fret, middle on the 6th, ring on the 7th, little on the 8th.
 
 ::tab bpm=70 per=3 title=The_Falling_line_(original)
-e|-8-7-5--------------|
-B|-------8-6-5--------|
-G|-------------7-5----|
+e|-8p7p5--------------|
+B|-------8p6p5--------|
+G|-------------7p5----|
 D|-----------------7--|
 A|--------------------|
 E|--------------------|
@@ -85,10 +85,10 @@ E|--------------------|
 For a pull-off from the little finger to the ring finger, **both** must be down before you start: little on 8, ring on 7, index on 5. Then each pull-off reveals the next note.
 
 ::tab bpm=70 per=2 title=The_Rising_line_(original)
-e|---------------5-7-8--|
-B|---------5-6-8--------|
-G|-----5-7--------------|
-D|-5-7------------------|
+e|---------------5h7h8--|
+B|---------5h6h8--------|
+G|-----5h7--------------|
+D|-5h7------------------|
 A|----------------------|
 E|----------------------|
 ::end
@@ -117,6 +117,6 @@ Pluck the first note on each string and hammer the rest: G A, C D, E F G, A B C.
 
 ## Your mastery check
 
-The microphone listens to the Falling line played legato. Because the app only counts clear notes, a slurred note that's too quiet will be missed, which makes this a real test of strong, even slurs. The self-check covers evenness and speed, judged from your recording.
+The microphone listens to the Falling line played legato. The app follows the pitch through hammer-ons and pull-offs, but a slurred note that's too quiet shows as "?", which makes this a real test of strong, even slurs. The self-check covers evenness and speed, judged from your recording.
 
 Next: **sweep picking**, a different way to play fast arpeggios.

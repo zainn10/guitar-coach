@@ -69,13 +69,13 @@ A **release** is a bend played backwards: bend up, then lower the string back do
 ::tab bpm=60 per=1 title=Bend_and_release_(7_up_to_9's_pitch,_then_back_to_7),_then_land_on_A
 e|------------|
 B|------------|
-G|-7-9-7-5----|
+G|-7b9r7-5----|
 D|---------7--|
 A|------------|
 E|------------|
 ::end
 
-- Pick once. Bend up to E, hold for a beat, then let it fall back to D over two beats.
+- Pick once. Bend up to E, hold for a beat, then let it fall back to D over two beats. In the tab, `b` means bend up to the pitch of the next number (don't pick it) and `r` means release back down.
 - Keep pressing down the whole time; if you relax, the note dies.
 - **Pre-bend**: bend the string up *before* you pick it, then pick and release. It sounds like a note falling from above. Try it once you can hit the target reliably.
 
@@ -89,7 +89,7 @@ Rock-style vibrato is a series of **tiny bends**: push the string up a little an
 
 ::tab bpm=60 per=1 title=Vibrato_note:_2nd_string_8th_fret_(G)
 e|----|
-B|-8--|
+B|-8~~|
 G|----|
 D|----|
 A|----|

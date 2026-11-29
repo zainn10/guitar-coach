@@ -62,11 +62,11 @@ Compare with **A minor pentatonic = A C D E G**. Both start on A, but the major 
 
 Take your box 1 shape and **slide it down three frets**, so your index finger is on the **2nd fret**. That's A major pentatonic.
 
-::fretboard 6:2:1 6:5:4 5:2:1 5:4:3 4:2:1 4:4:3 3:2:1 3:4:3 2:2:1 2:5:4 1:2:1 1:5:4 from=1 to=6
+::fretboard 6:2:1 6:5:4:r 5:2:1 5:4:3 4:2:1 4:4:3 3:2:1:r 3:4:3 2:2:1 2:5:4 1:2:1 1:5:4:r from=1 to=6
 
-The same shape with note names:
+The same shape with note names (roots in orange):
 
-::fretboard 6:2 6:5 5:2 5:4 4:2 4:4 3:2 3:4 2:2 2:5 1:2 1:5 names from=1 to=6
+::fretboard 6:2 6:5 5:2 5:4 4:2 4:4 3:2 3:4 2:2 2:5 1:2 1:5 names root=A from=1 to=6
 
 - In the minor box the root A was under your **index** finger (6th string, 5th fret).
 - In the major box the root A is under your **little** finger (6th string, 5th fret) and also on the 3rd string 2nd fret and the 1st string 5th fret.
@@ -101,9 +101,9 @@ Fingers: index on every 2nd-fret note, ring on the 4th fret, little on the 5th.
 
 ## Bonus: open-position G major pentatonic
 
-Move the box 1 shape all the way down to the nut, so the open strings take the place of your index finger. That gives **E minor pentatonic** (E G A B D), and those are exactly the notes of **G major pentatonic** (G A B D E): same notes, different home. Play it over Campfire Four (G, Em, C, D) and land on G (3rd string open, or 6th string 3rd fret).
+Move the box 1 shape all the way down to the nut, so the open strings take the place of your index finger. That gives **E minor pentatonic** (E G A B D), and those are exactly the notes of **G major pentatonic** (G A B D E): same notes, different home. Play it over Campfire Four (G, Em, C, D) and land on G (3rd string open, or 6th string 3rd fret; the orange dots).
 
-::fretboard 6:0:o 6:3:3 5:0:o 5:2:2 4:0:o 4:2:2 3:0:o 3:2:2 2:0:o 2:3:3 1:0:o 1:3:3 from=0 to=5
+::fretboard 6:0:o 6:3:3:r 5:0:o 5:2:2 4:0:o 4:2:2 3:0:o:r 3:2:2 2:0:o 2:3:3 1:0:o 1:3:3:r from=0 to=5
 
 ::song campfire-four
 

@@ -73,7 +73,7 @@ The same scale in notation (Stage 8): notice how notes on the staff stay in orde
 When the **same finger** plays the last note before a shift and the first note after it, it can **slide along the string** to guide the hand, keeping light contact (not full pressure) so you don't hear a slide.
 
 1. **Bar 1, in V position**: A (1st string, 5th fret) with the **index**, B with the ring finger (7th fret), C with the little finger (8th fret).
-2. **Bar 2**: A again with the **index**. Now the shift: release the pressure, let the index slide lightly from the 5th to the 7th fret, and press again for B. The whole hand comes with it into **VII position**. Then C (middle, 8th fret) and D (little finger, 10th fret).
+2. **Bar 2**: A again with the **index**. Now the shift: release the pressure, let the index slide lightly from the 5th to the 7th fret, then press again and pluck B. The whole hand comes with it into **VII position**. Then C (middle, 8th fret) and D (little finger, 10th fret).
 3. **Bar 3, back down**: C (middle, 8th), B (index, 7th), then the index **guides** back to the 5th fret for A, and you're in V position again.
 
 ::tab bpm=60 per=1 title=Guide-finger_shifts_(V_to_VII_and_back)

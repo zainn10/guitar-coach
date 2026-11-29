@@ -47,7 +47,7 @@ Your second goal piece is a famous **saxophone riff**, played on guitar, over th
 
 ::chord Dm7 Gm7 Bbmaj7 A7
 
-**Dm7, Gm7, B♭maj7, A7**, one bar each. The A7 is the V chord of D minor and contains **C♯**, the D harmonic-minor leading tone (like G♯ in A minor two lessons ago).
+**Dm7, Gm7, B♭maj7, A7**, one bar each. The A7 is the V chord of D minor and contains **C♯**, the D harmonic-minor leading tone (like G♯ in A minor in the harmonic minor lesson).
 
 ::song careless-whisper
 
@@ -57,9 +57,9 @@ Strum it at full tempo for the first check, and record it as your backing.
 
 The notes of D minor: **D E F G A B♭ C**. In 5th position (index on the 5th fret, one finger per fret), they're all under your hand:
 
-::fretboard 6:5:1 6:6:2 6:8:4 5:5:1 5:7:3 5:8:4 4:5:1 4:7:3 4:8:4 3:5:1 3:7:3 2:5:1 2:6:2 2:8:4 1:5:1 1:6:2 1:8:4 from=4 to=9
+::fretboard 6:5:1 6:6:2 6:8:4 5:5:1:r 5:7:3 5:8:4 4:5:1 4:7:3 4:8:4 3:5:1 3:7:3:r 2:5:1 2:6:2 2:8:4 1:5:1 1:6:2 1:8:4 from=4 to=9
 
-- Roots (D): the **5th string 5th fret** and the **3rd string 7th fret**.
+- Roots (D, orange): the **5th string 5th fret** and the **3rd string 7th fret**.
 - The C♯ for the A7 bar: **3rd string 6th fret** (middle finger).
 - Notice that this is the A natural minor position from the legato lesson, with B♭ instead of B: same place, different key.
 
@@ -113,9 +113,9 @@ C-A, B♭-G, A-F, G-E, F-D, E-C♯, D. Thirds sound more like a melody than stra
 5. **Dynamics**: let a run get slightly louder as it falls, then play the landing note softly but held. Contrast is what makes it sound like a voice.
 
 ::tab bpm=60 per=1 title=Phrasing_study:_scoop_into_D,_long_A,_fall_away_(original)
-e|---------5-3--|
+e|---------5\3--|
 B|-------5------|
-G|-6-7-5--------|
+G|-6/7-5--------|
 D|--------------|
 A|--------------|
 E|--------------|

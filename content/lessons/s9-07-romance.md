@@ -27,6 +27,7 @@ checks:
     pattern: pa m i a m i a m i
     bpm: 50
     per: 3
+    beats: 3
     bars: 4
   - type: self
     title: "Romance, bars 1-8"

@@ -213,7 +213,7 @@ function NotesCheck({ check, onDone }: { check: Extract<Check, { type: 'notes' }
 function PickCheck({ check, onDone }: { check: Extract<Check, { type: 'pick' }>; onDone: Done }) {
   // Picking patterns run continuously in eighth notes: one pluck on every half-beat.
   const steps = parsePicking(check.pattern, check.chord);
-  const song = songFrom('pick', Array(check.bars ?? 4).fill(check.chord), check.bpm, 'D'.repeat(4 * (check.per ?? 2)), false);
+  const song = songFrom('pick', Array(check.bars ?? 4).fill(check.chord), check.bpm, 'D'.repeat((check.beats ?? 4) * (check.per ?? 2)), false, check.beats ?? 4);
   return (
     <div>
       <p className="mono">{steps.map(st => st.map(n => n.finger).join('+')).join(' ')}</p>

@@ -49,7 +49,7 @@ Clap it first: "**taaa**-ta **TA** ta | taaa-ta **TA** ta".
 
 ## The music
 
-Read the rhythm from the notation; the tab gives the frets (the tab's Play button plays the notes evenly, without the dotted rhythm).
+Read the rhythm from the notation; the tab gives the frets (the tab's Play button plays the notes evenly, without the dotted rhythm). The slanted lines in the tab mark the three slides (up, down, and up again), explained below.
 
 ::staff title=Mazurka_(original) bpm=66 time=3/4 key=Em
 | B5/e. C6/s B5/q E6/q | E6/h B5/q | A5/e. B5/s A5/q F#5/q | D#6/h B5/q | C6/e. D6/s C6/q A5/q | B5/e. C6/s B5/q G5/q | F#5/e. G5/s A5/q D#6/q | E6/h. |
@@ -57,7 +57,7 @@ v2: | E3/h. | E3/h. | B4/h. | B4/h. | A3/h. | E3/h. | B4/h. | E3/h. |
 ::end
 
 ::tab bpm=66 per=2 title=Mazurka,_bars_1-4
-e|-7--8--7--12-|-12-7--|-5--7--5--2--|-11-7--|
+e|-7--8--7/12--|-12\7--|-5--7--5--2--|-11-7--|
 B|-------------|-------|-0-----------|-0-----|
 G|-------------|-------|-------------|-------|
 D|-------------|-------|-------------|-------|
@@ -66,7 +66,7 @@ E|-0-----------|-0-----|-------------|-------|
 ::end
 
 ::tab bpm=66 per=2 title=Mazurka,_bars_5-8
-e|-8--10-8--5--|-7--8--7--3--|-2--3--5--11-|-12-|
+e|-8--10-8--5--|-7--8--7--3--|-2--3--5--11/|-12-|
 B|-------------|-------------|-0-----------|----|
 G|-------------|-------------|-------------|----|
 D|-------------|-------------|-------------|----|

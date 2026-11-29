@@ -19,10 +19,11 @@ checks:
       - { string: 1, fret: 1 }
       - { string: 1, fret: 0 }
   - type: pick
-    title: "The Andantino arpeggio in time (the clicks count in fours; just keep the six-note p-i-m-a-m-i pattern flowing evenly, two notes per click)"
+    title: "The Andantino arpeggio in time (3/4: one p-i-m-a-m-i group per bar, two notes per click)"
     chord: C
     pattern: p i m a m i
     bpm: 80
+    beats: 3
     bars: 4
   - type: self
     title: "A singing melody"

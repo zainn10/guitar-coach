@@ -61,10 +61,10 @@ checks:
     semitones: 2
     times: 4
   - type: bend
-    title: "Whole-step bend in box 2: A up to B"
-    string: 2
-    fret: 10
-    semitones: 2
+    title: "Half-step bend in tune: C up to C♯"
+    string: 1
+    fret: 8
+    semitones: 1
     times: 3
   - type: song
     strict: true
@@ -86,7 +86,7 @@ This checkpoint proves the lead track is solid before you move on. It's stricter
 ## What you'll show
 
 1. **The map**: a short quiz, then two boxes the app listens to (box 2, and boxes 5 and 4 joined).
-2. **Bends in tune**: whole-step bends in box 1 and box 2, held at the target pitch.
+2. **Bends in tune**: the whole-step bend (D to E) and the half-step bend (C to C♯) from the bends lesson, held at the target pitch.
 3. **The form**: the 12-bar strummed solidly at 80 bpm.
 4. **Improvising**: three choruses over your own backing, judged honestly from a recording.
 
@@ -104,7 +104,8 @@ A|-------------------3-0------|
 E|-----------------------3-0--|
 ::end
 
-- **Bends**: target first. Play the note two frets up, then bend to match it. The new one here is the **2nd string 10th fret** (A), bent up to B, in box 2. It's harder on nylon than the 3rd string, so warm up with the 3rd-string bend first.
+- **Bends**: target first. Play the target note (two frets up for a whole step, one fret up for a half step), then bend to match it. Both bends are the ones you practised in lesson 5; nothing new is tested here.
+- **Optional extra**: in box 2, try bending the **2nd string 10th fret** (A) up towards B. On nylon a full whole step there is hard work, so it isn't part of the check; in your solos, sliding up to the 12th fret (B) is a fine substitute.
 - **Blues**: one note per bar, then approach notes, then two-on-two-off, as in the last lesson.
 
 ::scale am-pentatonic
