@@ -17,7 +17,19 @@ export function Chords({ sub }: { sub?: string }) {
   const soFar = chordsSoFar(d);
   const known = knownChords(d);
   const taught = CHORDS.filter(c => LESSONS.some(l => l.chords.includes(c.id)));
+  const [q, setQ] = useState('');
+  const [show, setShow] = useState<'all' | 'mine' | 'work' | 'locked'>('all');
   if (sub) return <ChordDetail id={sub} />;
+  const needsWork = (id: string) => soFar.includes(id) && (d.items[`chord:${id}`]?.strength ?? 0) < 0.75;
+  const matches = (c: typeof taught[number]) => {
+    const text = `${c.id} ${chordSymbol(c.id)} ${c.name}`.toLowerCase();
+    if (q && !q.toLowerCase().split(/\s+/).every(w => text.includes(w))) return false;
+    if (show === 'mine') return soFar.includes(c.id);
+    if (show === 'work') return needsWork(c.id);
+    if (show === 'locked') return !soFar.includes(c.id);
+    return true;
+  };
+  const list = taught.filter(matches);
   // learned and current chords first, then the rest in the order the course teaches them
   const stageOf = (id: string) => LESSONS.find(l => l.chords.includes(id))?.stage ?? 9;
   const orderOf = (id: string) => { const i = LESSONS.findIndex(l => l.chords.includes(id)); return i < 0 ? 999 : i; };
@@ -32,9 +44,18 @@ export function Chords({ sub }: { sub?: string }) {
           <button role="radio" aria-checked={settings.diagramView === 'player'} className={settings.diagramView === 'player' ? 'on' : ''} onClick={() => store.setSettings({ diagramView: 'player' })}>Player's view</button>
         </div>
       </header>
+      <div className="row wrap lib-filter">
+        <input className="search" type="search" placeholder="Find a chord, e.g. Am, F, seventh" value={q} onChange={e => setQ(e.target.value)} aria-label="Find a chord" />
+        <div className="seg" role="radiogroup" aria-label="Which chords">
+          {([['all', 'All'], ['mine', 'Learned & learning'], ['work', 'Needs work'], ['locked', 'Coming later']] as const).map(([id, label]) => (
+            <button key={id} role="radio" aria-checked={show === id} className={show === id ? 'on' : ''} onClick={() => setShow(id)}>{label}</button>
+          ))}
+        </div>
+      </div>
       <FingerLegend />
+      {!list.length && <p className="muted">No chords match. {show === 'work' ? 'Nothing needs work right now. Nice!' : 'Try a different search.'}</p>}
       <div className={`chord-grid view-${settings.diagramView}`}>
-        {[...taught].sort((a, b) => rank(a.id) - rank(b.id)).map(c => {
+        {[...list].sort((a, b) => rank(a.id) - rank(b.id)).map(c => {
           const open = soFar.includes(c.id);
           const lesson = LESSONS.find(l => l.chords.includes(c.id));
           return open ? (

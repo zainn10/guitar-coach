@@ -33,6 +33,19 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
   const { settings } = useStore();
   const [phase, setPhase] = useState<'idle' | 'running' | 'analysing' | 'demo'>('idle');
   const stopDemo = useRef<() => void>(() => {});
+  // Big screen: the play-along fills the screen, readable from across the room
+  const box = useRef<HTMLDivElement>(null);
+  const [big, setBig] = useState(false);
+  useEffect(() => {
+    const onFs = () => { if (!document.fullscreenElement) setBig(false); };
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
+  const toggleBig = async () => {
+    if (big) { setBig(false); if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); return; }
+    setBig(true);
+    await box.current?.requestFullscreen?.().catch(() => {});
+  };
   const stopGuide = useRef<() => void>(() => {});
   const [pos, setPos] = useState<{ bar: number; beat: number } | null>(null);
   const [flash, setFlash] = useState(0);
@@ -153,7 +166,7 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
   const strums = barStrums(song, curBar).strums;
 
   return (
-    <div className={`take-runner ${compact ? 'compact' : ''}`}>
+    <div ref={box} className={`take-runner ${compact ? 'compact' : ''} ${big ? 'stage-mode' : ''}`}>
       <ol className="bar-strip" aria-label="Bars">
         {sequence.slice(0, 16).map((bi, i) => (
           <li key={i} className={`${running && !counting && i === k ? 'now' : ''} ${live[i] ? `s-${live[i].status}` : ''}`} title={live[i] ? barVerdict(live[i]).word : undefined}><span className="bar-no">{bi + 1}</span>{chordText(song.bars[bi])}</li>
@@ -163,7 +176,7 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
         <div className="stage">
           <div className="stage-main">
             <p className="stage-label">{demoing ? (counting ? 'Example: count-in' : 'Example: listen') : counting ? 'Get ready' : running ? 'Now' : 'First chord'}</p>
-            <ChordDiagram chord={chordById(curChord)} view={settings.diagramView} width={compact ? 190 : 230} />
+            <ChordDiagram chord={chordById(curChord)} view={settings.diagramView} width={big ? 400 : compact ? 190 : 230} />
           </div>
           <div className="stage-side">
             <div className={`beats ${counting ? 'countin' : ''}`}>
@@ -182,14 +195,15 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
                 return <><span className={`lv-word s-${live[lastLive].status}`}>Bar {sequence[lastLive] + 1}: {v.word}</span><span className="lv-detail small">{v.detail}</span></>;
               })()}
             </div>
-            {next && running && !counting && !demoing && <div className="next"><p className="stage-label">Next</p><ChordDiagram chord={chordById(next)} view={settings.diagramView} width={130} /></div>}
+            {next && running && !counting && !demoing && <div className="next"><p className="stage-label">Next</p><ChordDiagram chord={chordById(next)} view={settings.diagramView} width={big ? 220 : 130} /></div>}
           </div>
         </div>
       )}
       <div className="row wrap">
         {phase === 'running'
-          ? <button className="btn big stop" onClick={() => cancel.current()}>Stop (mic off)</button>
-          : <button className="btn primary big" onClick={start} disabled={phase === 'analysing'}>{phase === 'analysing' ? 'Checking…' : startLabel}</button>}
+          ? <button data-pedal="go" data-pedal-prio="2" className="btn big stop" onClick={() => cancel.current()}>Stop (mic off)</button>
+          : <button data-pedal="go" data-pedal-prio="2" className="btn primary big" onClick={start} disabled={phase === 'analysing'}>{phase === 'analysing' ? 'Checking…' : startLabel}</button>}
+        <button className="btn" onClick={toggleBig} title="Fill the screen so you can read it from further away">{big ? '⤡ Normal size' : '⛶ Big screen'}</button>
         {phase !== 'running' && <button className="btn big fixed-w-demo" onClick={demo} disabled={phase === 'analysing'}>{demoing ? '■ Stop example' : '▶ Hear how it should sound'}</button>}
         <span className="small muted"><MicIcon on={phase === 'running'} /> {phase === 'running' ? 'Microphone on for this take.' : 'Mic switches on for the take only.'}</span>
       </div>

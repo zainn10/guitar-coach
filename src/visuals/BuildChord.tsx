@@ -51,8 +51,8 @@ export function BuildChord({ chord, onDone, width = 280 }: { chord: ChordShape; 
         </ol>
         <div className="row wrap build-controls">
           <button className="btn bc-fixed" onClick={() => setPlaying(v => !v)} aria-label={playing ? 'Pause the animation' : 'Play the animation'}>{playing ? '❚❚ Pause' : '▶ Animate'}</button>
-          <button className="btn" disabled={phase === 0} onClick={() => go(phase === FULL ? n : phase - 1)}>Back</button>
-          <button className="btn bc-fixed-wide" onClick={() => { if (phase >= FULL) { go(0); onDone?.(); } else go(phase + 1); }}>{phase >= FULL ? 'From the start' : 'Next finger'}</button>
+          <button data-pedal="back" className="btn" disabled={phase === 0} onClick={() => go(phase === FULL ? n : phase - 1)}>Back</button>
+          <button data-pedal="go" data-pedal-prio="1" className="btn bc-fixed-wide" onClick={() => { if (phase >= FULL) { go(0); onDone?.(); } else go(phase + 1); }}>{phase >= FULL ? 'From the start' : 'Next finger'}</button>
           <button className="btn" onClick={() => playChord(chord)}>▶ Hear it</button>
         </div>
         {/* every step's text sits in the same spot; only the current one is visible */}

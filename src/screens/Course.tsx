@@ -145,7 +145,7 @@ function LessonAside({ lesson, passed, next }: { lesson: NonNullable<ReturnType<
           <ul className="la-checks">{lesson.checks.map((c, k) => <li key={k} className={lp?.checks?.[k] ? 'done' : ''}>{lp?.checks?.[k] ? '✓' : '○'} {c.title ?? CHECK_NAMES[c.type]}</li>)}</ul>
           {passed
             ? (nextLesson ? <a className="btn primary" href={`#lesson/${nextLesson.id}`}>Next: {nextLesson.title} →</a> : <p className="small">Course complete!</p>)
-            : <button className="btn primary" data-pedal="go" onClick={() => document.getElementById('lesson-check')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Go to the check ↓</button>}
+            : <button className="btn primary" data-pedal="go" data-pedal-prio="0" onClick={() => document.getElementById('lesson-check')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Go to the check ↓</button>}
         </div>
       )}
       {lesson.chords.length > 0 && (

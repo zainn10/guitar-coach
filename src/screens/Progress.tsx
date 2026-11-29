@@ -9,6 +9,7 @@ import { songById } from '../content';
 import { Card, useStore } from '../ui';
 import { labelFor, practiceHref } from './Today';
 import { GoalReadiness } from './Goals';
+import { WeekSummary, PracticeCalendar } from './WeekViews';
 
 export const minutesOn = (d: Data, day: string) => Math.round(practiceOn(d, day) / 60);
 
@@ -49,6 +50,9 @@ export function Progress() {
         <div className="stat"><span className="big-num">{knownChords(d).length}</span><span className="small muted">chords learned</span></div>
         <div className="stat"><span className="big-num">{Object.values(d.lessons).filter(l => l.status === 'passed').length}</span><span className="small muted">lessons passed</span></div>
       </div>
+
+      <WeekSummary d={d} />
+      <PracticeCalendar d={d} />
 
       <Card title="Practice time, last 4 weeks">
         <BarChart data={days.map(k => ({ x: k.slice(8), y: minutesOn(d, k), label: new Date(k).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) }))} unit="min" />

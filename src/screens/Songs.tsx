@@ -3,7 +3,8 @@ import { SONGS, songById, chordById, THRESHOLDS } from '../content';
 import { Song } from '../audio/performance';
 import { TakeRunner, Take } from '../checks/TakeRunner';
 import { TakeView } from '../visuals/TakeView';
-import { chordSymbol } from '../visuals/ChordDiagram';
+import { chordSymbol, chordText } from '../visuals/ChordDiagram';
+import { capoFor } from '../engine/capo';
 import { recordTake } from '../engine/progress';
 import { songUnlocked, songChords, knownChords } from '../engine/course';
 import { store } from '../storage/store';
@@ -27,6 +28,8 @@ export function SongPractice({ song, onDone }: { song: Song; onDone?: () => void
   const [take, setTake] = useState<Take | null>(null);
   const [fix, setFix] = useState<{ range: [number, number]; bpm: number; clean: number } | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [loopFrom, setLoopFrom] = useState(1);
+  const [loopTo, setLoopTo] = useState(Math.min(4, song.bars.length));
   const minGreen = THRESHOLDS.mastery.song.minGreen;
 
   const afterTake = (t: Take) => {
@@ -72,6 +75,17 @@ export function SongPractice({ song, onDone }: { song: Song; onDone?: () => void
         </div>
         <span className="small muted">Tempo ladder: {ladder.bpm} → {song.bpm} bpm{ladder.best ? ` · best clean ${ladder.best}` : ''}</span>
       </div>
+      {!fix && song.bars.length > 2 && (
+        <details className="loop-chooser">
+          <summary>Loop just part of the song</summary>
+          <div className="row wrap">
+            <label>From bar <select value={loopFrom} onChange={e => { const v = +e.target.value; setLoopFrom(v); if (loopTo < v) setLoopTo(v); }}>{song.bars.map((b, i) => <option key={i} value={i + 1}>{i + 1}: {chordText(b)}</option>)}</select></label>
+            <label>to bar <select value={loopTo} onChange={e => setLoopTo(+e.target.value)}>{song.bars.map((b, i) => i + 1 >= loopFrom && <option key={i} value={i + 1}>{i + 1}: {chordText(b)}</option>)}</select></label>
+            <button className="btn primary" onClick={() => { setFix({ range: [loopFrom, loopTo], bpm, clean: 0 }); setMsg(null); setTake(null); }}>Loop these bars</button>
+          </div>
+          <p className="small muted">Plays those bars twice through at the current tempo. Each clean pass speeds it up by 5.</p>
+        </details>
+      )}
       {fix && <p className="note warn"><strong>Fix-it loop:</strong> bars {fix.range[0]}–{fix.range[1]}, twice through, at {fix.bpm} bpm. <button className="btn link" onClick={() => setFix(null)}>Exit loop</button></p>}
       <TakeRunner key={fix ? `fix-${fix.bpm}` : `song-${bpm}`} onStart={() => { setTake(null); setMsg(null); }} song={song} bpm={fix ? fix.bpm : bpm} barRange={fix?.range} loops={fix ? 2 : 1}
         startLabel={take ? 'Play again' : 'Start'} onResult={afterTake} />
@@ -97,6 +111,15 @@ export function Songs({ sub }: { sub?: string }) {
         </header>
         {open.notes && <p>{open.notes}</p>}
         <div className="chord-row">{songChords(open).map(c => <ChordDiagram key={c} chord={chordById(c)} view={settings.diagramView} width={175} />)}</div>
+        {(() => {
+          const cap = capoFor(songChords(open));
+          return cap && (
+            <div className="note capo-tip">
+              <strong>Easier with a capo:</strong> put a capo on <strong>fret {cap.capo}</strong> and these barre chords become open shapes: {cap.shapes.map((x, i) => <span key={x.from}>{i ? ', ' : ''}{chordSymbol(x.from)} → <a href={`#chords/${x.to}`}>{chordSymbol(x.to)} shape</a></span>)}.
+              <span className="small muted"> Good for playing for fun or along with a recording. The scored play-along here listens for the standard shapes above, so use those when you're being checked.</span>
+            </div>
+          );
+        })()}
         {open.pattern && <Card title="Strumming pattern"><StrumPattern pattern={open.pattern} bpm={open.startBpm ?? open.bpm} chords={open.bars.slice(0, 4).map(b => b.split(' ')[0])} beatsPerBar={open.beatsPerBar} /></Card>}
         {unlocked
           ? <Card title="Play along"><SongPractice song={open} /></Card>

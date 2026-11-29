@@ -133,8 +133,8 @@ export function FreePlay() {
       <Card>
         <div className="row wrap">
           {!listening
-            ? <button className="btn primary big" onClick={start} disabled={!chordSet.length}>Start listening</button>
-            : <button className="btn big stop" onClick={stop}><MicIcon on /> Stop (mic off) <kbd className="kbd-in-btn">Esc</kbd></button>}
+            ? <button data-pedal="go" data-pedal-prio="2" className="btn primary big" onClick={start} disabled={!chordSet.length}>Start listening</button>
+            : <button data-pedal="go" data-pedal-prio="2" className="btn big stop" onClick={stop}><MicIcon on /> Stop (mic off) <kbd className="kbd-in-btn">Esc</kbd></button>}
           <span className="small muted">{listening ? 'Play anything: strums or single notes. Taps and knocks are ignored.' : 'The mic is only on while this runs, and switches itself off after 2 minutes of silence.'}</span>
         </div>
         {err && <p className="error" role="alert">{err}</p>}

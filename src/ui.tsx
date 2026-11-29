@@ -75,7 +75,7 @@ export function MicGate({ children, why, note }: { children: ReactNode; why: str
       <h2><MicIcon /> Microphone is off</h2>
       <p>{why} It only listens while this exercise is running, and you can switch it off at any moment.</p>
       {note}
-      <button className="btn primary" disabled={busy} onClick={async () => {
+      <button data-pedal="go" data-pedal-prio="2" className="btn primary" disabled={busy} onClick={async () => {
         setBusy(true); setErr(null);
         try { await startMic(); } catch (e) { setErr(micErrorText(e)); }
         setBusy(false);

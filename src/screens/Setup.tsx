@@ -77,6 +77,10 @@ export function Setup() {
 
       <AppearanceCard />
 
+      <GoalCard />
+
+      <HandsFreeCard />
+
       <BackupCard />
 
       <details className="more-settings">
@@ -369,6 +373,34 @@ function AppearanceCard() {
         </div>
       </div>
       <p className="small muted" style={{ marginTop: 12 }}>Privacy: everything runs on this computer. Nothing you play is uploaded; sound is only saved if you choose to save a recording.</p>
+    </Card>
+  );
+}
+
+function GoalCard() {
+  const { settings } = useStore();
+  const goal = settings.dailyGoal ?? 15;
+  return (
+    <Card title="Daily goal">
+      <p>How many minutes a day are you aiming for? Today's page shows how close you are. Little and often works best.</p>
+      <div className="seg" role="radiogroup" aria-label="Daily goal">
+        {[5, 10, 15, 20, 30, 45].map(m => <button key={m} role="radio" aria-checked={goal === m} className={goal === m ? 'on' : ''} onClick={() => store.setSettings({ dailyGoal: m })}>{m} min</button>)}
+      </div>
+    </Card>
+  );
+}
+
+function HandsFreeCard() {
+  return (
+    <Card title="Hands-free: keyboard and foot pedal">
+      <p>Keep your hands on the guitar. These keys press the main button on screen (Start, Stop, Done: next, Next finger…):</p>
+      <ul className="keys">
+        <li><kbd>Space</kbd> <kbd>Enter</kbd> <kbd>→</kbd> <kbd>Page Down</kbd>: go (start, stop, next)</li>
+        <li><kbd>←</kbd> <kbd>Page Up</kbd>: back</li>
+        <li><kbd>Esc</kbd>: switch the microphone off (and stop reading aloud)</li>
+        <li>While a lesson is being read aloud, <kbd>Space</kbd> pauses and resumes it.</li>
+      </ul>
+      <p className="small muted">A Bluetooth "page turner" foot pedal (made for sheet music, around £20–30) sends Page Down / Page Up or arrow keys, so it works with Guitar Coach as it is: pair it with your Mac and tap it with your foot.</p>
     </Card>
   );
 }

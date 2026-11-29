@@ -49,7 +49,10 @@ export function Today() {
         </div>
         <div className="today-stats">
           <div><span className="big-num">{st}</span><span className="small muted">day streak</span></div>
-          <div><span className="big-num">{mins}</span><span className="small muted">min today</span></div>
+          <a className="goal-tile" href="#settings" title="Change your daily goal in Settings">
+            <span className="goal-ring" style={{ ['--p' as string]: `${Math.min(100, Math.round((mins / (d.settings.dailyGoal ?? 15)) * 100))}%` }}><span className="big-num">{mins}</span></span>
+            <span className="small muted">{mins >= (d.settings.dailyGoal ?? 15) ? 'goal reached ✓' : `of ${d.settings.dailyGoal ?? 15} min today`}</span>
+          </a>
           <div><span className="big-num">{knownChords(d).length}</span><span className="small muted">chords</span></div>
         </div>
       </header>
@@ -176,7 +179,7 @@ function SessionRunner() {
             <h2>{block.title}</h2>
           </div>
           <BlockTimer key={block.id} minutes={block.minutes} />
-          <button className="btn primary" data-pedal="go" onClick={complete}>{s.minutes === 'open' ? 'Done: next block' : idx === s.blocks.length - 1 ? 'Finish session' : 'Done: next'}</button>
+          <button className="btn primary" data-pedal="go" data-pedal-prio="0" onClick={complete}>{s.minutes === 'open' ? 'Done: next block' : idx === s.blocks.length - 1 ? 'Finish session' : 'Done: next'}</button>
         </div>
         <BlockBody block={block} onDone={complete} />
         <div className="row wrap block-foot">

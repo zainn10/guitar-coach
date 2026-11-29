@@ -121,7 +121,7 @@ export function ChangeDrill({ from, to, seconds = 60, target, onFinish }: { from
         <div className="drill-intro">
           <p>Strum <strong>{from}</strong> once, change to <strong>{to}</strong>, strum once, change back… as many times as you can in {seconds} seconds. Every change counts; clean ones count towards the goal.</p>
           <p className="small">Goal: <strong>{goal} clean changes per minute</strong>.{best > 0 && <> Your best so far: <strong>{best}</strong>.</>}</p>
-          <button className="btn primary big" onClick={start}>Start the minute</button>
+          <button data-pedal="go" data-pedal-prio="2" className="btn primary big" onClick={start}>Start the minute</button>
           <details className="small"><summary>How do the fingers move?</summary><ChordChange from={chordById(from)} to={chordById(to)} /></details>
         </div>
       )}
@@ -136,7 +136,7 @@ export function ChangeDrill({ from, to, seconds = 60, target, onFinish }: { from
               {last.kind !== 'clean' && <span className="dl-text">{last.text}{last.fix && <> <strong>Fix:</strong> {last.fix}</>}</span>}
             </>}
           </div>
-          <button className="btn stop" onClick={finish}>Stop (mic off)</button>
+          <button data-pedal="go" data-pedal-prio="2" className="btn stop" onClick={finish}>Stop (mic off)</button>
         </div>
       )}
       {phase === 'done' && (
@@ -149,7 +149,7 @@ export function ChangeDrill({ from, to, seconds = 60, target, onFinish }: { from
             <h4>What tripped you up most</h4>
             <ol>{problems.map(p => <li key={p.chord + p.text}><strong>{p.chord}</strong> ({p.n}×): {p.text}{p.fix && <> <span className="muted">Fix: {p.fix}</span></>}</li>)}</ol>
           </div>}
-          <button className="btn primary" onClick={start}>Go again</button>
+          <button data-pedal="go" data-pedal-prio="2" className="btn primary" onClick={start}>Go again</button>
         </div>
       )}
       {err && <p className="error" role="alert">{err}</p>}

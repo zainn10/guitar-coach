@@ -101,7 +101,7 @@ function TuningCheck({ onDone }: { onDone: Done }) {
       <div className="string-buttons">
         {[6, 5, 4, 3, 2, 1].map(s => <span key={s} className={`chip ${inTune[s] ? 'good' : ''} ${reading?.s === s ? 'on' : ''}`}>{STRING_SHORT[s]}<small>{inTune[s] ? '✓' : reading?.s === s ? `${reading.c > 0 ? '+' : ''}${Math.round(reading.c)}` : ordinal(s)}</small></span>)}
       </div>
-      {!running && !done && <button className="btn primary" onClick={async () => { setErr(null); try { await startMic(); setRunning(true); } catch (e) { setErr(micErrorText(e)); } }}>Start listening</button>}
+      {!running && !done && <button data-pedal="go" data-pedal-prio="2" className="btn primary" onClick={async () => { setErr(null); try { await startMic(); setRunning(true); } catch (e) { setErr(micErrorText(e)); } }}>Start listening</button>}
       {running && <StopListening />}
       {err && <p className="error">{err}</p>}
     </div>
@@ -199,7 +199,7 @@ function NotesCheck({ check, onDone }: { check: Extract<Check, { type: 'notes' }
       <div className="row wrap">
         <button className="btn small" onClick={() => expected.forEach((m, i) => setTimeout(() => playNote(m, undefined, 0.3, 0.6), i * 450))}>▶ Hear it</button>
         {!listening
-          ? <button className="btn primary" onClick={async () => { setErr(null); setResult(null); setIgnored(0); frameRef.current = []; setFrames([]); try { await startMic(); setListening(true); } catch (e) { setErr(micErrorText(e)); } }}>{result ? 'Try again' : 'Start listening'}</button>
+          ? <button data-pedal="go" data-pedal-prio="2" className="btn primary" onClick={async () => { setErr(null); setResult(null); setIgnored(0); frameRef.current = []; setFrames([]); try { await startMic(); setListening(true); } catch (e) { setErr(micErrorText(e)); } }}>{result ? 'Try again' : 'Start listening'}</button>
           : <button className="btn stop" onClick={() => { finish(frameRef.current); }}>I've finished</button>}
       </div>
       {listening && <p className="small muted">Listening: {frames.length} of {expected.length} notes heard.{ignored > 0 && ` Ignored ${ignored} small noise${ignored > 1 ? 's' : ''} (taps and knocks don't count, only clear notes).`}</p>}
@@ -259,7 +259,7 @@ function BendCheck({ check, onDone }: { check: Extract<Check, { type: 'bend' }>;
         <span className="bm-fill" style={{ width: `${Math.min(100, pct * 80)}%`, background: cents !== null && Math.abs(cents - check.semitones * 100) <= 25 ? 'var(--ok)' : 'var(--f1)' }} />
       </div>
       <p className="small">{cents === null ? 'Waiting for a note…' : cents < check.semitones * 100 - 25 ? 'Push a little further' : cents > check.semitones * 100 + 25 ? 'Too far: ease off' : 'On target!'} · Bends hit: <strong>{hits}/{need}</strong></p>
-      {!running ? <button className="btn primary" onClick={async () => { setErr(null); try { await startMic(); setRunning(true); } catch (e) { setErr(micErrorText(e)); } }}>Start listening</button> : <StopListening />}
+      {!running ? <button data-pedal="go" data-pedal-prio="2" className="btn primary" onClick={async () => { setErr(null); try { await startMic(); setRunning(true); } catch (e) { setErr(micErrorText(e)); } }}>Start listening</button> : <StopListening />}
       {err && <p className="error">{err}</p>}
     </div>
   );

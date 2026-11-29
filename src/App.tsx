@@ -43,9 +43,26 @@ export function App() {
   }, []);
   // Leaving a page always switches the microphone off.
   useEffect(() => { stopMic(); window.scrollTo(0, 0); }, [route.tab, route.sub]);
-  // Esc switches the microphone off from anywhere (hands stay on the guitar)
+  // Hands stay on the guitar: Esc switches the microphone off from anywhere, and Space / Enter /
+  // Page Down / → press the main button on screen (Page Up / ← = back). Bluetooth page-turner
+  // foot pedals send exactly these keys.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') stopMic(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { stopMic(); return; }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement;
+      if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+      const go = [' ', 'Enter', 'PageDown', 'ArrowRight'].includes(e.key);
+      const back = ['PageUp', 'ArrowLeft'].includes(e.key);
+      if (!go && !back) return;
+      // a focused button or link already answers Space/Enter itself
+      if ((e.key === ' ' || e.key === 'Enter') && t.closest('button, a, [role="button"], [role="radio"]')) return;
+      if (e.key === ' ' && document.querySelector('.read-aloud.active')) return; // Space pauses reading instead
+      const target = pedalTarget(go ? 'go' : 'back');
+      if (!target) return;
+      e.preventDefault();
+      target.click();
+    };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
   }, []);
@@ -132,4 +149,23 @@ function usePracticeTimer(tab: string) {
     }, 5000);
     return () => { clearInterval(id); ['pointerdown', 'keydown', 'scroll'].forEach(e => removeEventListener(e, poke)); if (pending.current) store.addPractice(pending.current); pending.current = 0; };
   }, [tab]);
+}
+
+/** The button a pedal/keyboard press should click: visible, enabled, highest priority, nearest the middle of the screen. */
+function pedalTarget(kind: 'go' | 'back'): HTMLElement | null {
+  const mid = window.innerHeight / 2;
+  const all = [...document.querySelectorAll<HTMLElement>(`[data-pedal="${kind}"]`)].filter(el => {
+    if ((el as HTMLButtonElement).disabled) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  });
+  const onScreen = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; };
+  const rank = (list: HTMLElement[]) => list.sort((a, b) => (+(b.dataset.pedalPrio ?? 0) - +(a.dataset.pedalPrio ?? 0))
+    || (Math.abs(a.getBoundingClientRect().top - mid) - Math.abs(b.getBoundingClientRect().top - mid)));
+  // prefer what you can see; otherwise bring the main button into view and press it
+  const visible = rank(all.filter(onScreen));
+  if (visible[0]) return visible[0];
+  const best = rank(all)[0];
+  best?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return best ?? null;
 }
