@@ -9,7 +9,6 @@ checks:
   - type: change
     from: Em
     to: Am
-    target: 30
   - type: song
     song: two-friends
     bpm: 60

@@ -22,7 +22,6 @@ checks:
     pattern: D-DUD-DU
     bpm: 90
     chords: [Am, G, F, E]
-    accuracy: 0.75
 ---
 ::flamenco A **falseta** is a short melodic passage a flamenco guitarist plays between sung verses or dance sections. Every player has their own.
 

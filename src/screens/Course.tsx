@@ -1,5 +1,5 @@
 import { STAGES, PATHS, lessonById, chordById } from '../content';
-import { lessonStatus, stageProgress } from '../engine/course';
+import { lessonStatus, stageProgress, lessonAfter, stageOpen, stageRequires } from '../engine/course';
 import { LessonBody } from '../visuals/LessonBody';
 import { ChordDiagram, chordText } from '../visuals/ChordDiagram';
 import { LessonChecks } from '../checks/Checks';
@@ -10,58 +10,74 @@ import { COURSE_ORDER } from '../content';
 import { useEffect, useRef, useState } from 'react';
 import { ReadAloud } from '../visuals/ReadAloud';
 
+const LEVELS: { id: 'beginner' | 'intermediate' | 'advanced'; title: string; intro: string }[] = [
+  { id: 'beginner', title: 'Beginner', intro: 'From your very first chord to strumming and fingerpicking real songs. Ends with the Beginner graduation.' },
+  { id: 'intermediate', title: 'Intermediate', intro: 'Barre chords, theory you can use, rhythm in depth and reading music, plus three tracks to choose from: classical, lead and flamenco.' },
+  { id: 'advanced', title: 'Advanced', intro: 'The whole fretboard, advanced harmony, advanced tracks and musicianship, up to the final graduation.' },
+];
+
 export function Course() {
   const d = useStore();
   const stages = stageProgress(d);
-  const allDone = stages.every(s => s.done);
-  // only the stage you're working on is open; tap any other stage to look inside
-  const cur = Math.max(0, stages.findIndex(s => !s.done));
-  const [openStages, setOpenStages] = useState<number[]>([cur]);
-  const toggle = (i: number) => setOpenStages(o => o.includes(i) ? o.filter(x => x !== i) : [...o, i]);
+  // stages you can work in right now (open, not finished) start unfolded; tap any other to look inside
+  const active = STAGES.filter((st, i) => !stages[i].done && stageOpen(d, st.n)).map(st => st.n);
+  const [openStages, setOpenStages] = useState<number[]>(active.slice(0, 3));
+  const toggle = (n: number) => setOpenStages(o => o.includes(n) ? o.filter(x => x !== n) : [...o, n]);
+  const titleOf = (n: number) => STAGES.find(s => s.n === n)?.title ?? `Stage ${n}`;
   return (
     <div className="stack">
       <header className="page-head">
         <h1>Course</h1>
-        <p className="lead">Six stages from your first chord to fast runs and flamenco rhythms. Each lesson ends with a check you must pass before the next unlocks. You can always go back.</p>
+        <p className="lead">{STAGES.length} stages, from your first chord to advanced classical, lead and flamenco playing. Each lesson ends with a check you must pass before the next opens, and every stage ends with a checkpoint, so each skill is solid before you build on it. You can always go back.</p>
       </header>
-      {STAGES.map((st, si) => {
-        const p = stages[si];
-        const stageLocked = si > 0 && !stages[si - 1].done && !st.lessons.some(id => lessonStatus(d, id) !== 'locked');
-        const isOpen = openStages.includes(si);
+      {LEVELS.map(lv => {
+        const inLevel = STAGES.map((st, i) => ({ st, p: stages[i] })).filter(x => x.st.level === lv.id);
+        if (!inLevel.length) return null;
+        const passed = inLevel.reduce((a, x) => a + x.p.passed, 0), total = inLevel.reduce((a, x) => a + x.p.total, 0);
         return (
-          <section key={st.n} className={`stage-card ${stageLocked ? 'locked' : ''} ${si === cur ? 'current' : ''}`}>
-            <button className="stage-head stage-toggle" onClick={() => toggle(si)} aria-expanded={isOpen}>
-              <span className="stage-num">{p.done ? '✓' : st.n}</span>
-              <div>
-                <h2>{st.title}{si === cur && <span className="now-tag">You're here</span>}</h2>
-                <p className="muted">{st.intro}</p>
-              </div>
-              <span className="small muted stage-count">{p.passed}/{p.total} <span aria-hidden>{isOpen ? '▴' : '▾'}</span></span>
-            </button>
-            {isOpen && <ol className="lesson-list">
-              {st.lessons.map(id => {
-                const l = lessonById(id)!;
-                const s = lessonStatus(d, id);
-                return (
-                  <li key={id} className={`ls-${s} ${l.flamenco ? 'flam' : ''}`}>
-                    {s === 'locked'
-                      ? <span className="lesson-row"><span className="ls-dot">🔒</span><span className="ls-title">{l.title}</span><span className="small muted">{l.minutes} min</span></span>
-                      : <a className="lesson-row" href={`#lesson/${id}`}><span className="ls-dot">{s === 'passed' ? '✓' : '●'}</span><span className="ls-title">{l.flamenco && <span className="flam-tag">Flamenco</span>}{l.title}</span><span className="small muted">{l.minutes} min</span></a>}
-                  </li>
-                );
-              })}
-            </ol>}
+          <section key={lv.id} className={`level level-${lv.id}`}>
+            <div className="level-head">
+              <h2>{lv.title}</h2>
+              <span className="small muted">{passed}/{total} lessons</span>
+              <p className="muted">{lv.intro}</p>
+            </div>
+            {inLevel.map(({ st, p }) => {
+              const open = stageOpen(d, st.n);
+              const isOpen = openStages.includes(st.n);
+              const here = active.includes(st.n);
+              const track = st.title.startsWith('Track:');
+              const needs = stageRequires(st.n).filter(r => !stages[STAGES.findIndex(x => x.n === r)]?.done);
+              return (
+                <section key={st.n} className={`stage-card ${open ? '' : 'locked'} ${here ? 'current' : ''}`}>
+                  <button className="stage-head stage-toggle" onClick={() => toggle(st.n)} aria-expanded={isOpen}>
+                    <span className="stage-num">{p.done ? '✓' : st.n}</span>
+                    <div>
+                      <h2>{track && <span className="track-tag">Track</span>}{st.title.replace(/^Track:\s*/, '')}{here && <span className="now-tag">{p.passed ? "You're here" : 'Open'}</span>}</h2>
+                      <p className="muted">{st.intro}</p>
+                      {!open && needs.length > 0 && <p className="small muted needs">🔒 Opens after: {needs.map(n => `${n}. ${titleOf(n).replace(/^Track:\s*/, '')}`).join(' and ')}</p>}
+                    </div>
+                    <span className="small muted stage-count">{p.passed}/{p.total} <span aria-hidden>{isOpen ? '▴' : '▾'}</span></span>
+                  </button>
+                  {isOpen && <ol className="lesson-list">
+                    {st.lessons.map(id => {
+                      const l = lessonById(id)!;
+                      const s = lessonStatus(d, id);
+                      const checkpoint = /checkpoint|graduation/i.test(id);
+                      return (
+                        <li key={id} className={`ls-${s} ${l.flamenco ? 'flam' : ''} ${checkpoint ? 'checkpoint' : ''}`}>
+                          {s === 'locked'
+                            ? <span className="lesson-row"><span className="ls-dot">🔒</span><span className="ls-title">{checkpoint && <span className="cp-tag">Checkpoint</span>}{l.title}</span><span className="small muted">{l.minutes} min</span></span>
+                            : <a className="lesson-row" href={`#lesson/${id}`}><span className="ls-dot">{s === 'passed' ? '✓' : '●'}</span><span className="ls-title">{checkpoint && <span className="cp-tag">Checkpoint</span>}{l.flamenco && <span className="flam-tag">Flamenco</span>}{l.title}</span><span className="small muted">{l.minutes} min</span></a>}
+                        </li>
+                      );
+                    })}
+                  </ol>}
+                </section>
+              );
+            })}
           </section>
         );
       })}
-      <section className={`stage-card ${allDone ? '' : 'locked'}`}>
-        <button className="stage-head stage-toggle" onClick={() => toggle(99)} aria-expanded={allDone || openStages.includes(99)}>
-          <span className="stage-num">→</span>
-          <div><h2>Choose your path</h2><p className="muted">After Stage 6, go deeper in the direction you love most.</p></div>
-          <span className="small muted stage-count" aria-hidden>{allDone || openStages.includes(99) ? '▴' : '▾'}</span>
-        </button>
-        {(allDone || openStages.includes(99)) && <PathChooser enabled={allDone} />}
-      </section>
     </div>
   );
 }
@@ -90,7 +106,7 @@ export function LessonPage({ id }: { id: string }) {
   if (!l) return <p>Lesson not found. <a href="#course">Back to the course</a></p>;
   const status = lessonStatus(d, id);
   const i = COURSE_ORDER.indexOf(id);
-  const prev = COURSE_ORDER[i - 1], next = COURSE_ORDER[i + 1];
+  const prev = COURSE_ORDER[i - 1], next = lessonAfter(d, id)?.id;
   const st = STAGES.find(s => s.n === l.stage)!;
   if (status === 'locked') return (
     <div className="stack">

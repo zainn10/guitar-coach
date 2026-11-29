@@ -4,6 +4,7 @@ import troubles from '../content/troubles.json';
 import { MISTAKES } from '../src/visuals/Mistakes';
 import { SCALES } from '../src/visuals/Fretboard';
 import { parseTab } from '../src/visuals/Tab';
+import { parseStaff } from '../src/visuals/staffParse';
 import { chordStrings } from '../src/audio/notes';
 import goals from '../content/goals.json';
 
@@ -47,6 +48,19 @@ describe('course content', () => {
             need(parseTab(body.join('\n')).length > 0, 'tab did not parse');
             break;
           }
+          case 'staff': {
+            const body: string[] = [];
+            while (++i < lines.length && lines[i].trim() !== '::end') body.push(lines[i]);
+            const r = parseStaff(body.join('\n'), kv.time ?? '4/4');
+            r.errors.forEach(e => problems.push(`${l.id}: staff ${e}`));
+            break;
+          }
+          case 'compas': {
+            const beats = +(kv.beats ?? 12);
+            need(beats >= 2 && beats <= 16, 'compas beats must be 2-16');
+            (kv.accents ?? '').split(',').filter(Boolean).forEach((a: string) => need(+a >= 1 && +a <= beats, `compas accent ${a} out of range`));
+            break;
+          }
           case 'rasgueado': case 'hand': case 'fretboard': case 'guitar': case 'posture': case 'bend': case 'metronome':
           case 'tip': case 'flamenco': case 'warn': case 'goal': break;
           default: problems.push(`${l.id}: unknown visual ::${name}`);
@@ -71,5 +85,28 @@ describe('course content', () => {
       if (n.lesson) expect(COURSE_ORDER.includes(n.lesson), n.lesson).toBe(true);
       if (n.song) expect(!!songById(n.song), n.song).toBe(true);
     }
+  });
+});
+
+describe('pass marks live in one place', () => {
+  it('no lesson sets its own pass mark (they come from thresholds.json)', async () => {
+    const { CENTRAL_FIELDS } = await import('../src/engine/passMarks');
+    const { LESSONS } = await import('../src/content');
+    const bad = LESSONS.flatMap(l => l.checks.flatMap(c => CENTRAL_FIELDS.filter(k => k in c).map(k => `${l.id}: ${k}`)));
+    expect(bad).toEqual([]);
+  });
+  it('every per-lesson exception names a real lesson', async () => {
+    const { LESSONS, THRESHOLDS } = await import('../src/content');
+    const ids = new Set(LESSONS.map(l => l.id));
+    const extra = Object.keys((THRESHOLDS.mastery as { lessons?: object }).lessons ?? {}).filter(k => k !== '_about' && !ids.has(k));
+    expect(extra).toEqual([]);
+  });
+  it('checkpoints are stricter and lessons follow the central numbers', async () => {
+    const { resolveCheck } = await import('../src/engine/passMarks');
+    const a = resolveCheck('x', { type: 'change', from: 'Em', to: 'Am' }) as { target: number };
+    const b = resolveCheck('x', { type: 'change', from: 'Am', to: 'Em', strict: true }) as { target: number };
+    expect(a.target).toBe(30);
+    expect(b.target).toBeGreaterThan(a.target);
+    expect((resolveCheck('s5-03-power', { type: 'strum', pattern: 'D-D-D-D-', bpm: 70 }) as { accuracy: number }).accuracy).toBe(0.8);
   });
 });

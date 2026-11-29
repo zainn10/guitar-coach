@@ -1,21 +1,44 @@
 // Course rules: you can always go back, never jump forward.
+// Inside a stage, lessons open one after another. A stage opens when the stages it requires are
+// finished, so the Intermediate and Advanced tracks (classical, lead, flamenco) can open side by side.
 import { COURSE_ORDER, LESSONS, STAGES, lessonById, SONGS, CHORDS } from '../content';
 import type { Data } from '../storage/store';
 import type { Song } from '../audio/performance';
 
 export type LessonStatus = 'locked' | 'open' | 'passed';
 
+const stageOf = (id: string) => STAGES.find(s => s.lessons.includes(id));
+export const stageDone = (d: Data, n: number) => !!STAGES.find(s => s.n === n)?.lessons.every(id => d.lessons[id]?.status === 'passed');
+/** Stages that must be finished before this one opens. */
+export const stageRequires = (n: number) => STAGES.find(s => s.n === n)?.requires ?? (n > 1 ? [n - 1] : []);
+export const stageOpen = (d: Data, n: number) => stageRequires(n).every(r => stageDone(d, r));
+
 export function lessonStatus(d: Data, id: string): LessonStatus {
   if (d.lessons[id]?.status === 'passed') return 'passed';
-  const i = COURSE_ORDER.indexOf(id);
-  if (i <= 0) return 'open';
-  return d.lessons[COURSE_ORDER[i - 1]]?.status === 'passed' ? 'open' : 'locked';
+  const st = stageOf(id);
+  if (!st) return 'locked';
+  const i = st.lessons.indexOf(id);
+  if (i > 0) return d.lessons[st.lessons[i - 1]]?.status === 'passed' ? 'open' : 'locked';
+  return stageOpen(d, st.n) ? 'open' : 'locked';
 }
 
-/** The lesson you should do next (first one not yet passed). */
+/** The lesson you should do next: the first open lesson not yet passed, in course order. */
 export function currentLesson(d: Data) {
-  const id = COURSE_ORDER.find(x => d.lessons[x]?.status !== 'passed');
+  const id = COURSE_ORDER.find(x => lessonStatus(d, x) === 'open');
   return id ? lessonById(id) : undefined;
+}
+
+/** What to do after this lesson: the next one in its stage, otherwise the next open lesson anywhere. */
+export function lessonAfter(d: Data, id: string) {
+  const st = stageOf(id);
+  const i = st ? st.lessons.indexOf(id) : -1;
+  if (st && i >= 0 && i < st.lessons.length - 1) return lessonById(st.lessons[i + 1]);
+  return currentLesson(d);
+}
+
+/** Every lesson you could work on right now (one per open stage/track). */
+export function openLessons(d: Data) {
+  return COURSE_ORDER.filter(x => lessonStatus(d, x) === 'open').map(x => lessonById(x)!);
 }
 
 /** Chords taught in lessons you've passed (plus any chord you've passed a clean-chord check on). */

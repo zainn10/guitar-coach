@@ -11,7 +11,6 @@ checks:
     pattern: DDDDDDDD
     bpm: 90
     chords: [E5, G5, A5, A5]
-    accuracy: 0.8
 ---
 ## Root and fifth
 

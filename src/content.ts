@@ -11,15 +11,15 @@ import type { ChordShape } from './audio/notes';
 import type { Song } from './audio/performance';
 
 export type Check =
-  | { type: 'quiz'; title?: string; questions: { q: string; options: string[]; answer: number; explain?: string }[]; pass?: number }
+  | { type: 'quiz'; title?: string; strict?: boolean; questions: { q: string; options: string[]; answer: number; explain?: string }[]; pass?: number }
   | { type: 'self'; title?: string; items: string[] }
   | { type: 'tuning'; title?: string }
   | { type: 'chord'; title?: string; chord: string }
-  | { type: 'change'; title?: string; from: string; to: string; target?: number }
-  | { type: 'strum'; title?: string; pattern: string; bpm: number; bars?: number; chords?: string[]; accuracy?: number }
-  | { type: 'song'; title?: string; song: string; bpm?: number; minGreen?: number }
+  | { type: 'change'; title?: string; strict?: boolean; from: string; to: string; target?: number }
+  | { type: 'strum'; title?: string; strict?: boolean; pattern: string; bpm: number; bars?: number; chords?: string[]; accuracy?: number }
+  | { type: 'song'; title?: string; strict?: boolean; song: string; bpm?: number; minGreen?: number }
   | { type: 'notes'; title?: string; notes: { string: number; fret: number }[]; label?: string }
-  | { type: 'pick'; title?: string; chord: string; pattern: string; bpm: number; bars?: number; accuracy?: number }
+  | { type: 'pick'; title?: string; strict?: boolean; chord: string; pattern: string; bpm: number; bars?: number; accuracy?: number }
   | { type: 'bend'; title?: string; string: number; fret: number; semitones: number; times?: number };
 
 export interface Lesson {
@@ -35,7 +35,9 @@ export interface Lesson {
   body: string;
 }
 
-export interface Stage { n: number; title: string; intro: string; lessons: string[] }
+export type Level = 'beginner' | 'intermediate' | 'advanced';
+/** A stage of the course. `requires`: stages that must be finished before it opens (default: the one before). */
+export interface Stage { n: number; title: string; intro: string; lessons: string[]; level: Level; requires: number[] }
 export interface PathInfo { id: 'flamenco' | 'fingerstyle' | 'lead'; title: string; summary: string; next: string[] }
 
 // ---- chords
@@ -69,7 +71,7 @@ function parseLesson(path: string, raw: string): Lesson {
 export const LESSONS: Lesson[] = Object.entries(lessonFiles).map(([p, raw]) => parseLesson(p, raw));
 export const lessonById = (id: string) => LESSONS.find(l => l.id === id);
 
-export const STAGES: Stage[] = courseJson.stages;
+export const STAGES: Stage[] = courseJson.stages as Stage[];
 export const PATHS: PathInfo[] = courseJson.paths as PathInfo[];
 /** All lessons in course order. */
 export const COURSE_ORDER: string[] = STAGES.flatMap(s => s.lessons);

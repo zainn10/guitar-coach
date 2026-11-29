@@ -11,7 +11,6 @@ checks:
     pattern: D-XU-XUD
     bpm: 80
     chords: [Am, G, Fmaj7, E]
-    accuracy: 0.75
 ---
 ::flamenco The rumba flamenca is one of the most fun and accessible flamenco styles: a bright 4/4 groove with a percussive chuck.
 

@@ -12,11 +12,8 @@ import { store, DrillResult } from '../storage/store';
 import { changeKey } from '../engine/progress';
 import { startMic, stopMic, micErrorText, useStore } from '../ui';
 
-export function changeTarget(a: string, b: string): number {
-  const t = THRESHOLDS.mastery.changes;
-  const key = [a, b].sort().join('>');
-  return (t.pairs as Record<string, number>)[key] ?? t.default;
-}
+export { changeTarget } from '../engine/passMarks';
+import { changeTarget } from '../engine/passMarks';
 
 export function ChangeDrill({ from, to, seconds = 60, target, onFinish }: { from: string; to: string; seconds?: number; target?: number; onFinish?: (r: DrillResult, passed: boolean, problems: string[]) => void }) {
   const { settings, drills } = useStore();

@@ -11,7 +11,6 @@ checks:
     pattern: DDDDD---D---D---
     bpm: 50
     chords: [E]
-    accuracy: 0.7
   - type: quiz
     questions:
       - q: "In a 4-stroke rasgueado, which finger strikes first?"

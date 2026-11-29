@@ -1,25 +1,377 @@
 {
   "_about": "The order of stages and lessons. Each lesson id must match a file in content/lessons/.",
   "stages": [
-    { "n": 1, "title": "Foundations", "intro": "Hold the guitar, know your fingers and strings, tune up, read diagrams and tab, and play your first two chords.",
-      "lessons": ["s1-01-meet", "s1-02-holding", "s1-03-fingers", "s1-04-tuning", "s1-05-reading", "s1-06-warmup", "s1-07-em", "s1-08-am", "s1-09-em-am", "s1-10-flamenco"] },
-    { "n": 2, "title": "First open chords", "intro": "E, A, D and Dm; down-strums, down-up strumming and counting beats; your first two-chord songs.",
-      "lessons": ["s2-01-e", "s2-02-a", "s2-03-d", "s2-04-dm", "s2-05-counting", "s2-06-down-up", "s2-07-changes", "s2-08-first-songs", "s2-09-flamenco-home"] },
-    { "n": 3, "title": "The full open-chord set", "intro": "G, C and easy F; real strumming patterns; songs with three and four chords; the Andalusian cadence.",
-      "lessons": ["s3-01-g", "s3-02-c", "s3-03-easy-f", "s3-04-g-c", "s3-05-patterns", "s3-06-songs", "s3-07-flamenco-cadence"] },
-    { "n": 4, "title": "Fingerpicking", "intro": "Thumb and fingers (p-i-m-a), arpeggio patterns, simple tab melodies, notes on the low strings, and the rumba.",
-      "lessons": ["s4-01-pima", "s4-02-arpeggios", "s4-03-tab-melody", "s4-04-bass-notes", "s4-05-picking-song", "s4-06-flamenco-rumba"] },
-    { "n": 5, "title": "Moving up the neck", "intro": "Full F and barre chords, power chords, 7th chords, the minor pentatonic scale, bends and slides, and basic rasgueado.",
-      "lessons": ["s5-01-full-f", "s5-02-barre-shapes", "s5-03-power", "s5-04-sevenths", "s5-05-pentatonic", "s5-06-bends-slides", "s5-07-hotel", "s5-08-flamenco-rasgueado"] },
-    { "n": 6, "title": "Understanding", "intro": "Fluent barre chords, keys and why chords belong together, playing by ear, the flamenco scale, fast runs, and your first falseta.",
-      "lessons": ["s6-01-barre-fluency", "s6-02-keys", "s6-03-ear", "s6-04-harmonic-minor", "s6-05-fast-runs", "s6-06-careless", "s6-07-flamenco-falseta", "s6-08-paths"] }
+    {
+      "n": 1,
+      "level": "beginner",
+      "title": "Foundations",
+      "intro": "Hold the guitar, know your fingers and strings, tune up, read diagrams and tab, and play your first two chords.",
+      "requires": [],
+      "lessons": [
+        "s1-01-meet",
+        "s1-02-holding",
+        "s1-03-fingers",
+        "s1-04-tuning",
+        "s1-05-reading",
+        "s1-06-warmup",
+        "s1-07-em",
+        "s1-08-am",
+        "s1-09-em-am",
+        "s1-10-flamenco"
+      ]
+    },
+    {
+      "n": 2,
+      "level": "beginner",
+      "title": "First open chords",
+      "intro": "E, A, D and Dm; down-strums, down-up strumming and counting beats; your first two-chord songs.",
+      "requires": [
+        1
+      ],
+      "lessons": [
+        "s2-01-e",
+        "s2-02-a",
+        "s2-03-d",
+        "s2-04-dm",
+        "s2-05-counting",
+        "s2-06-down-up",
+        "s2-07-changes",
+        "s2-08-first-songs",
+        "s2-09-flamenco-home"
+      ]
+    },
+    {
+      "n": 3,
+      "level": "beginner",
+      "title": "The full open-chord set",
+      "intro": "G, C and easy F; real strumming patterns; songs with three and four chords; the Andalusian cadence.",
+      "requires": [
+        2
+      ],
+      "lessons": [
+        "s3-01-g",
+        "s3-02-c",
+        "s3-03-easy-f",
+        "s3-04-g-c",
+        "s3-05-patterns",
+        "s3-06-songs",
+        "s3-07-flamenco-cadence",
+        "s3-08-colour-chords",
+        "s3-09-muting",
+        "s3-10-dynamics",
+        "s3-11-checkpoint"
+      ]
+    },
+    {
+      "n": 4,
+      "level": "beginner",
+      "title": "Fingerpicking",
+      "intro": "Thumb and fingers (p-i-m-a), arpeggio patterns, simple tab melodies, notes on the low strings, and the rumba.",
+      "requires": [
+        3
+      ],
+      "lessons": [
+        "s4-01-pima",
+        "s4-02-arpeggios",
+        "s4-03-tab-melody",
+        "s4-04-bass-notes",
+        "s4-05-picking-song",
+        "s4-06-flamenco-rumba",
+        "s4-07-bass-strum",
+        "s4-08-hammer-pull",
+        "s4-09-graduation"
+      ]
+    },
+    {
+      "n": 5,
+      "level": "intermediate",
+      "title": "Barre chords and moving up the neck",
+      "intro": "Full F and barre chords, power chords, 7th chords, the minor pentatonic scale, bends and slides, and basic rasgueado.",
+      "requires": [
+        4
+      ],
+      "lessons": [
+        "s5-01-full-f",
+        "s5-02-barre-shapes",
+        "s5-03-power",
+        "s5-04-sevenths",
+        "s5-05-pentatonic",
+        "s5-06-bends-slides",
+        "s5-07-hotel",
+        "s5-08-flamenco-rasgueado",
+        "s5-09-barre-stamina",
+        "s5-10-barre-sevenths",
+        "s5-11-checkpoint"
+      ]
+    },
+    {
+      "n": 6,
+      "level": "intermediate",
+      "title": "Theory you can use",
+      "intro": "Fluent barre chords, keys and why chords belong together, playing by ear, the flamenco scale, fast runs, and your first falseta.",
+      "requires": [
+        5
+      ],
+      "lessons": [
+        "s6-01-barre-fluency",
+        "s6-02-keys",
+        "s6-03-ear",
+        "s6-04-harmonic-minor",
+        "s6-05-fast-runs",
+        "s6-06-careless",
+        "s6-07-flamenco-falseta",
+        "s6-09-major-scale",
+        "s6-10-capo-transpose",
+        "s6-11-numbers",
+        "s6-12-checkpoint",
+        "s6-08-paths"
+      ]
+    },
+    {
+      "n": 7,
+      "level": "intermediate",
+      "title": "Rhythm in depth",
+      "intro": "Sixteenths, syncopation, percussive strumming, 6/8 and swing: the rhythm skills that make songs groove.",
+      "requires": [
+        5
+      ],
+      "lessons": [
+        "s7-01-sixteenths",
+        "s7-02-syncopation",
+        "s7-03-percussive",
+        "s7-04-three-six",
+        "s7-05-swing",
+        "s7-06-backbeat",
+        "s7-07-styles",
+        "s7-08-checkpoint"
+      ]
+    },
+    {
+      "n": 8,
+      "level": "intermediate",
+      "title": "Reading music",
+      "intro": "Standard notation from scratch: rhythm, notes in first position and two-voice reading.",
+      "requires": [
+        6
+      ],
+      "lessons": [
+        "s8-01-staff",
+        "s8-02-rhythm-values",
+        "s8-03-notes-top",
+        "s8-04-notes-bottom",
+        "s8-05-reading-melody",
+        "s8-06-accidentals",
+        "s8-07-two-voices",
+        "s8-08-checkpoint"
+      ]
+    },
+    {
+      "n": 9,
+      "level": "intermediate",
+      "title": "Track: Classical and fingerstyle",
+      "intro": "Classical tone and technique, thumb independence and your first real classical studies.",
+      "requires": [
+        5
+      ],
+      "lessons": [
+        "s9-01-strokes",
+        "s9-02-tone",
+        "s9-03-thumb-independence",
+        "s9-04-travis",
+        "s9-05-slurs",
+        "s9-06-carulli",
+        "s9-07-romance",
+        "s9-08-sor",
+        "s9-09-checkpoint"
+      ]
+    },
+    {
+      "n": 10,
+      "level": "intermediate",
+      "title": "Track: Lead guitar",
+      "intro": "All five pentatonic positions, bends, licks and improvising over a blues.",
+      "requires": [
+        5
+      ],
+      "lessons": [
+        "s10-01-phrasing",
+        "s10-02-boxes-2-3",
+        "s10-03-boxes-4-5",
+        "s10-04-major-pentatonic",
+        "s10-05-bend-vibrato",
+        "s10-06-licks",
+        "s10-07-blues-improv",
+        "s10-08-checkpoint"
+      ]
+    },
+    {
+      "n": 11,
+      "level": "intermediate",
+      "title": "Track: Flamenco",
+      "intro": "Compás, continuous rasgueado, golpe, picado, alzapúa and the soleá.",
+      "requires": [
+        5
+      ],
+      "lessons": [
+        "s11-01-compas",
+        "s11-02-palmas",
+        "s11-03-continuous-rasgueado",
+        "s11-04-golpe",
+        "s11-05-picado",
+        "s11-06-alzapua",
+        "s11-07-solea",
+        "s11-08-checkpoint"
+      ]
+    },
+    {
+      "n": 12,
+      "level": "advanced",
+      "title": "The whole fretboard",
+      "intro": "Every note, CAGED, triads, inversions and arpeggios: the map of the neck.",
+      "requires": [
+        6,
+        7
+      ],
+      "lessons": [
+        "s12-01-notes-everywhere",
+        "s12-02-caged",
+        "s12-03-triads",
+        "s12-04-inversions",
+        "s12-05-arpeggios",
+        "s12-06-linking",
+        "s12-07-checkpoint"
+      ]
+    },
+    {
+      "n": 13,
+      "level": "advanced",
+      "title": "Advanced harmony",
+      "intro": "Extended and altered chords, voice leading, secondary dominants, modes and chord-melody.",
+      "requires": [
+        12
+      ],
+      "lessons": [
+        "s13-01-extended",
+        "s13-02-altered",
+        "s13-03-voice-leading",
+        "s13-04-secondary-dominants",
+        "s13-05-modes",
+        "s13-06-chord-melody",
+        "s13-07-checkpoint"
+      ]
+    },
+    {
+      "n": 14,
+      "level": "advanced",
+      "title": "Track: Advanced classical",
+      "intro": "Positions, vibrato, harmonics, tremolo and pieces by Tárrega.",
+      "requires": [
+        9,
+        8
+      ],
+      "lessons": [
+        "s14-01-positions",
+        "s14-02-vibrato",
+        "s14-03-natural-harmonics",
+        "s14-04-artificial-harmonics",
+        "s14-05-tremolo",
+        "s14-06-campanella",
+        "s14-07-lagrima",
+        "s14-08-adelita",
+        "s14-09-checkpoint"
+      ]
+    },
+    {
+      "n": 15,
+      "level": "advanced",
+      "title": "Track: Advanced lead",
+      "intro": "Speed, legato, sweeps, harmonic minor, chord-tone soloing and your goal-piece skills.",
+      "requires": [
+        10,
+        12
+      ],
+      "lessons": [
+        "s15-01-speed",
+        "s15-02-legato",
+        "s15-03-sweep",
+        "s15-04-harmonic-minor",
+        "s15-05-chord-tones",
+        "s15-06-solo-skills",
+        "s15-07-riff-skills",
+        "s15-08-checkpoint"
+      ]
+    },
+    {
+      "n": 16,
+      "level": "advanced",
+      "title": "Track: Advanced flamenco",
+      "intro": "Tangos, alegrías, bulerías and siguiriyas, abanico, alzapúa runs and your own falseta.",
+      "requires": [
+        11
+      ],
+      "lessons": [
+        "s16-01-tangos-tientos",
+        "s16-02-alegrias",
+        "s16-03-bulerias",
+        "s16-04-siguiriyas",
+        "s16-05-abanico",
+        "s16-06-alzapua-runs",
+        "s16-07-picado-speed",
+        "s16-08-falseta",
+        "s16-09-checkpoint"
+      ]
+    },
+    {
+      "n": 17,
+      "level": "advanced",
+      "title": "Musicianship and mastery",
+      "intro": "Transcribing, arranging, practising, recording and performing.",
+      "requires": [
+        13
+      ],
+      "lessons": [
+        "s17-01-transcribe",
+        "s17-02-arranging",
+        "s17-03-practice-plan",
+        "s17-04-recording",
+        "s17-05-performing",
+        "s17-06-graduation"
+      ]
+    }
   ],
   "paths": [
-    { "id": "flamenco", "title": "Flamenco", "summary": "Compás (rhythm cycles), rasgueado variations, picado scales, alzapúa thumb technique and falsetas.",
-      "next": ["Soleá and bulerías 12-beat compás", "Picado (i-m rest-stroke runs) with the tempo ladder", "Alzapúa thumb technique", "Writing longer falsetas in E Phrygian"] },
-    { "id": "fingerstyle", "title": "Fingerstyle & classical", "summary": "Arpeggio studies, melody with bass, and classical repertoire on the nylon guitar.",
-      "next": ["Spanish Romance (anonymous, public domain)", "Travis picking", "Classical studies by Sor and Carcassi (public domain)", "Rest stroke vs free stroke tone"] },
-    { "id": "lead", "title": "Songs & lead", "summary": "Pentatonic positions across the neck, phrasing with bends and slides, and soloing over progressions.",
-      "next": ["Pentatonic positions 2-5", "Bending accurately to pitch", "Phrasing: call and response", "Learning the Hotel California solo from a licensed source"] }
+    {
+      "id": "flamenco",
+      "title": "Flamenco",
+      "summary": "Compás (rhythm cycles), rasgueado variations, picado scales, alzapúa thumb technique and falsetas.",
+      "next": [
+        "Soleá and bulerías 12-beat compás",
+        "Picado (i-m rest-stroke runs) with the tempo ladder",
+        "Alzapúa thumb technique",
+        "Writing longer falsetas in E Phrygian"
+      ]
+    },
+    {
+      "id": "fingerstyle",
+      "title": "Fingerstyle & classical",
+      "summary": "Arpeggio studies, melody with bass, and classical repertoire on the nylon guitar.",
+      "next": [
+        "Spanish Romance (anonymous, public domain)",
+        "Travis picking",
+        "Classical studies by Sor and Carcassi (public domain)",
+        "Rest stroke vs free stroke tone"
+      ]
+    },
+    {
+      "id": "lead",
+      "title": "Songs & lead",
+      "summary": "Pentatonic positions across the neck, phrasing with bends and slides, and soloing over progressions.",
+      "next": [
+        "Pentatonic positions 2-5",
+        "Bending accurately to pitch",
+        "Phrasing: call and response",
+        "Learning the Hotel California solo from a licensed source"
+      ]
+    }
   ]
 }

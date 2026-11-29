@@ -1,8 +1,10 @@
 // Mastery checks: each lesson ends with measurable checks that must be passed
 // before the next lesson unlocks. When a check falls short, we say exactly what,
 // link the right help topic, and the weak item comes back in your sessions.
+import { resolveCheck } from '../engine/passMarks';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Lesson, songById, THRESHOLDS, COURSE_ORDER, lessonById } from '../content';
+import { Check, Lesson, songById, THRESHOLDS } from '../content';
+import { lessonAfter } from '../engine/course';
 import { engine } from '../audio/engine';
 import { detectPitch, tunerReading, TunerTracker } from '../audio/tuner';
 import { useStrums } from '../audio/useStrums';
@@ -304,7 +306,8 @@ export function LessonChecks({ lesson }: { lesson: Lesson }) {
     <section className="lesson-checks" id="lesson-check" aria-label="Mastery checks">
       <h2>Mastery check</h2>
       <p className="small muted">Pass {lesson.checks.length > 1 ? 'all of these' : 'this'} to unlock the next lesson. You can always come back.</p>
-      {lesson.checks.map((c, i) => {
+      {lesson.checks.map((raw, i) => {
+        const c = resolveCheck(lesson.id, raw);
         const passed = !!lp?.checks?.[i];
         const fb = feedback[i];
         const title = c.title ?? (c.type === 'chord' ? `Clean ${c.chord}: ${THRESHOLDS.mastery.cleanChord.clean} of ${THRESHOLDS.mastery.cleanChord.outOf}` : c.type === 'change' ? `${c.from} ⇄ ${c.to}: ${c.target ?? 'target'} clean changes a minute` : CHECK_TITLE[c.type]);
@@ -344,8 +347,8 @@ export function LessonChecks({ lesson }: { lesson: Lesson }) {
 
 /** Shown once a lesson is passed: straight on to the next one. */
 function NextUp({ lessonId }: { lessonId: string }) {
-  const i = COURSE_ORDER.indexOf(lessonId);
-  const next = i >= 0 ? lessonById(COURSE_ORDER[i + 1]) : undefined;
+  const d = useStore();
+  const next = lessonAfter(d, lessonId);
   return (
     <div className="note ok lesson-passed">
       <p><strong>Lesson passed!</strong> {next ? 'The next lesson is unlocked.' : 'That was the last lesson of the course.'}</p>

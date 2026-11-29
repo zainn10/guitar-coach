@@ -31,6 +31,28 @@
     },
     "quiz": {
       "pass": 0.8
+    },
+    "strict": {
+      "_about": "Used by checks marked `strict: true` (stage checkpoints and graduations).",
+      "changesBonus": 5,
+      "strumAccuracy": 0.8,
+      "songMinGreen": 0.85,
+      "quizPass": 0.9
+    },
+    "lessons": {
+      "_about": "Exceptions for single lessons, by lesson id. Lessons never set pass marks themselves.",
+      "s4-05-picking-song": {
+        "minGreen": 0.7
+      },
+      "s4-06-flamenco-rumba": {
+        "accuracy": 0.75
+      },
+      "s5-03-power": {
+        "accuracy": 0.8
+      },
+      "s6-07-flamenco-falseta": {
+        "accuracy": 0.75
+      }
     }
   },
   "chordCheck": {

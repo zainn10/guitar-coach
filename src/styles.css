@@ -756,3 +756,16 @@ ul.keys { padding-left: 1.1em; display: grid; gap: 6px; }
 .photo-figure figcaption { margin-top: 8px; }
 .photo-credit { font-size: .72rem; color: var(--muted); margin: 4px 0 0; }
 .photo-credit a { color: inherit; }
+
+/* Course levels and tracks */
+.level { display: grid; gap: 12px; margin-bottom: 18px; }
+.level-head { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; padding: 6px 2px 0; border-top: 3px solid var(--line); }
+.level-head h2 { font-size: 1.5rem; margin: 6px 0 0; }
+.level-head p { grid-column: 1 / -1; margin: 2px 0 0; }
+.level-beginner .level-head { border-top-color: var(--ok); }
+.level-intermediate .level-head { border-top-color: var(--warn); }
+.level-advanced .level-head { border-top-color: var(--bad); }
+.track-tag, .cp-tag { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; vertical-align: middle; }
+.track-tag { background: color-mix(in srgb, var(--f3) 15%, transparent); color: var(--f3); }
+.cp-tag { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.needs { margin-top: 4px !important; }

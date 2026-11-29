@@ -11,7 +11,6 @@ checks:
   - type: change
     from: E
     to: Fflam
-    target: 30
   - type: song
     song: flamenco-home
     bpm: 65

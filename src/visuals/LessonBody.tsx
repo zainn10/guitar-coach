@@ -8,7 +8,10 @@
 //   ::fretboard 6:0,6:1,6:3 names from=0 to=5     ::guitar   ::posture   ::bend
 //   ::tip ...   ::flamenco ...   ::warn ...       ::listen Em | notes=40,45
 //   ::metronome bpm=60     ::song tom-dooley      ::tab ... ::end
+//   ::staff time=4/4 key=G bpm=60 title=X ... ::end (notation)   ::compas beats=12 accents=3,6,8,10,12
 import { Fragment, ReactNode } from 'react';
+import { StaffView } from './Staff';
+import { Compas } from './Compas';
 import { chordById } from '../content';
 import { ChordDiagram, FingerLegend } from './ChordDiagram';
 import { ChordChange } from './ChordChange';
@@ -81,6 +84,8 @@ function Directive({ name, args, block }: { name: string; args: string; block?: 
         }
         return <span className="listen-row">{rest.map(id => <button key={id} className="btn small listen-btn" onClick={() => playChord(chordById(id))}>▶ {label ?? `Hear ${id}`}</button>)}</span>;
       }
+      case 'staff': return <div className="lesson-visual"><StaffView text={block ?? ''} time={o.time ?? '4/4'} keySig={o.key ?? 'C'} bpm={+(o.bpm ?? 60)} title={o.title?.replace(/_/g, ' ')} /></div>;
+      case 'compas': return <div className="lesson-visual center"><Compas beats={+(o.beats ?? 12)} accents={(o.accents ?? '').split(',').filter(Boolean).map(Number)} start={+(o.start ?? 1)} bpm={+(o.bpm ?? 120)} title={o.title?.replace(/_/g, ' ')} /></div>;
       case 'song': return <a className="song-link" href={`#songs/${rest[0]}`}>♫ Open the play-along: {rest[0]}</a>;
       case 'tip': case 'flamenco': case 'warn': case 'goal':
         return <div className={`callout c-${name}`}><span className="c-label">{{ tip: 'Tip', flamenco: 'Flamenco corner', warn: 'Careful', goal: 'Goal songs' }[name]}</span> {inline(args)}</div>;
@@ -112,7 +117,7 @@ export function LessonBody({ text }: { text: string }) {
       flush();
       const [name, ...rest] = t.slice(2).split(' ');
       let block: string | undefined;
-      if (name === 'tab') {
+      if (name === 'tab' || name === 'staff') {
         const body: string[] = [];
         while (++i < lines.length && lines[i].trim() !== '::end') body.push(lines[i]);
         block = body.join('\n');

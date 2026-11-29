@@ -9,7 +9,6 @@ checks:
   - type: song
     song: greensleeves
     bpm: 60
-    minGreen: 0.7
 ---
 ## Greensleeves
 

@@ -12,7 +12,6 @@ checks:
   - type: change
     from: Bm
     to: Fsharp
-    target: 15
 ---
 ## More moveable shapes
 

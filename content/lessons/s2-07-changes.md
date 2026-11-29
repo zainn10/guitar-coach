@@ -9,11 +9,9 @@ checks:
   - type: change
     from: A
     to: D
-    target: 30
   - type: change
     from: A
     to: E
-    target: 30
 ---
 ## Anchor and guide fingers
 
