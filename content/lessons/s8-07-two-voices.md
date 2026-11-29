@@ -46,7 +46,7 @@ checks:
 ---
 ## Why this matters
 
-On guitar you're often your own band: a bass line with the thumb and a melody with the fingers, at the same time. Classical guitar music writes both on **one staff**, in two **voices**. This is how every piece in the classical track is written (the studies by Carulli and Sor, the Romance, Tárrega's pieces), so this lesson is your key to reading them. It also uses what you learned in Stage 4: thumb on the bass, fingers on the treble.
+On guitar you're often your own band: a bass line with the thumb and a melody with the fingers, at the same time. Classical guitar music writes both on **one staff**, in two **voices**. This is how every piece in the classical track is written (the studies in the style of Carulli and Sor, the Spanish Romance, the pieces in the style of Tárrega), so this lesson is your key to reading them. It also uses what you learned in Stage 4: thumb on the bass, fingers on the treble.
 
 ## Two voices, one staff
 

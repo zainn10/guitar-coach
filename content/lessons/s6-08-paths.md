@@ -26,7 +26,7 @@ checks:
         answer: 0
   - type: self
     items:
-      - "I've looked at the map below and chosen which track (or tracks) I'll start first."
+      - "I've read the routes above, looked at the Course page, and chosen which open track (or tracks) I'll start first."
 ---
 ## Look how far you've come
 
@@ -51,7 +51,7 @@ From here the path **branches**. A stage opens as soon as the stages it builds o
 
 All three opened when you finished Stage 5.
 
-- **Stage 9: Classical and fingerstyle.** Free and rest strokes, tone, thumb independence, Travis picking, slurs, and your first real public-domain pieces: a Carulli study, the Spanish Romance and a Sor study.
+- **Stage 9: Classical and fingerstyle.** Free and rest strokes, tone, thumb independence, Travis picking, slurs, and your first real pieces: the Spanish Romance (traditional) and original studies in the style of Carulli and Sor.
 - **Stage 10: Lead guitar.** All five minor pentatonic positions, the major pentatonic, bends to pitch, vibrato, licks and improvising over a 12-bar blues. The road towards your goal solo.
 - **Stage 11: Flamenco.** The 12-beat compás, palmas, continuous rasgueado, golpe, picado and alzapúa, and the soleá with a falseta.
 
@@ -59,7 +59,7 @@ All three opened when you finished Stage 5.
 
 - **Stage 12: The whole fretboard** (after Stages 6 and 7): every note, the CAGED system, triads, inversions and arpeggios.
 - **Stage 13: Advanced harmony** (after 12): extended chords, voice leading, secondary dominants, modes and chord-melody.
-- **Stage 14: Advanced classical** (after 9 and 8): positions, vibrato, harmonics, tremolo and Tárrega's Lágrima and Adelita.
+- **Stage 14: Advanced classical** (after 9 and 8): positions, vibrato, harmonics, tremolo, campanella, and pieces in the style of Tárrega's Lágrima and Adelita.
 - **Stage 15: Advanced lead** (after 10 and 12): speed, legato, sweeps, harmonic minor, chord-tone soloing, and the skills your two goal pieces need.
 - **Stage 16: Advanced flamenco** (after 11): tangos, alegrías, bulerías, siguiriyas, abanico, alzapúa runs and your own falseta.
 - **Stage 17: Musicianship and mastery** (after 13): transcribing, arranging, practising, recording and performing, ending with the Advanced graduation.
@@ -72,8 +72,8 @@ All three opened when you finished Stage 5.
 
 Many people mix: a lead or flamenco lesson on one day, a reading or rhythm lesson on the next. Your daily sessions keep reviewing everything you've learned, whichever route you take.
 
-## Choose a focus
+## Finding your way on the Course page
 
-At the bottom of the **Course** page you can choose a path as your focus (flamenco, fingerstyle and classical, or songs and lead). It's not a lock: every stage that's open stays open, and you can change your focus any time. The goal-piece tracker on the Progress page shows what's left for your goal songs.
+The **Course** page groups the stages as Beginner, Intermediate and Advanced. The tracks that are open sit side by side, and you can work on any open track, in any order, switching whenever you like: nothing closes behind you. Each locked stage says what it opens after, so you can always see which stages it still needs. The goal-piece tracker on the Progress page shows what's left for your goal songs.
 
 ::tip Whatever you choose, keep the daily habit: weakest thing first, then something new, then music you love.

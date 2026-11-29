@@ -126,4 +126,4 @@ Fingering: bass G (6th string, fret 3) and bass C (5th string, fret 3) with fing
 
 ## What's next
 
-You can now read the music of the classical track (Carulli, Sor, the Romance and Tárrega) from notation as well as tab, and every theory lesson from here on will make more sense because you know the note names on the staff. Keep sight-reading a few bars every day: it's the fastest way to make it effortless.
+You can now read the music of the classical track (the Carulli- and Sor-style studies, the Spanish Romance and the Tárrega-style pieces) from notation as well as tab, and every theory lesson from here on will make more sense because you know the note names on the staff. Keep sight-reading a few bars every day: it's the fastest way to make it effortless.

@@ -77,4 +77,4 @@ Count the grid: "**1** e & **a**, 2 e **&** a, **3** e & **a**, 4 e **&** a". Th
 
 ## Your check
 
-Two takes against the click: the two-tie pattern on C and G at 80 bpm, and the 3-3-2 on Am and F at 66. The app listens for each strum in its slot, and the gaps must stay gaps.
+Two takes against the click: the two-tie pattern on C and G at 80 bpm, and the 3-3-2 on Am and F at 66. The app listens for each strum in its slot. It can't tell you about an extra strum sneaking into a gap, so listen for that yourself: the gaps must stay gaps.

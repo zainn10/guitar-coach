@@ -44,7 +44,7 @@ You don't need to do all five takes in one sitting. Warm up, take two or three, 
 
 ::strum D-DU-U-UD-DU-UDU bpm=66 chords=G,Em,C,D title=Sixteenths_with_syncopation
 
-Count: "**1** & **a**, (2) **e** (&) **a**, **3** & **a**, (4) **e & a**". Beats 2 and 4 start with a missed down-strum, so the up-strums carry the groove there. This mixes the gallop (lesson 1) with ties (lesson 2). One chord per bar.
+Count: "**1** (e) **& a**, (2) **e** (&) **a**, **3** (e) **& a**, (4) **e & a**". Beats 2 and 4 start with a missed down-strum, so the up-strums carry the groove there. This mixes the gallop (lesson 1) with ties (lesson 2). One chord per bar.
 
 Warm-up: 55 bpm, two clean runs, then 60, then 66.
 

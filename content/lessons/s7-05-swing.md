@@ -35,7 +35,7 @@ For swing, imagine each beat split into **three** equal parts (a **triplet**: th
 
 ::strum D-UD-UD-UD-U bpm=70 chords=A7 title=Swung_eighths
 
-In this picture each beat has three slots. The middle slot is silent; the up-strum sits on the last one (marked "&"). The "&" has moved **later**: long-short, long-short.
+In this picture each beat has three slots, counted "1 & a". The middle slot ("&") is silent; the up-strum sits on the last one ("a"). Compared with straight eighths, the up-strum has moved **later**: long-short, long-short.
 
 ::tip Say it before you play it: "**doo**-ba **doo**-ba **doo**-ba" with the "ba" short and late, or think of the rhythm of a galloping horse in an old film ("da-dum, da-dum").
 

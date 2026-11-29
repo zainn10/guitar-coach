@@ -24,7 +24,7 @@ checks:
 ---
 ## Why this matters
 
-A solo guitarist has no drummer. Percussive strumming lets the guitar play the drum part too: chords on most beats, and a dry, snare-like **chuck** on beats **2 and 4** (the **backbeat**, where a drummer hits the snare). It makes even a simple chord sequence drive forward. You met the chuck briefly in the rumba (Stage 4); now we make it a proper tool.
+A solo guitarist has no drummer. Percussive strumming lets the guitar play the drum part too: chords on most beats, and a dry, snare-like **chuck** on beats **2 and 4** (the **backbeat**, where a drummer hits the snare). It makes even a simple chord sequence drive forward. You met it as the "chop" in the muting lesson (Stage 3) and as the chuck in the rumba (Stage 4); now we make it a proper tool.
 
 ## Two ways to stop the sound
 
