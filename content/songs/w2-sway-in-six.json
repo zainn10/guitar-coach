@@ -1,0 +1,31 @@
+{
+  "id": "w2-sway-in-six",
+  "title": "Sway in Six (6/8)",
+  "credit": "Original practice progression",
+  "kind": "practice",
+  "stage": 7,
+  "bpm": 120,
+  "startBpm": 90,
+  "beatsPerBar": 6,
+  "countInBars": 1,
+  "pattern": "D---D-D---D-",
+  "bars": [
+    "Em",
+    "Em",
+    "C",
+    "C",
+    "G",
+    "G",
+    "D",
+    "D",
+    "Em",
+    "Em",
+    "C",
+    "C",
+    "G",
+    "D",
+    "Em",
+    "Em"
+  ],
+  "notes": "In 6/8 time: count 1-2-3-4-5-6, leaning on 1 and 4. Each click is an eighth note, so the tempo counts eighth notes. Strum on 1, 3, 4 and 6. Chords only."
+}

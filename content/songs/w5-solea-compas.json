@@ -1,0 +1,19 @@
+{
+  "id": "w5-solea-compas",
+  "title": "Soleá compás (accents)",
+  "credit": "Original practice progression (traditional soleá rhythm)",
+  "kind": "practice",
+  "stage": 11,
+  "bpm": 120,
+  "startBpm": 80,
+  "beatsPerBar": 12,
+  "countInBars": 1,
+  "pattern": "--D--D-D-D-D",
+  "bars": [
+    "E",
+    "E",
+    "Fsolea",
+    "E"
+  ],
+  "notes": "One bar = one 12-beat compás. Strum only on the accents 3, 6, 8, 10 and 12 and count the other beats in your head. A whole compás on E, another on E, one on F and home to E. Chords only."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "w1-circle-walk-g",
+  "title": "Circle Walk in G",
+  "credit": "Original practice progression (Circle Walk transposed from C to G)",
+  "kind": "practice",
+  "stage": 6,
+  "bpm": 85,
+  "startBpm": 60,
+  "beatsPerBar": 4,
+  "countInBars": 1,
+  "pattern": "D-DU-UDU",
+  "bars": [
+    "G",
+    "Em",
+    "C",
+    "D",
+    "G",
+    "Em",
+    "Am",
+    "D"
+  ],
+  "notes": "Circle Walk (C Am F G C Am Dm G) moved from C to G: I vi IV V I vi ii V. No barre chords any more."
+}

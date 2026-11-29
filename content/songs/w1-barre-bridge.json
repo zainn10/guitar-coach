@@ -1,0 +1,31 @@
+{
+  "id": "w1-barre-bridge",
+  "title": "Barre Bridge",
+  "credit": "Original practice progression",
+  "kind": "practice",
+  "stage": 5,
+  "bpm": 80,
+  "startBpm": 55,
+  "beatsPerBar": 4,
+  "countInBars": 1,
+  "pattern": "D-DU-UDU",
+  "bars": [
+    "D",
+    "Bm",
+    "G",
+    "A",
+    "D",
+    "Fsharpm7",
+    "G",
+    "A",
+    "Bm",
+    "Fsharpm7",
+    "G",
+    "D",
+    "Em",
+    "G",
+    "A",
+    "D"
+  ],
+  "notes": "Open chords and two barre chords (Bm, A shape; F♯m7, E shape) in the key of D. Keep strumming through every change."
+}

@@ -1,0 +1,31 @@
+{
+  "id": "w1-four-numbers",
+  "title": "Four Numbers, Two Keys",
+  "credit": "Original practice progression",
+  "kind": "practice",
+  "stage": 6,
+  "bpm": 85,
+  "startBpm": 60,
+  "beatsPerBar": 4,
+  "countInBars": 1,
+  "pattern": "D-DU-UDU",
+  "bars": [
+    "C",
+    "G",
+    "Am",
+    "F",
+    "C",
+    "G",
+    "Am",
+    "F",
+    "G",
+    "D",
+    "Em",
+    "C",
+    "G",
+    "D",
+    "Em",
+    "C"
+  ],
+  "notes": "I V vi IV, first in C (C G Am F), then in G (G D Em C)."
+}

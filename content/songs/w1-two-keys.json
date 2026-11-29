@@ -1,0 +1,31 @@
+{
+  "id": "w1-two-keys",
+  "title": "One-Four-Five in Two Keys",
+  "credit": "Original practice progression",
+  "kind": "practice",
+  "stage": 6,
+  "bpm": 90,
+  "startBpm": 60,
+  "beatsPerBar": 4,
+  "countInBars": 1,
+  "pattern": "D-DU-UDU",
+  "bars": [
+    "G",
+    "C",
+    "D",
+    "G",
+    "C",
+    "G",
+    "D",
+    "G",
+    "A",
+    "D",
+    "E",
+    "A",
+    "D",
+    "A",
+    "E",
+    "A"
+  ],
+  "notes": "I IV V I in G (G C D), then the same numbers in A (A D E)."
+}

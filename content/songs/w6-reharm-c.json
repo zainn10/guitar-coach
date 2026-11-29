@@ -1,0 +1,24 @@
+{
+  "id": "w6-reharm-c",
+  "title": "Reharmonised Turnaround in C",
+  "credit": "Original practice progression",
+  "kind": "practice",
+  "stage": 13,
+  "bpm": 70,
+  "startBpm": 50,
+  "beatsPerBar": 4,
+  "countInBars": 1,
+  "pattern": "D-D-D-D-",
+  "checkChords": false,
+  "bars": [
+    "Cmaj9",
+    "A7b9",
+    "Dm9",
+    "G13",
+    "Cmaj9",
+    "A7b9",
+    "Dm9 G13",
+    "Cmaj9"
+  ],
+  "notes": "The plain C-Am-Dm-G turnaround with extended chords and a secondary dominant (A7♭9 is V7 of Dm). Four even strums or thumb-and-fingers plucks per bar. The timing of each chord is checked; the voicings are checked in the Stage 13 chord lessons."
+}

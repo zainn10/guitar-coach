@@ -1,0 +1,19 @@
+{
+  "id": "w5-alegrias-compas",
+  "title": "Alegrías compás (accents)",
+  "credit": "Original practice progression (traditional alegrías rhythm)",
+  "kind": "practice",
+  "stage": 16,
+  "bpm": 150,
+  "startBpm": 100,
+  "beatsPerBar": 12,
+  "countInBars": 1,
+  "pattern": "--D--D-D-D-D",
+  "bars": [
+    "A",
+    "E7flam",
+    "E7flam",
+    "A"
+  ],
+  "notes": "Alegrías in A major. One bar = one 12-beat compás with accents on 3, 6, 8, 10 and 12. A compás on A, two on E7, home to A. Chords only."
+}

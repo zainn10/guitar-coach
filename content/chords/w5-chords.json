@@ -1,0 +1,48 @@
+{
+  "_about": "Flamenco voicings taught in the flamenco tracks (Stages 11 and 16).",
+  "chords": [
+    {
+      "id": "Fsolea",
+      "name": "F (flamenco, F bass, open top strings)",
+      "stage": 11,
+      "frets": [1, 3, 3, 2, 0, 0],
+      "fingers": [1, 3, 4, 2, null, null],
+      "steps": [
+        { "string": 6, "text": "Index finger on the tip, 1st fret of the thick 6th string: this F is the bass." },
+        { "string": 3, "text": "Middle finger, 2nd fret, 3rd string." },
+        { "string": 5, "text": "Ring finger, 3rd fret, 5th string." },
+        { "string": 4, "text": "Little finger, 3rd fret, 4th string, right next to the ring finger." },
+        { "string": 0, "text": "Leave the 2nd and 1st strings open: they ring through and give the flamenco colour. Strum all six." }
+      ],
+      "notes": "The F of soleá and bulerías por arriba: the full F barre shape with no barre, so the open B and E strings ring. The F bass a fret above E pulls hard back to E."
+    },
+    {
+      "id": "E7flam",
+      "name": "E7 (high D, bright)",
+      "stage": 16,
+      "frets": [0, 2, 2, 1, 3, 0],
+      "fingers": [null, 2, 3, 1, 4, null],
+      "steps": [
+        { "string": 0, "text": "Start from your ordinary E chord: index 1st fret 3rd string, middle and ring on the 2nd fret of the 5th and 4th strings." },
+        { "string": 2, "text": "Add the little finger on the 3rd fret of the 2nd string (the note D)." },
+        { "string": 0, "text": "Strum all six. The D on top makes the E7 sound bright and urgent: it wants to go to A." }
+      ],
+      "notes": "The dominant chord of alegrías in A. Same as E with the little finger added."
+    },
+    {
+      "id": "Bbflam",
+      "name": "B♭ (five strings, por medio)",
+      "stage": 16,
+      "frets": [null, 1, 3, 3, 3, null],
+      "fingers": [null, 1, 2, 3, 4, null],
+      "steps": [
+        { "string": 5, "text": "Index finger on the 1st fret of the 5th string: the bass note B♭." },
+        { "string": 4, "text": "Middle finger, 3rd fret, 4th string." },
+        { "string": 3, "text": "Ring finger, 3rd fret, 3rd string." },
+        { "string": 2, "text": "Little finger, 3rd fret, 2nd string." },
+        { "string": 0, "text": "Let the 6th string stay silent (the thumb strums from the 5th) and let the little finger's pad lightly touch the 1st string to mute it." }
+      ],
+      "notes": "The B♭ of the 'por medio' key (A Phrygian): a half step above A, pulling back to it exactly as F pulls to E."
+    }
+  ]
+}

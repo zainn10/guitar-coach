@@ -1,0 +1,31 @@
+{
+  "id": "w1-colour-walk",
+  "title": "Colour Walk",
+  "credit": "Original practice progression",
+  "kind": "practice",
+  "stage": 3,
+  "bpm": 80,
+  "startBpm": 55,
+  "beatsPerBar": 4,
+  "countInBars": 1,
+  "pattern": "D-DUD-DU",
+  "bars": [
+    "D",
+    "Dsus4 D",
+    "Dsus2",
+    "D",
+    "A",
+    "Asus4 A",
+    "Asus2",
+    "A",
+    "Em7",
+    "Cadd9",
+    "G",
+    "D",
+    "Em7",
+    "Cadd9",
+    "Dsus4",
+    "D"
+  ],
+  "notes": "Plain chords dressed up with sus2, sus4, add9 and m7 colours. In the half-bars the colour chord comes first and resolves on beat 3."
+}

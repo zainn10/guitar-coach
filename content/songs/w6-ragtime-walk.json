@@ -1,0 +1,31 @@
+{
+  "id": "w6-ragtime-walk",
+  "title": "Ragtime Walk (secondary dominants in G)",
+  "credit": "Original practice progression",
+  "kind": "practice",
+  "stage": 13,
+  "bpm": 90,
+  "startBpm": 65,
+  "beatsPerBar": 4,
+  "countInBars": 1,
+  "pattern": "D-DU-UDU",
+  "bars": [
+    "G",
+    "G",
+    "E7",
+    "E7",
+    "A7",
+    "A7",
+    "D7",
+    "D7",
+    "G",
+    "G",
+    "E7",
+    "E7",
+    "A7",
+    "D7",
+    "G",
+    "G"
+  ],
+  "notes": "A chain of secondary dominants: E7 is V7 of A, A7 is V7 of D, D7 is V7 of G. Each chord pulls to the next one round the circle of fifths. Chords only."
+}

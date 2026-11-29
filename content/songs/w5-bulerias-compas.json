@@ -1,0 +1,19 @@
+{
+  "id": "w5-bulerias-compas",
+  "title": "Bulerías compás (from 12)",
+  "credit": "Original practice progression (traditional bulerías rhythm)",
+  "kind": "practice",
+  "stage": 16,
+  "bpm": 180,
+  "startBpm": 120,
+  "beatsPerBar": 12,
+  "countInBars": 1,
+  "pattern": "D--D--D-D-D-",
+  "bars": [
+    "A",
+    "Bbflam",
+    "Bbflam",
+    "A"
+  ],
+  "notes": "Bulerías por medio (A Phrygian). Each bar starts on beat 12: the first click of the bar is your '12'. Accents on 12, 3, 6, 8 and 10. Chords only."
+}

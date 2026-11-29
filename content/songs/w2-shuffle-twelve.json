@@ -1,0 +1,27 @@
+{
+  "id": "w2-shuffle-twelve",
+  "title": "Shuffle Twelve (12-bar blues in A, swing feel)",
+  "credit": "Original practice progression (standard 12-bar blues form)",
+  "kind": "practice",
+  "stage": 7,
+  "bpm": 90,
+  "startBpm": 65,
+  "beatsPerBar": 4,
+  "countInBars": 1,
+  "pattern": "D-UD-UD-UD-U",
+  "bars": [
+    "A7",
+    "D7",
+    "A7",
+    "A7",
+    "D7",
+    "D7",
+    "A7",
+    "A7",
+    "E7",
+    "D7",
+    "A7",
+    "E7"
+  ],
+  "notes": "Swing feel: each beat is split into three, long-short: a down-strum on the beat that lasts two thirds of it, then a lighter up-strum on the last third, just before the next beat. Chords only."
+}

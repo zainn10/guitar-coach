@@ -1,0 +1,19 @@
+{
+  "id": "w5-siguiriyas-compas",
+  "title": "Siguiriyas compás (2-2-3-3-2)",
+  "credit": "Original practice progression (traditional siguiriyas rhythm)",
+  "kind": "practice",
+  "stage": 16,
+  "bpm": 150,
+  "startBpm": 100,
+  "beatsPerBar": 12,
+  "countInBars": 1,
+  "pattern": "D-D-D--D--D-",
+  "bars": [
+    "A",
+    "Bbflam",
+    "Bbflam",
+    "A"
+  ],
+  "notes": "Siguiriyas por medio. Each click is a short pulse; strum on 1, 3, 5, 8 and 11 to make five uneven beats: short, short, long, long, short. Chords only."
+}

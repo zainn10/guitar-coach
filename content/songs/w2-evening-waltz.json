@@ -1,0 +1,32 @@
+{
+  "id": "w2-evening-waltz",
+  "title": "Evening Waltz (3/4)",
+  "credit": "Original practice progression",
+  "kind": "practice",
+  "stage": 7,
+  "bpm": 100,
+  "startBpm": 72,
+  "beatsPerBar": 3,
+  "countInBars": 1,
+  "pattern": "D-D-D-",
+  "checkChords": false,
+  "bars": [
+    "Am",
+    "Am",
+    "Dm",
+    "Dm",
+    "E",
+    "E",
+    "Am",
+    "Am",
+    "C",
+    "C",
+    "G",
+    "G",
+    "E",
+    "E",
+    "Am",
+    "Am"
+  ],
+  "notes": "A waltz in 3/4: the thumb plays the chord's lowest bass note on 1, then two short, light strums on 2 and 3 (oom-pah-pah). Chords only; the timing of every beat is checked."
+}

@@ -1,0 +1,143 @@
+{
+  "_about": "Colour chords (Stage 3) and moveable barre seventh shapes (Stage 5), written for lessons s3-08 and s5-10.",
+  "chords": [
+    {
+      "id": "Dsus2",
+      "name": "Dsus2",
+      "stage": 3,
+      "frets": [null, null, 0, 2, 3, 0],
+      "fingers": [null, null, null, 1, 3, null],
+      "steps": [
+        { "string": 3, "text": "Index finger, 2nd fret, 3rd string (exactly where it sits in D)." },
+        { "string": 2, "text": "Ring finger, 3rd fret, 2nd string (also as in D)." },
+        { "string": 1, "text": "The 1st string rings open: D with the middle finger lifted off." },
+        { "string": 0, "text": "Strum from the 4th string." }
+      ],
+      "notes": "D with the middle finger lifted. Open and airy."
+    },
+    {
+      "id": "Asus2",
+      "name": "Asus2",
+      "stage": 3,
+      "frets": [null, 0, 2, 2, 0, 0],
+      "fingers": [null, null, 1, 2, null, null],
+      "steps": [
+        { "string": 4, "text": "Index finger, 2nd fret, 4th string (as in A)." },
+        { "string": 3, "text": "Middle finger, 2nd fret, 3rd string (as in A)." },
+        { "string": 2, "text": "The 2nd string rings open: A with the ring finger lifted off." },
+        { "string": 0, "text": "Strum from the 5th string." }
+      ],
+      "notes": "A with the ring finger lifted."
+    },
+    {
+      "id": "Asus4",
+      "name": "Asus4",
+      "stage": 3,
+      "frets": [null, 0, 2, 2, 3, 0],
+      "fingers": [null, null, 1, 2, 4, null],
+      "steps": [
+        { "string": 4, "text": "Index finger, 2nd fret, 4th string (as in A)." },
+        { "string": 3, "text": "Middle finger, 2nd fret, 3rd string (as in A)." },
+        { "string": 2, "text": "Little finger, 3rd fret, 2nd string. Coming from A, it can land while the ring finger is still down: the higher fret wins." },
+        { "string": 0, "text": "Strum from the 5th string." }
+      ],
+      "notes": "A with the 2nd string raised one fret. Wants to fall back to A."
+    },
+    {
+      "id": "Fsharp7",
+      "name": "F♯7 (E-shape barre, 2nd fret)",
+      "stage": 5,
+      "frets": [2, 4, 2, 3, 2, 2],
+      "fingers": [1, 3, 1, 2, 1, 1],
+      "barres": [{ "fret": 2, "from": 6, "to": 1, "finger": 1 }],
+      "steps": [
+        { "string": 6, "text": "Index finger across all six strings at the 2nd fret." },
+        { "string": 3, "text": "Middle finger, 3rd fret, 3rd string." },
+        { "string": 5, "text": "Ring finger, 4th fret, 5th string." },
+        { "string": 0, "text": "Strum all six. It's the open E7 shape moved up two frets." }
+      ],
+      "notes": "The E7 shape with a barre. Root on the 6th string.",
+      "troubles": ["barre-dead"]
+    },
+    {
+      "id": "Fsharpm7",
+      "name": "F♯m7 (E-shape barre, 2nd fret)",
+      "stage": 5,
+      "frets": [2, 4, 2, 2, 2, 2],
+      "fingers": [1, 3, 1, 1, 1, 1],
+      "barres": [{ "fret": 2, "from": 6, "to": 1, "finger": 1 }],
+      "steps": [
+        { "string": 6, "text": "Index finger across all six strings at the 2nd fret." },
+        { "string": 5, "text": "Ring finger, 4th fret, 5th string." },
+        { "string": 0, "text": "Strum all six. The Em7 shape moved up two frets: just two fingers." }
+      ],
+      "notes": "The Em7 shape with a barre (the same shape as Gm7, one fret lower).",
+      "troubles": ["barre-dead"]
+    },
+    {
+      "id": "Fsharpmaj7",
+      "name": "F♯maj7 (E-shape, 2nd fret, two strings muted)",
+      "stage": 5,
+      "frets": [2, null, 3, 3, 2, null],
+      "fingers": [1, null, 3, 4, 2, null],
+      "steps": [
+        { "string": 6, "text": "Index fingertip, 2nd fret, 6th string. Let the finger lean so its side touches the 5th string and mutes it." },
+        { "string": 4, "text": "Ring finger, 3rd fret, 4th string." },
+        { "string": 3, "text": "Little finger, 3rd fret, 3rd string." },
+        { "string": 2, "text": "Middle finger, 2nd fret, 2nd string. Its underside lightly touches the 1st string to mute it." },
+        { "string": 0, "text": "Strum from the 6th string to the 2nd. The 5th and 1st strings should only make a soft 'tick'." }
+      ],
+      "notes": "The E-shape major 7th: no full barre, two strings muted. Soft and dreamy.",
+      "troubles": ["muted-strings"]
+    },
+    {
+      "id": "C7",
+      "name": "C7 (A-shape barre, 3rd fret)",
+      "stage": 5,
+      "frets": [null, 3, 5, 3, 5, 3],
+      "fingers": [null, 1, 3, 1, 4, 1],
+      "barres": [{ "fret": 3, "from": 5, "to": 1, "finger": 1 }],
+      "steps": [
+        { "string": 5, "text": "Index finger across strings 5 to 1 at the 3rd fret." },
+        { "string": 4, "text": "Ring finger, 5th fret, 4th string." },
+        { "string": 2, "text": "Little finger, 5th fret, 2nd string." },
+        { "string": 0, "text": "Strum from the 5th string. It's the open A7 shape moved up three frets." }
+      ],
+      "notes": "The A7 shape with a barre. Root on the 5th string.",
+      "troubles": ["barre-dead"]
+    },
+    {
+      "id": "Cm7",
+      "name": "Cm7 (A-shape barre, 3rd fret)",
+      "stage": 5,
+      "frets": [null, 3, 5, 3, 4, 3],
+      "fingers": [null, 1, 3, 1, 2, 1],
+      "barres": [{ "fret": 3, "from": 5, "to": 1, "finger": 1 }],
+      "steps": [
+        { "string": 5, "text": "Index finger across strings 5 to 1 at the 3rd fret." },
+        { "string": 4, "text": "Ring finger, 5th fret, 4th string." },
+        { "string": 2, "text": "Middle finger, 4th fret, 2nd string." },
+        { "string": 0, "text": "Strum from the 5th string. It's the open Am7 shape moved up three frets." }
+      ],
+      "notes": "The Am7 shape with a barre. Root on the 5th string.",
+      "troubles": ["barre-dead"]
+    },
+    {
+      "id": "Cmaj7",
+      "name": "Cmaj7 (A-shape barre, 3rd fret)",
+      "stage": 5,
+      "frets": [null, 3, 5, 4, 5, 3],
+      "fingers": [null, 1, 3, 2, 4, 1],
+      "barres": [{ "fret": 3, "from": 5, "to": 1, "finger": 1 }],
+      "steps": [
+        { "string": 5, "text": "Index finger across strings 5 to 1 at the 3rd fret." },
+        { "string": 3, "text": "Middle finger, 4th fret, 3rd string." },
+        { "string": 4, "text": "Ring finger, 5th fret, 4th string." },
+        { "string": 2, "text": "Little finger, 5th fret, 2nd string." },
+        { "string": 0, "text": "Strum from the 5th string. The same shape as B♭maj7, two frets higher." }
+      ],
+      "notes": "The A-shape major 7th (Amaj7 shape with a barre). Root on the 5th string.",
+      "troubles": ["barre-dead"]
+    }
+  ]
+}
