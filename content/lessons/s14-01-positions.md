@@ -12,6 +12,7 @@ checks:
       - { string: 1, fret: 5 }
       - { string: 1, fret: 7 }
       - { string: 1, fret: 8 }
+      - { string: 1, fret: 5 }
       - { string: 1, fret: 7 }
       - { string: 1, fret: 8 }
       - { string: 1, fret: 10 }
@@ -48,9 +49,9 @@ Two landmarks help: the dots at the 5th, 7th and 12th frets. The 12th fret is wh
 
 ## A minor, two octaves, in V position
 
-From A on the 6th string (5th fret) to A on the 1st string (5th fret). The numbers on the diagram are the fingers to use. On the 3rd string the index **reaches back one fret** to the 4th fret for B: that's a mini-shift inside the scale.
+From A on the 6th string (5th fret) to A on the 1st string (5th fret). The numbers on the diagram are the fingers to use; the three A's (the root, the note the scale is named after) are orange. On the 3rd string the index **reaches back one fret** to the 4th fret for B: that's a mini-shift inside the scale.
 
-::fretboard 6:5:1 6:7:3 6:8:4 5:5:1 5:7:3 5:8:4 4:5:1 4:7:3 3:4:1 3:5:2 3:7:4 2:5:1 2:6:2 2:8:4 1:5:1 from=3 to=9
+::fretboard 6:5:1:r 6:7:3 6:8:4 5:5:1 5:7:3 5:8:4 4:5:1 4:7:3:r 3:4:1 3:5:2 3:7:4 2:5:1 2:6:2 2:8:4 1:5:1:r from=3 to=9
 
 ::tab bpm=80 per=2 title=A_minor_scale_in_V_position
 e|-------------------------|-------------------5-----|
@@ -71,13 +72,12 @@ The same scale in notation (Stage 8): notice how notes on the staff stay in orde
 
 When the **same finger** plays the last note before a shift and the first note after it, it can **slide along the string** to guide the hand, keeping light contact (not full pressure) so you don't hear a slide.
 
-1. Play A (1st string, 5th fret) with the **index**, then B with the ring finger (7th fret), C with the little finger (8th fret).
-2. Now play B again, but with the **index**: release the pressure, let the index slide lightly from the 5th to the 7th fret, and the whole hand comes with it into **VII position**.
-3. In VII position: B (index, 7th fret), C (middle, 8th), D (little, 10th).
-4. Back down: C (middle, 8th), B (index, 7th), then the index **guides** back to the 5th fret for A.
+1. **Bar 1, in V position**: A (1st string, 5th fret) with the **index**, B with the ring finger (7th fret), C with the little finger (8th fret).
+2. **Bar 2**: A again with the **index**. Now the shift: release the pressure, let the index slide lightly from the 5th to the 7th fret, and press again for B. The whole hand comes with it into **VII position**. Then C (middle, 8th fret) and D (little finger, 10th fret).
+3. **Bar 3, back down**: C (middle, 8th), B (index, 7th), then the index **guides** back to the 5th fret for A, and you're in V position again.
 
 ::tab bpm=60 per=1 title=Guide-finger_shifts_(V_to_VII_and_back)
-e|-5--7--8-----|-7--8--10----|-8--7--5-----|
+e|-5--7--8-----|-5--7--8--10-|-8--7--5-----|
 B|-------------|-------------|-------------|
 G|-------------|-------------|-------------|
 D|-------------|-------------|-------------|
@@ -119,7 +119,7 @@ E|-------------|-------------|
 - **Thumb stays behind.** The hand ends up stretched and tense. Move the thumb with the hand.
 - **Gap before the new note.** You moved too early or too slowly. Shift at the last moment, quickly.
 
-::trouble stretch hand-ache
+::trouble squeaky-shifts stretch hand-ache
 
 ::goal Both goal pieces live up the neck. The skills here (landing positions by feel, guide fingers, shifting on time) are exactly what long, melodic electric-guitar solos need. Get the notes themselves from licensed sources.
 

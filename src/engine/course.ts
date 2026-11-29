@@ -24,8 +24,12 @@ export function lessonStatus(d: Data, id: string): LessonStatus {
 
 /** The lesson you should do next: the first open lesson not yet passed, in course order. */
 export function currentLesson(d: Data) {
-  const id = COURSE_ORDER.find(x => lessonStatus(d, x) === 'open');
-  return id ? lessonById(id) : undefined;
+  const open = COURSE_ORDER.filter(x => lessonStatus(d, x) === 'open');
+  if (!open.length) return undefined;
+  // carry on in the stage you were last working in, if it still has an open lesson
+  const lastStage = d.lastLesson ? stageOf(d.lastLesson)?.n : undefined;
+  const here = lastStage !== undefined ? open.find(x => stageOf(x)?.n === lastStage) : undefined;
+  return lessonById(here ?? open[0]);
 }
 
 /** What to do after this lesson: the next one in its stage, otherwise the next open lesson anywhere. */

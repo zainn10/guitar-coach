@@ -91,7 +91,7 @@ Pick a "shape key" you like and count how far up the real key is. That's the cap
 - **Key of F**: C shapes, capo 5, or D shapes, capo 3.
 - **Minor keys**: Bm = Am shapes, capo 2, or Em shapes, capo 7. Dm = Am shapes, capo 5.
 
-The **G, C, D, A and E** families (and their relative minors) are the friendliest shape keys. G and C are the most popular because every chord in them is open.
+The **G, C, D, A and E** families (and their relative minors) are the friendliest shape keys. G is the most popular because its main chords (G, Am, C, D, Em) are all open; C is close behind, with only F needing a barre (or Fmaj7).
 
 The Songs page does this for you too: when a song has barre chords, it suggests a capo that turns them into open shapes. Now you know how it works.
 

@@ -31,15 +31,15 @@ checks:
       - q: "Play 'Mystery interval 1' above. What is it?"
         options: ["Major 3rd", "Perfect 5th", "Octave"]
         answer: 1
-        explain: "C up to G: seven frets, the strong, open sound of 'Twinkle Twinkle'."
+        explain: "G up to D: seven frets, the strong, open sound of 'Twinkle Twinkle'."
       - q: "Play 'Mystery interval 2' above. What is it?"
         options: ["Major 2nd", "Major 3rd", "Perfect 4th"]
         answer: 1
-        explain: "C up to E: four frets, the bright start of 'Oh When the Saints'."
+        explain: "G up to B: four frets, the bright start of 'Oh When the Saints'."
       - q: "Play 'Mystery interval 3' above. What is it?"
         options: ["Perfect 4th", "Major 6th", "Octave"]
         answer: 0
-        explain: "C up to F: five frets, like 'Here Comes the Bride'."
+        explain: "G up to C: five frets, like 'Here Comes the Bride'."
       - q: "How many frets is a perfect 5th?"
         options: ["Five", "Seven", "Twelve"]
         answer: 1
@@ -124,11 +124,11 @@ One more you already know by sound: the **minor 3rd** (3 frets), the first two n
 
 ## Quiz yourself
 
-::listen notes=48,55 label=Mystery_interval_1
-::listen notes=48,52 label=Mystery_interval_2
-::listen notes=48,53 label=Mystery_interval_3
+::listen notes=43,50 label=Mystery_interval_1
+::listen notes=43,47 label=Mystery_interval_2
+::listen notes=43,48 label=Mystery_interval_3
 
-Sing the two notes back. Then think of the song that starts that way.
+These start on a different note (low G) from the examples above, so you have to recognise the *sound*, not the pitch. Sing the two notes back, then think of the song that starts that way.
 
 ## Practice routine (about 18 minutes)
 

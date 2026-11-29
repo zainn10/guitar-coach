@@ -44,7 +44,7 @@ checks:
 ---
 ## Why a checkpoint?
 
-Stage 6 has been about understanding what you play: keys, the major scale, intervals, the capo and chord numbers. Theory only helps if it's quick and practical, when you need it with a guitar in your hands. This checkpoint checks three things: can you **name** it, **hear** it and **play** it?
+Stage 6 has been about understanding what you play: keys, the major scale, intervals, the capo, chord numbers and hearing progressions by ear (alongside the harmonic minor runs, Careless Whisper and your falseta, which you've already been checked on). Theory only helps if it's quick and practical, when you need it with a guitar in your hands. This checkpoint checks three things: can you **name** it, **hear** it and **play** it?
 
 It's stricter than the lessons: the quiz pass mark is higher.
 

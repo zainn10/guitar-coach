@@ -39,4 +39,11 @@ describe('course unlocking', () => {
     const last6 = STAGES.find(s => s.n === 6)!.lessons.slice(-1)[0];
     expect(lessonStatus(d, lessonAfter(d, last6)!.id)).toBe('open');
   });
+  it('carries on in the stage you were last working in', () => {
+    const d = passStages(1, 2, 3, 4, 5);
+    const s7 = STAGES.find(s => s.n === 7)!.lessons;
+    d.lessons[s7[0]] = { status: 'passed', attempts: [] } as never;
+    expect(currentLesson({ ...d, lastLesson: s7[0] } as Data)?.id).toBe(s7[1]);
+    expect(currentLesson(d)?.stage).toBe(6); // nothing worked on yet: first open in course order
+  });
 });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TunerPanel } from './Tuner';
 import { buildSession, nextOpenBlock, rankedItems, Block, BlockKind } from '../engine/session';
-import { currentLesson, stageProgress, knownChords } from '../engine/course';
+import { currentLesson, stageProgress, knownChords, openLessons } from '../engine/course';
 import { store, today } from '../storage/store';
 import { lessonById, songById, STAGES } from '../content';
 import { ChordCheckBody } from './ChordCheck';
@@ -35,7 +35,8 @@ export function Today() {
   const active = session?.blocks.find(b => !b.done);
   const lesson = currentLesson(d);
   const stages = stageProgress(d);
-  const curStage = stages.find(s => !s.done) ?? stages[stages.length - 1];
+  const curStage = (lesson && stages.find(s => s.stage.n === lesson.stage)) ?? stages.find(s => !s.done) ?? stages[stages.length - 1];
+  const alsoOpen = openLessons(d).filter(l => l.id !== lesson?.id && l.stage !== lesson?.stage);
   const weakest = rankedItems(d).filter(r => r.it.strength < 0.75).slice(0, 3);
   const mins = minutesOn(d, today());
   const st = streak(d);
@@ -45,7 +46,7 @@ export function Today() {
       <header className="page-head today-head">
         <div>
           <h1>{greeting()}</h1>
-          <p className="lead">{lesson ? <>You're on <strong>Stage {lesson.stage}</strong>: {STAGES.find(s => s.n === lesson.stage)?.title}.</> : 'You have finished the course. Choose a path to go deeper.'}</p>
+          <p className="lead">{lesson ? <>You're on <strong>Stage {lesson.stage}</strong>: {STAGES.find(s => s.n === lesson.stage)?.title}.</> : 'You have finished the whole course. Revisit any stage to keep your skills sharp.'}</p>
         </div>
         <div className="today-stats">
           <div><span className="big-num">{st}</span><span className="small muted">day streak</span></div>
@@ -95,6 +96,7 @@ export function Today() {
                 <div className="stage-bar" aria-label={`Stage ${curStage.stage.n}: ${curStage.passed} of ${curStage.total} lessons passed`}>
                   {curStage.stage.lessons.map(id => <span key={id} className={d.lessons[id]?.status === 'passed' ? 'done' : id === lesson.id ? 'now' : ''} />)}
                 </div>
+                {alsoOpen.length > 0 && <p className="small muted also-open">Also open: {alsoOpen.slice(0, 4).map((l, k) => <span key={l.id}>{k ? ' · ' : ''}<a href={`#lesson/${l.id}`}>Stage {l.stage}: {l.title}</a></span>)}{alsoOpen.length > 4 ? ` and ${alsoOpen.length - 4} more on the Course page` : ''}</p>}
               </Card>
             )}
             {!folderSupported() && (

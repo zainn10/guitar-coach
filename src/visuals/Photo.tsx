@@ -59,7 +59,9 @@ export function PhotoFigure({ src, width, height, alt, callouts = [], credit, ca
               <line x1={sx} y1={sy} x2={c.at[0]} y2={c.at[1]} stroke={color} strokeWidth={fs * 0.11} strokeLinecap="round" />
               <circle cx={c.at[0]} cy={c.at[1]} r={fs * 0.3} fill={color} stroke="#fff" strokeWidth={fs * 0.1} />
               <text x={c.label[0]} y={c.label[1]} fontSize={fs} fontWeight={700} textAnchor={c.anchor ?? 'middle'} fill={color}
-                stroke="#fff" strokeWidth={fs * 0.3} strokeLinejoin="round" paintOrder="stroke">{c.text}</text>
+                stroke="#fff" strokeWidth={fs * 0.3} strokeLinejoin="round" paintOrder="stroke">
+                {c.text.split('\n').map((t, k) => <tspan key={k} x={c.label[0]} dy={k ? fs * 1.15 : 0}>{t}</tspan>)}
+              </text>
             </g>
           );
         })}

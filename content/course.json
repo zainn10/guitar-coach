@@ -115,14 +115,14 @@
       "lessons": [
         "s6-01-barre-fluency",
         "s6-02-keys",
+        "s6-09-major-scale",
+        "s6-10-capo-transpose",
+        "s6-11-numbers",
         "s6-03-ear",
         "s6-04-harmonic-minor",
         "s6-05-fast-runs",
         "s6-06-careless",
         "s6-07-flamenco-falseta",
-        "s6-09-major-scale",
-        "s6-10-capo-transpose",
-        "s6-11-numbers",
         "s6-12-checkpoint",
         "s6-08-paths"
       ]

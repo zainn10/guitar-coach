@@ -7,12 +7,22 @@ summary: "Right-hand harmonics an octave above any fretted note: touch twelve fr
 skills: [skill:artificial-harmonics]
 checks:
   - type: notes
-    label: "A C major chord as artificial harmonics, string by string from the 5th to the 1st. (The app writes each harmonic as the fret that sounds the same: twelve frets above the note you hold.)"
+    label: "A C major chord as artificial harmonics, string by string from the 5th to the 1st. Hold a normal C chord; the right-hand index touches twelve frets above each held note. (The app lists each harmonic as that higher fret, e.g. 'fret 15' for the 5th string, only because that fretted note has the same pitch.)"
     notes:
       - { string: 5, fret: 15 }
       - { string: 4, fret: 14 }
       - { string: 3, fret: 12 }
       - { string: 2, fret: 13 }
+      - { string: 1, fret: 12 }
+  - type: notes
+    label: "Little Bells in artificial harmonics: left hand on frets 0, 1, 3, 5, 3, 1, 0 of the 1st string, right-hand index touching over frets 12, 13, 15, 17, 15, 13, 12 (the app lists the touch frets, which sound the same):"
+    notes:
+      - { string: 1, fret: 12 }
+      - { string: 1, fret: 13 }
+      - { string: 1, fret: 15 }
+      - { string: 1, fret: 17 }
+      - { string: 1, fret: 15 }
+      - { string: 1, fret: 13 }
       - { string: 1, fret: 12 }
   - type: self
     title: "Harmonics anywhere"

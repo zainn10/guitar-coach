@@ -122,7 +122,7 @@ Each check tells you what was missing, and your sessions will automatically brin
 - **Every other day**: the song that failed, on the tempo ladder, using Fix it on the red bars.
 - **Then retry**. Most people need two or three goes at a graduation. That's normal.
 
-You can start Stage 5 in the meantime if you like, but give the full F barre chord time; it goes better when the open chords feel effortless.
+Stage 5 (barre chords) opens once this graduation is passed. That's a good thing: the full F barre goes much better when the open chords already feel effortless.
 
 ## What you've achieved
 

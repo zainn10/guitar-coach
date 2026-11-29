@@ -9,6 +9,7 @@
   "beatsPerBar": 4,
   "countInBars": 1,
   "pattern": "D-DUD-DU",
+  "checkChords": false,
   "bars": [
     "D",
     "Dsus4 D",
@@ -27,5 +28,5 @@
     "Dsus4",
     "D"
   ],
-  "notes": "Plain chords dressed up with sus2, sus4, add9 and m7 colours. In the half-bars the colour chord comes first and resolves on beat 3."
+  "notes": "Plain chords dressed up with sus2, sus4, add9 and m7 colours. In the half-bars the colour chord comes first and resolves on beat 3. The play-along checks timing only: sus chords differ from the plain chord by one note, too close for the microphone to judge reliably in a strummed bar."
 }

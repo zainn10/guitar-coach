@@ -1,0 +1,8 @@
+/* Pictures: photos with callouts and drawn illustrations (owned by the illustrations work). */
+.photo-figure { margin: 0 auto; max-width: 760px; }
+.photo-figure svg { width: 100%; height: auto; display: block; border-radius: 12px; background: #fff; }
+.photo-figure figcaption { margin-top: 8px; font-size: .92rem; color: var(--muted); }
+.photo-figure.portrait { max-width: 460px; }
+.photo-credit { font-size: .72rem; color: var(--muted); margin: 4px 0 0; }
+.photo-credit a { color: inherit; }
+.illus .photo-figure svg { max-width: none; margin: 0; }

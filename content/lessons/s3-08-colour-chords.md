@@ -91,6 +91,8 @@ Swap Cadd9 for C and Em7 for Em in **Campfire Four** too. Same song, new colour.
 
 ::song w1-colour-walk
 
+The Colour Walk play-along checks your **timing** only. A sus chord differs from its plain chord by a single note, which is too close for the microphone to tell apart reliably in the middle of a strummed song, so it won't guess. Your ears do that job here: listen for the lean (sus4) and the settle (plain chord) in every half-bar.
+
 ## Common mistakes
 
 - **Lifting the wrong finger, or lifting all of them.** The chord should never fully disappear: only one finger moves. Watch the fingers that stay; they're your anchors.
@@ -103,6 +105,6 @@ Swap Cadd9 for C and Em7 for Em in **Campfire Four** too. Same song, new colour.
 
 ## Your checks
 
-A clean Cadd9 and Asus4, the G ⇄ Cadd9 drill (aim for the target shown in the check), and Colour Walk at 70 bpm.
+A clean Cadd9 and Asus4 (judged one chord at a time, so the microphone can hear the sus note), the G ⇄ Cadd9 drill (aim for the target shown in the check), and Colour Walk at 70 bpm, checked for steady timing through every change.
 
 ::trouble muted-strings weak-pinky

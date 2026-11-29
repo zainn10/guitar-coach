@@ -102,7 +102,7 @@ That's useful information, not a failure. Here's a one-week plan:
 2. **Songs on the tempo ladder**: start 10 bpm under the target and go up 5 bpm after two clean takes. Use **Fix it** on red bars.
 3. **Try the checkpoint again** after three or four days of this. Most people find a clear jump.
 
-Meanwhile you can carry on into Stage 4 (fingerpicking uses different muscles, which is a nice break). Your sessions will keep bringing back what needs work.
+Stage 4 opens as soon as this checkpoint is passed, so this week is well spent. Your daily sessions will keep bringing back what needs work, and you can revisit any earlier lesson or song at any time.
 
 ## Common problems at this point
 

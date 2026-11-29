@@ -2,6 +2,9 @@
 import { useState } from 'react';
 import { playNote } from '../audio/sounds';
 import { Skin, fingerPath, Nail, Badge } from './Art';
+import { PhotoFigure, creditFor } from './Photo';
+import guitarFront from '../assets/photos/guitar-front.jpg';
+import postureClassical from '../assets/photos/posture-classical.jpg';
 
 /** Geometry of the drawn guitar (headstock on the left, body on the right). */
 const NUT = 153, SCALE = 455; // px from nut to saddle
@@ -96,32 +99,27 @@ export function GuitarArt({ id = 'gp', shadow = true }: { id?: string; shadow?: 
   );
 }
 
-/** A classical guitar drawn to real proportions (650 mm scale, 12 frets to the body). */
+/** Parts of the guitar: a real photo of a classical guitar, seen from the front, with labels. */
 export function GuitarParts() {
-  const labels: { t: string; x: number; y: number; px: number; py: number }[] = [
-    { t: 'Headstock', x: 60, y: 28, px: 70, py: 128 },
-    { t: 'Tuning pegs', x: 130, y: 278, px: 100, py: 196 },
-    { t: 'Nut', x: 190, y: 28, px: 154, py: 132 },
-    { t: 'Frets', x: 280, y: 28, px: fretX(5), py: 132 },
-    { t: 'Neck', x: 300, y: 278, px: 300, py: 172 },
-    { t: 'Soundhole & rosette', x: 470, y: 18, px: 486, py: 116 },
-    { t: 'Body', x: 680, y: 18, px: 668, py: 60 },
-    { t: 'Bridge & saddle', x: 640, y: 296, px: 612, py: 188 },
-  ];
   return (
-    <figure className="illus">
-      <svg viewBox="0 0 760 305" role="img" aria-label="A classical guitar seen from the front, headstock on the left: slotted headstock with tuning pegs, the nut, the neck with metal frets, the body with a round soundhole and decorative rosette, and the bridge where the strings are tied.">
-        <GuitarArt />
-        {labels.map(l => (
-          <g key={l.t}>
-            <line x1={l.x} y1={l.y + (l.y < 150 ? 5 : -14)} x2={l.px} y2={l.py} stroke="var(--muted)" strokeWidth={1} />
-            <circle cx={l.px} cy={l.py} r={2.5} fill="var(--fg)" />
-            <text x={l.x} y={l.y} textAnchor="middle" fontSize={13} fontWeight={600} fill="var(--fg)">{l.t}</text>
-          </g>
-        ))}
-      </svg>
-      <figcaption>A classical (nylon-string) guitar. It has a wider, flatter neck than a steel-string guitar, a slotted headstock with rollers, and strings tied at the bridge. The neck joins the body at the 12th fret.</figcaption>
-    </figure>
+    <div className="illus">
+      <PhotoFigure src={guitarFront} width={900} height={355} crop={[-10, -64, 920, 490]} fontSize={21}
+        credit={creditFor('Classical_Guitar_two_views.jpg')}
+        view="seen from the front, lying on its side"
+        alt="Photo of a classical guitar seen from the front, headstock on the left: slotted headstock with tuning pegs, the nut, the neck with metal frets, the body with a round soundhole and decorative rosette, and the bridge where the strings are tied."
+        callouts={[
+          { at: [42, 172], label: [70, -14], text: 'Headstock' },
+          { at: [158, 178], label: [190, -14], text: 'Nut' },
+          { at: [291, 160], label: [300, -14], text: 'Frets' },
+          { at: [589, 128], label: [520, -14], text: 'Soundhole & rosette' },
+          { at: [835, 110], label: [830, -14], text: 'Body' },
+          { at: [96, 222], label: [90, 412], text: 'Tuning pegs' },
+          { at: [395, 190], label: [380, 412], text: 'Neck' },
+          { at: [690, 189], label: [610, 412], text: 'Strings' },
+          { at: [762, 180], label: [820, 412], text: 'Bridge & saddle' },
+        ]}
+        caption="A classical (nylon-string) guitar. It has a wider, flatter neck than a steel-string guitar, a slotted headstock with rollers, and strings tied at the bridge. The neck joins the body at the 12th fret." />
+    </div>
   );
 }
 
@@ -241,18 +239,34 @@ export function Posture() {
         <button role="radio" aria-checked={c} className={c ? 'on' : ''} onClick={() => setMode('classical')}>Classical position</button>
         <button role="radio" aria-checked={!c} className={!c ? 'on' : ''} onClick={() => setMode('casual')}>Casual position</button>
       </div>
-      <svg viewBox="0 0 400 320" role="img" aria-label={c ? 'Classical position, seen from the front: guitar resting on the left leg, left foot raised on a footstool, neck pointing up to the player\'s left at about 45 degrees, back straight, right forearm over the lower curve of the guitar.' : 'Casual position, seen from the front: guitar resting on the right leg, neck roughly level and pointing to the player\'s left, back straight.'}>
-        <g transform="translate(40 0)"><PostureScene mode={mode} /></g>
-        <g fontSize={12}>
-          <text x={14} y={22} fontSize={14} fill="var(--fg)" fontWeight={700}>{c ? 'Neck up at about 45°' : 'Neck roughly level'}</text>
-          <text x={14} y={40} fill="var(--muted)">{c ? 'Guitar on your LEFT leg' : 'Guitar on your RIGHT leg'}</text>
-          <text x={14} y={56} fill="var(--muted)">Seen from the front</text>
-          {c && <><line x1={302} y1={300} x2={286} y2={294} stroke="var(--muted)" /><text x={306} y={304} fill="var(--muted)">footstool</text></>}
-        </g>
-      </svg>
-      <figcaption>{c
-        ? 'The classical position gives your left hand the best reach and a straight wrist. Use a footstool (or a pile of books) under your left foot, or a support cushion on your leg. Sit near the front of the chair with your back straight.'
-        : 'Fine for strumming songs. Keep your back straight and the guitar close to your body. Switch to classical position for fingerpicking and barre chords.'}</figcaption>
+      {c ? (
+        <PhotoFigure src={postureClassical} width={371} height={533} crop={[-185, -6, 741, 545]} fontSize={18}
+          credit={creditFor('classical_guitar_posture.jpg')} view="seen from the front"
+          alt="Photo of a classical guitarist seen from the front: sitting near the front of a chair, back straight, guitar resting on his left leg, left foot raised on a small footstool, the neck pointing up to his left at about 45 degrees, right forearm resting on the edge of the guitar body, right hand over the strings near the soundhole."
+          callouts={[
+            { at: [318, 108], label: [380, 70], text: 'Neck up at\nabout 45°', anchor: 'start' },
+            { at: [306, 138], label: [380, 150], text: 'Left fingertips\non the strings', anchor: 'start' },
+            { at: [212, 272], label: [380, 262], text: 'Guitar rests on\nyour LEFT leg', anchor: 'start' },
+            { at: [228, 478], label: [380, 470], text: 'Left foot on\na footstool', anchor: 'start' },
+            { at: [118, 110], label: [-10, 70], text: 'Back straight', anchor: 'end' },
+            { at: [92, 200], label: [-10, 170], text: 'Right forearm\non the edge', anchor: 'end' },
+            { at: [148, 214], label: [-10, 260], text: 'Right hand near\nthe soundhole', anchor: 'end' },
+            { at: [118, 330], label: [-10, 370], text: 'Sit near the front\nof the chair', anchor: 'end' },
+          ]}
+          caption="The classical position gives your left hand the best reach and a straight wrist. Use a footstool (or a pile of books) under your left foot, or a support cushion on your leg. Sit near the front of the chair with your back straight." />
+      ) : (
+        <>
+          <svg viewBox="0 0 400 320" role="img" aria-label="Casual position, seen from the front: guitar resting on the right leg, neck roughly level and pointing to the player's left, back straight.">
+            <g transform="translate(40 0)"><PostureScene mode="casual" /></g>
+            <g fontSize={12}>
+              <text x={14} y={22} fontSize={14} fill="var(--fg)" fontWeight={700}>Neck roughly level</text>
+              <text x={14} y={40} fill="var(--muted)">Guitar on your RIGHT leg</text>
+              <text x={14} y={56} fill="var(--muted)">Seen from the front</text>
+            </g>
+          </svg>
+          <figcaption>Fine for strumming songs. Keep your back straight and the guitar close to your body. Switch to classical position for fingerpicking and barre chords.</figcaption>
+        </>
+      )}
     </figure>
   );
 }

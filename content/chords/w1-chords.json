@@ -71,7 +71,7 @@
         { "string": 5, "text": "Ring finger, 4th fret, 5th string." },
         { "string": 0, "text": "Strum all six. The Em7 shape moved up two frets: just two fingers." }
       ],
-      "notes": "The Em7 shape with a barre (the same shape as Gm7, one fret lower).",
+      "notes": "The Em7 shape with a barre (one fret higher it's Gm7).",
       "troubles": ["barre-dead"]
     },
     {
@@ -134,7 +134,7 @@
         { "string": 3, "text": "Middle finger, 4th fret, 3rd string." },
         { "string": 4, "text": "Ring finger, 5th fret, 4th string." },
         { "string": 2, "text": "Little finger, 5th fret, 2nd string." },
-        { "string": 0, "text": "Strum from the 5th string. The same shape as B♭maj7, two frets higher." }
+        { "string": 0, "text": "Strum from the 5th string. Two frets lower, the same shape is B♭maj7." }
       ],
       "notes": "The A-shape major 7th (Amaj7 shape with a barre). Root on the 5th string.",
       "troubles": ["barre-dead"]

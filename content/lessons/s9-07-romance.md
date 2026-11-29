@@ -21,6 +21,13 @@ checks:
       - { string: 1, fret: 0 }
       - { string: 1, fret: 3 }
       - { string: 1, fret: 7 }
+  - type: pick
+    title: "The triplet engine in time (three notes per click; keep the a-m-i groups flowing, the thumb joins on beat 1 of each 3/4 bar)"
+    chord: Em
+    pattern: pa m i a m i a m i
+    bpm: 50
+    per: 3
+    bars: 4
   - type: self
     title: "Romance, bars 1-8"
     items:
@@ -33,7 +40,7 @@ checks:
 
 The **Spanish Romance** (also called *Romance anónimo*, "anonymous romance") is probably the most famous classical guitar tune in the world. Nobody knows for certain who wrote it; it's a traditional, public-domain melody. It's the perfect next step because it combines everything from this stage: an arpeggio, a melody you must bring out with the ring finger, a steady thumb, and a first trip up the neck.
 
-This lesson teaches the **first eight bars** in a **simplified arrangement made for this course**: the melody is the traditional one; some inner notes are simplified so the hand shapes stay easy.
+This lesson teaches only the **first eight bars**, in an **arrangement written out for this course**: the melody is the traditional one, and the accompaniment is kept to the simplest shapes (open strings in bars 1-4, one Em shape and one small barre in bars 5-8).
 
 ::tip For the whole piece, look for a free public-domain score: search **IMSLP** for "Romance anónimo" or "Spanish Romance". The melody of the first eight bars will match what you learn here; inner notes can differ between editions.
 

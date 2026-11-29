@@ -7,7 +7,7 @@ summary: "Bell-like harmonics at the 12th, 7th and 5th frets: where to touch, ho
 skills: [skill:natural-harmonics]
 checks:
   - type: notes
-    label: "Harmonics on strings 4, 3, 2: first at the 12th fret, then at the 7th. (The app writes the 7th-fret harmonics as fret 19, because they sound the same as a note fretted at the 19th fret.)"
+    label: "Harmonics on strings 4, 3, 2: first at the 12th fret, then at the 7th. You still play every one as a harmonic, touching over the 12th or 7th fret wire. (The app lists the 7th-fret harmonics as 'fret 19' only because that is the fretted note with the same pitch.)"
     notes:
       - { string: 4, fret: 12 }
       - { string: 3, fret: 12 }

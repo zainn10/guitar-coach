@@ -39,7 +39,7 @@ checks:
 ---
 ## Why it matters
 
-You already know the open 7th chords (A7, D7, E7, B7, Em7) and two barre chords that use these colours (Gm7 and B♭maj7 from the Careless Whisper progression). This lesson completes the set: **three kinds of 7th chord, in two moveable shapes**. With six shapes you can play almost any 7th chord a song throws at you, anywhere on the neck. They're the sound of soul, jazz, bossa nova, blues and a lot of pop.
+You already know the open 7th chords (A7, D7, E7 and B7, plus Em7 from the colour chords). This lesson moves those colours up the neck with a barre: **three kinds of 7th chord, in two moveable shapes**. With six shapes you can play almost any 7th chord a song throws at you, anywhere on the neck. They're the sound of soul, jazz, bossa nova, blues and a lot of pop.
 
 ## Three flavours of 7th
 
@@ -60,7 +60,7 @@ These are open E-family shapes with the index finger as a barre. Here they're at
 ::chord Fsharp7 Fsharpm7 Fsharpmaj7
 
 - **F♯7** is the open **E7** shape moved up two frets: barre, middle finger on the 3rd string (3rd fret), ring finger on the 5th string (4th fret).
-- **F♯m7** is the open **Em7** shape with a barre: just the barre plus the ring finger. It's the same shape as your Gm7, one fret lower.
+- **F♯m7** is the open **Em7** shape with a barre: just the barre plus the ring finger. Move it up one fret and it's Gm7, which you'll use in Stage 6.
 - **F♯maj7** is a bit different: no full barre. The index fingertip plays the 6th string and leans over to mute the 5th; the middle finger mutes the 1st. Strum from the 6th string to the 2nd.
 
 ::build Fsharp7
@@ -74,8 +74,8 @@ These come from the open A family. At the **3rd fret** the root is C:
 ::chord C7 Cm7 Cmaj7
 
 - **C7** is the open **A7** shape with a barre: ring finger on the 4th string and little finger on the 2nd string, both at the 5th fret.
-- **Cm7** is the open **Am7** shape: ring finger on the 4th string (5th fret), middle on the 2nd string (4th fret).
-- **Cmaj7** is the same shape as your **B♭maj7**, two frets higher.
+- **Cm7** is the open **Am7** shape (Am with the 3rd string left open) moved up: ring finger on the 4th string (5th fret), middle on the 2nd string (4th fret).
+- **Cmaj7**: barre, middle finger on the 3rd string (4th fret), ring on the 4th string and little finger on the 2nd string (both 5th fret). Two frets lower it's B♭maj7, part of the Careless Whisper progression in Stage 6.
 
 ::build Cm7
 

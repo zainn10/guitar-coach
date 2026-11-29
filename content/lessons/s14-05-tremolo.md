@@ -7,10 +7,11 @@ summary: "The classical tremolo: a thumb bass note followed by three quick repea
 skills: [skill:tremolo]
 checks:
   - type: pick
-    title: "Tremolo in time (the click comes on every second note: on p and on m)"
+    title: "Tremolo in time: four notes per click (p-a-m-i), the thumb on every click"
     chord: Am
     pattern: p5 a1 m1 i1 p4 a1 m1 i1
-    bpm: 100
+    bpm: 50
+    per: 4
     bars: 4
   - type: self
     title: "Even tremolo"
@@ -74,7 +75,7 @@ Accents give each finger control. When you stop accenting, they come out more ev
 
 ## Tremolo Study (original)
 
-Four bars in A minor. The thumb plays the chord notes on the bass strings; the tremolo melody stays on the 1st string: E, E, F, E / F, F, G, F / E, E, F, E / E. The chords are Am, Dm, E and Am.
+Four bars in A minor. The thumb plays the chord notes on the bass strings; the tremolo melody stays on the 1st string: E, E, F, E / F, F, G, F / E, E, F, E / E, E, E, E, then a final E with the bass A. The chords are Am, Dm, E and Am.
 
 ::tab bpm=50 per=4 title=Tremolo_Study_(original)
 e|----0--0--0-----0--0--0-----1--1--1-----0--0--0--|----1--1--1-----1--1--1-----3--3--3-----1--1--1--|----0--0--0-----0--0--0-----1--1--1-----0--0--0--|----0--0--0-----0--0--0-----0--0--0-----0--0--0--|-0-----------|
@@ -101,7 +102,7 @@ The thumb moves between strings 5, 4 and 3 in bars 1 and 4, strings 4 and 3 in b
 
 ## About the check
 
-The app's timing check clicks at 100 bpm with two notes per click, which is exactly the speed of tremolo at 50 bpm (four notes per beat). The click falls on **every second note: on p and on m**. Play the open-string or Tremolo Study pattern continuously.
+The app's timing check clicks at 50 bpm and listens for **four notes per click**: the thumb on the click, then a, m and i evenly in between. Play the open-string or Tremolo Study pattern continuously. It checks that every note arrives on time; how even the notes *sound* is for your ears and the recording in the self-check.
 
 ## Common mistakes
 
@@ -111,7 +112,7 @@ The app's timing check clicks at 100 bpm with two notes per click, which is exac
 - **Speeding up** as you get excited. Keep the metronome on, always.
 - **Big finger movements.** Keep the fingertips close to the string.
 
-::trouble fingerpicking-coordination plateau
+::trouble uneven-tremolo fingerpicking-coordination plateau
 
 ::flamenco Flamenco has its own tremolo with five notes: **p-i-a-m-i** (the thumb plus four repeats). Once this classical version is even, the flamenco one comes much faster.
 

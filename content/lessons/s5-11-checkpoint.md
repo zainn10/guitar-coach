@@ -90,6 +90,6 @@ Look at what the results say:
 - **Too few changes**: drill in the air, then with the metronome at 60, changing on every beat 1.
 - **Red bars in songs at the change into a barre**: use **Fix it** on those bars and loop them 15 bpm slower. Then the tempo ladder back up.
 
-Barre chords improve in jumps: a week of short daily practice often makes something that felt impossible suddenly work. Try again in a few days. Meanwhile, Stage 6 is open to you once this stage is done, and its theory lessons are a nice change for tired hands.
+Barre chords improve in jumps: a week of short daily practice often makes something that felt impossible suddenly work. Try again in a few days. Passing this checkpoint opens Stage 6 (theory), Stage 7 (rhythm) and the three Intermediate tracks at once, and the theory lessons are a nice change for tired hands.
 
 ::trouble barre-dead slow-changes stopping-at-changes hand-ache

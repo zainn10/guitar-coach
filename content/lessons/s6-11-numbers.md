@@ -80,7 +80,7 @@ When you hear a new song, ask: where's home (I)? Is that pull back home a V? Usu
 
 ## Minor keys
 
-Minor keys can be numbered too, from the minor chord as **i**. The Andalusian cadence (Am - G - F - E) is **i - ♭VII - ♭VI - V**: notice the **major V** (E, not Em), borrowed from harmonic minor, which gives the strong pull home. The Careless Whisper progression (Dm7 - Gm7 - B♭maj7 - A7) is i - iv - ♭VI - V in D minor, with the same trick.
+Minor keys can be numbered too, from the minor chord as **i**. The Andalusian cadence from Stage 3 (Am - G - F - E) is **i - ♭VII - ♭VI - V**: notice the **major V** (E, not Em). That major V comes from the **harmonic minor** scale, two lessons from now, and it gives the strong pull home. The Careless Whisper progression later in this stage (Dm7 - Gm7 - B♭maj7 - A7) is i - iv - ♭VI - V in D minor, with the same trick.
 
 ## Play it in several keys
 
@@ -108,3 +108,5 @@ Then try it in D on your own: D - A - Bm - G. And in A: A - E - F♯m - D.
 - **Forgetting sharps in the key.** In D, iii is F♯m (not Fm); in A, iii is C♯m. The key's scale tells you.
 
 ::tip Write the numbers above the chords on every chord chart you use. After a few weeks you'll start hearing "that's a four" without trying.
+
+Next, "Learning by ear" turns the detective game into a method: finding the home chord of a recording, telling major from minor, and working out a whole progression yourself, using the numbers from this lesson.
