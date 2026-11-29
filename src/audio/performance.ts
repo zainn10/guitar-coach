@@ -29,7 +29,7 @@ export interface Song {
 }
 
 export interface TimingSettings { onTimeMs: number; slightlyOffMs: number; searchWindowBeats: number }
-export const DEFAULT_TIMING: TimingSettings = { onTimeMs: 200, slightlyOffMs: 450, searchWindowBeats: 1.5 };
+export const DEFAULT_TIMING: TimingSettings = { onTimeMs: 250, slightlyOffMs: 500, searchWindowBeats: 1.5 };
 
 export type BarStatus = 'green' | 'amber' | 'red';
 
@@ -117,7 +117,7 @@ export function analyseTake(opts: {
   const used = new Set<Onset>();
   const bars: BarResult[] = [];
   const [b0, b1] = opts.barRange ?? [1, song.bars.length];
-  const slotTol = multi ? beat * 0.24 : beat * 0.5;
+  const slotTol = multi ? beat * 0.3 : beat * 0.5; // generous: strums in a pattern may be off by 30% of a beat
 
   for (let i = b0 - 1; i <= b1 - 1; i++) {
     const { strums, chords } = barStrums(song, i);

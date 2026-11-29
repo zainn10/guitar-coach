@@ -208,6 +208,7 @@ export function analyseChord(
     return e.abs > audibleFloor ? Math.min(e.db, excess + 6) : Math.min(e.db, 0);
   };
 
+  const drops = new Map<number, number>(); // how fast each clearly-heard string faded (dB)
   for (const s of sounding) {
     const f0 = midiToFreq(s.midi);
     const cands: { h: number; dom: number }[] = [];
@@ -231,10 +232,7 @@ export function analyseChord(
     let status: StringStatus;
     if (alone) {
       status = ev >= st.stringPresentDb ? 'ok' : ev >= st.stringWeakDb ? 'weak' : 'missing';
-      if (status === 'ok') {
-        const drop = toDb(peakAt(early, f0 * bestH, 30)) - toDb(peakAt(late, f0 * bestH, 30));
-        if (drop > st.fastDecayDb) status = 'damped';
-      }
+      if (status === 'ok') drops.set(s.string, toDb(peakAt(early, f0 * bestH, 30)) - toDb(peakAt(late, f0 * bestH, 30)));
     } else {
       // Only strings tested as reliably checkable (listed in the chord's data file) may be called missing.
       const checkable = target.checkShared?.includes(s.string);
@@ -243,6 +241,20 @@ export function analyseChord(
         : (ev >= st.sharedOkDb ? 'ok-probably' : 'unsure');
     }
     reports.push({ string: s.string, expectedMidi: s.midi, status, evidenceDb: ev, checkable: alone ? 'alone' : 'shared' });
+  }
+
+  // "Dies away almost at once" (touched or half-pressed): it must fade fast AND clearly faster than the
+  // other strings in the same strum. Some strings (like a nylon G) naturally fade quicker than others,
+  // and a softer or more muted strum makes everything fade, so a fixed limit gives false alarms.
+  const dampedSure = new Set<number>();
+  for (const [str, drop] of drops) {
+    const others = [...drops.entries()].filter(([o]) => o !== str).map(([, d]) => d).sort((a, b) => a - b);
+    const typical = others.length ? others[Math.floor(others.length / 2)] : 0;
+    if (drop > st.fastDecayDb && drop - typical > 10) {
+      const r = reports.find(x => x.string === str)!;
+      r.status = 'damped';
+      if (drop > st.fastDecayDb + 8 && drop - typical > 16) dampedSure.add(str);
+    }
   }
 
   // Strings that shouldn't be played.
@@ -334,7 +346,7 @@ export function analyseChord(
       });
     } else if (r.status === 'damped') {
       issues.push({
-        string: r.string, kind: 'damped', certain: true,
+        string: r.string, kind: 'damped', certain: dampedSure.has(r.string),
         message: `The ${label} string sounds, then dies away almost at once.`,
         fix: s.fret
           ? `It's probably buzzing or only half-pressed. Move your ${finger} finger right up behind the fret wire and press with the tip.`

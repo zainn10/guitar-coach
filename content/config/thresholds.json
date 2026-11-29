@@ -27,7 +27,7 @@
       "minGreen": 0.75
     },
     "strum": {
-      "accuracy": 0.8
+      "accuracy": 0.7
     },
     "quiz": {
       "pass": 0.8
@@ -46,8 +46,8 @@
     "sharedMissingDb": 5.5
   },
   "timing": {
-    "onTimeMs": 200,
-    "slightlyOffMs": 450,
+    "onTimeMs": 250,
+    "slightlyOffMs": 500,
     "searchWindowBeats": 1.5
   },
   "onset": {

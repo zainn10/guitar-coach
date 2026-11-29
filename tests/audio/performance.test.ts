@@ -43,10 +43,11 @@ describe('play-along scoring', () => {
       bar === 7 ? { play: 'C' } :               // wrong chord
       bar === 3 ? { missing: [2] } :            // Am with B string muted
       bar === 6 ? { skip: true } :              // stopped
-      bar === 8 ? { lateBeats: 0.25 } : {});    // slightly late
+      bar === 8 ? { lateBeats: 0.35 } : {});    // slightly late
     const r = analyseTake({ signal, sampleRate: SR, song, downbeatFrames: downbeats, library });
     const st = r.bars.map(b => b.status);
-    expect(st).toEqual(['green', 'green', 'amber', 'green', 'red', 'red', 'red', 'amber']);
+    // generous timing: half a beat late is 'a bit late' (amber), not 'struggling'
+    expect(st).toEqual(['green', 'green', 'amber', 'green', 'amber', 'red', 'red', 'amber']);
     expect(r.bars[4].messages[0]).toMatch(/Bar 5 \(Am → D change\): about half a beat late/);
     expect(r.bars[2].messages.join(' ')).toMatch(/2nd \(B\) string/);
     expect(r.trouble).toContainEqual({ kind: 'change', from: 'Am', to: 'D', bar: 5, problem: 'late' });
