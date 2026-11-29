@@ -21,6 +21,7 @@ describe('microphone delay hint', () => {
     expect(consistentOffset(bars([140, 150, 135, 160, 145, 138]))).toBe(145);
     expect(consistentOffset(bars([-90, -85, -100, -95]))).toBe(-90);
     expect(consistentOffset(bars([20, -30, 10, 40, -15]))).toBeNull();        // on time
+    expect(consistentOffset(bars([60, 210, 90, 180, 130, 40, 170, 110, 150, 120]))).toBe(130); // wobbly, but always late on average
     expect(consistentOffset(bars([150, -40, 300, 20, 90, -120]))).toBeNull(); // uneven: that's the player
     expect(consistentOffset(bars([150, 150, null]))).toBeNull();              // too little to go on
   });

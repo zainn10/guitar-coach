@@ -31,3 +31,22 @@ describe('latency calibration', () => {
     expect(Math.abs(r.latencyMs! - 140)).toBeLessThan(25);
   });
 });
+
+describe('strum-along test with a learner\'s uneven strumming', () => {
+  // real delay 150 ms; strums wander up to ±120 ms early/late around the click
+  const wobble = [-90, 60, -40, 110, -120, 20, 80, -60, 30, -100, 120, -20];
+  const go = (seedBase: number) => {
+    const sig = new Float32Array(SR * 11);
+    const clicks = Array.from({ length: 12 }, (_, i) => Math.round((0.5 + i * 0.75) * SR));
+    clicks.forEach((c, i) => addStrum(sig, SR, c + Math.round((0.15 + wobble[(i + seedBase) % 12] / 1000) * SR), em, { seed: i + seedBase }));
+    addNoise(sig, 0.001);
+    return { sig, clicks };
+  };
+  it('finds the delay from one or two goes, despite the wobble', () => {
+    const a = go(0);
+    let r = strumAlongLatency(a.sig, SR, a.clicks);
+    if (!r.ok) { const b = go(5); r = strumAlongLatency(b.sig, SR, b.clicks, 'medium', r.samples); }
+    expect(r.ok).toBe(true);
+    expect(Math.abs(r.latencyMs! - 150)).toBeLessThan(45);
+  });
+});

@@ -151,6 +151,7 @@ function StrumAlongTest() {
   const [beat, setBeat] = useState<number | null>(null);
   const cancelRef = useRef<() => void>(() => {});
   const [res, setRes] = useState<CalibrationResult | null>(null);
+  const pooled = useRef<number[]>([]); // strums from earlier goes that weren't enough on their own
   const run = async () => {
     const wasOn = engine.running;
     try { if (!wasOn) await startMic(); } catch (e) { setRes({ ok: false, latencyMs: null, spreadMs: null, samples: [], detail: micErrorText(e) }); return; }
@@ -158,21 +159,22 @@ function StrumAlongTest() {
     setRes(null);
     const interval = 0.75; // 80 bpm
     const t0 = ctx.currentTime + 0.5;
-    const { times, cancel } = scheduleClicks(ctx, t0, 12, interval, 4, 0.6);
+    const { times, cancel } = scheduleClicks(ctx, t0, 16, interval, 4, 0.6);
     cancelRef.current = cancel;
     const sr = engine.sampleRate;
     const timer = setInterval(() => {
       const i = Math.floor((ctx.currentTime - t0) / interval);
-      setBeat(i >= 0 && i < 12 ? i : null);
+      setBeat(i >= 0 && i < 16 ? i : null);
     }, 30);
     const from = Math.round(t0 * sr);
-    const end = Math.round((times[11] + 0.6) * sr);
+    const end = Math.round((times[15] + 0.6) * sr);
     try {
       await engine.waitForFrame(end, 20000);
       const sig = engine.getRange(from, end);
-      const r = strumAlongLatency(sig, sr, times.slice(4).map(t => Math.round(t * sr) - from), store.get().settings.sensitivity);
+      const r = strumAlongLatency(sig, sr, times.slice(4).map(t => Math.round(t * sr) - from), store.get().settings.sensitivity, pooled.current);
       setRes(r);
-      if (r.ok) store.setSettings({ strumMs: r.latencyMs! });
+      if (r.ok) { store.setSettings({ strumMs: r.latencyMs! }); pooled.current = []; }
+      else pooled.current = r.samples.slice(-36);
     } catch { setRes({ ok: false, latencyMs: null, spreadMs: null, samples: [], detail: 'Stopped.' }); }
     clearInterval(timer);
     if (!wasOn) stopMic();
@@ -181,13 +183,13 @@ function StrumAlongTest() {
   return (
     <div className="subcard">
       <h3>Strum-along test</h3>
-      <p className="small">The microphone is on only while this runs (about 10 seconds). You'll hear 4 count-in clicks, then 8 more. Strum any chord, firmly, exactly on each of the 8. (Mute the strings with your hand if you like; it just needs a sharp sound.)</p>
+      <p className="small">The microphone is on only while this runs (about 12 seconds). You'll hear 4 count-in clicks, then 12 more. Strum any chord, firmly, on each of the 12. It doesn't matter if some strums are a little early or late: it averages them out. (Mute the strings with your hand if you like; it just needs a sharp sound.)</p>
       {beat === null
         ? <button className="btn primary" onClick={run}>Run strum-along test</button>
         : <button className="btn stop" onClick={() => { cancelRef.current(); stopMic(); }}>Stop</button>}
       {beat !== null && (
         <div className="count-dots" aria-live="polite">
-          {Array.from({ length: 12 }, (_, i) => <span key={i} className={`cd ${i < 4 ? 'countin' : ''} ${i === beat ? 'now' : ''}`}>{i < 4 ? 4 - i : 'strum'}</span>)}
+          {Array.from({ length: 16 }, (_, i) => <span key={i} className={`cd ${i < 4 ? 'countin' : ''} ${i === beat ? 'now' : ''}`}>{i < 4 ? 4 - i : 'strum'}</span>)}
         </div>
       )}
       {settings.strumMs != null && <p className="small">Last result: <strong>{settings.strumMs} ms</strong> (this one is used)</p>}

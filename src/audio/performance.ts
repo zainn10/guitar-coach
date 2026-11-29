@@ -221,5 +221,7 @@ export function consistentOffset(bars: BarResult[]): number | null {
   const med = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
   const m = med(offs);
   const spread = med(offs.map(o => Math.abs(o - m)));
-  return Math.abs(m) >= 60 && spread <= 45 ? Math.round(m) : null;
+  // how sure we are of the middle value; strums that wander a bit average out over a take
+  const uncertainty = (1.4826 * spread) / Math.sqrt(offs.length);
+  return Math.abs(m) >= 60 && uncertainty <= 35 ? Math.round(m) : null;
 }

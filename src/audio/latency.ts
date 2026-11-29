@@ -52,19 +52,36 @@ export function loopbackLatency(signal: Float32Array, sampleRate: number, clickF
   return { ok, latencyMs: Math.round(m), spreadMs: Math.round(spread), samples: delays, detail: ok ? `Heard ${close.length} of ${clickFrames.length} clicks consistently.` : 'The clicks came back inconsistently. Try again in a quieter room, or use the strum-along test.' };
 }
 
-/** You strum along to clicks; we measure how far after each click the strum is recorded. */
-export function strumAlongLatency(signal: Float32Array, sampleRate: number, clickFrames: number[], sensitivity: Sensitivity = 'medium'): CalibrationResult {
+/**
+ * You strum along to clicks; we measure how far after each click the strum is recorded.
+ * The delay is a property of the computer, so strums that wander early and late (normal while
+ * learning) average out: we use the median, and accept the result once enough strums make it
+ * reliable. `earlier` = strums from previous goes, so a second go adds to the first.
+ */
+export function strumAlongLatency(signal: Float32Array, sampleRate: number, clickFrames: number[], sensitivity: Sensitivity = 'medium', earlier: number[] = []): CalibrationResult {
   const onsets = detectOnsets(signal, sampleRate).filter(o => isStrum(signal, sampleRate, o.frame, sensitivity));
-  const offs: number[] = [];
+  const fresh: number[] = [];
   for (const c of clickFrames) {
-    const near = onsets.filter(o => Math.abs(o.frame - c - 0.1 * sampleRate) < 0.3 * sampleRate);
-    if (near.length) offs.push(((near[0].frame - c) / sampleRate) * 1000);
+    // anything from a third of a second early to almost half a second late (delay + a late strum)
+    const near = onsets.filter(o => o.frame - c > -0.35 * sampleRate && o.frame - c < 0.45 * sampleRate);
+    if (!near.length) continue;
+    const pick = near.reduce((a, o) => (Math.abs(o.frame - c - 0.1 * sampleRate) < Math.abs(a.frame - c - 0.1 * sampleRate) ? o : a));
+    fresh.push(((pick.frame - c) / sampleRate) * 1000);
   }
-  if (offs.length < 4) {
-    return { ok: false, latencyMs: null, spreadMs: null, samples: offs, detail: `I only heard ${offs.length} strums lined up with the clicks. Strum firmly once on each click.` };
+  const offs = [...earlier, ...fresh];
+  if (offs.length < 6) {
+    return { ok: false, latencyMs: null, spreadMs: null, samples: offs, detail: `I heard ${fresh.length} strums lined up with the clicks. Strum firmly once on each click, then try again (I'll add these to the next go).` };
   }
   const s = [...offs].sort((a, b) => a - b);
   const iqr = s[Math.floor(s.length * 0.75)] - s[Math.floor(s.length * 0.25)];
-  const ok = iqr < 70;
-  return { ok, latencyMs: Math.round(median(offs)), spreadMs: Math.round(iqr), samples: offs, detail: ok ? `Matched ${offs.length} strums.` : 'Your strums were quite spread out. Try again, listening closely to each click.' };
+  // how sure we are of the middle value: spread / sqrt(number of strums)
+  const uncertainty = (iqr / 1.35) / Math.sqrt(offs.length);
+  const ok = uncertainty <= 30;
+  return {
+    ok, latencyMs: Math.round(median(offs)), spreadMs: Math.round(iqr), samples: offs,
+    detail: ok ? `Based on ${offs.length} strums.`
+      : offs.length >= 30
+        ? `Still too uneven to measure (${offs.length} strums). Try counting "1, 2, 3, 4" out loud with the clicks and strumming on each number, or, without headphones, use the Speaker test instead.`
+        : `Your strums wandered a bit early and late, which is completely normal while learning. Do it once more and I'll combine both goes for a reliable answer (${offs.length} strums so far).`,
+  };
 }
