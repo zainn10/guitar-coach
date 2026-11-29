@@ -1,6 +1,7 @@
-import { STAGES, PATHS, lessonById } from '../content';
+import { STAGES, PATHS, lessonById, chordById } from '../content';
 import { lessonStatus, stageProgress } from '../engine/course';
 import { LessonBody } from '../visuals/LessonBody';
+import { ChordDiagram, chordText } from '../visuals/ChordDiagram';
 import { LessonChecks } from '../checks/Checks';
 import { AskClaude } from '../ask/AskClaude';
 import { Card, useStore } from '../ui';
@@ -54,8 +55,12 @@ export function Course() {
         );
       })}
       <section className={`stage-card ${allDone ? '' : 'locked'}`}>
-        <div className="stage-head"><span className="stage-num">→</span><div><h2>Choose your path</h2><p className="muted">After Stage 6, go deeper in the direction you love most.</p></div></div>
-        <PathChooser enabled={allDone} />
+        <button className="stage-head stage-toggle" onClick={() => toggle(99)} aria-expanded={allDone || openStages.includes(99)}>
+          <span className="stage-num">→</span>
+          <div><h2>Choose your path</h2><p className="muted">After Stage 6, go deeper in the direction you love most.</p></div>
+          <span className="small muted stage-count" aria-hidden>{allDone || openStages.includes(99) ? '▴' : '▾'}</span>
+        </button>
+        {(allDone || openStages.includes(99)) && <PathChooser enabled={allDone} />}
       </section>
     </div>
   );
@@ -94,6 +99,7 @@ export function LessonPage({ id }: { id: string }) {
     </div>
   );
   return (
+    <div className="lesson-layout">
     <div className="stack lesson-page">
       <a className="back-link" href="#course">← Course · Stage {st.n}: {st.title}</a>
       <div ref={readRef} className="stack">
@@ -111,9 +117,48 @@ export function LessonPage({ id }: { id: string }) {
       <nav className="lesson-nav">
         {prev ? <a className="btn" href={`#lesson/${prev}`}>← {lessonById(prev)?.title}</a> : <span />}
         {next && (status === 'passed'
-          ? <a className="btn primary" href={`#lesson/${next}`}>Next: {lessonById(next)?.title} →</a>
+          ? (l.checks.length ? <span /> : <a className="btn primary" href={`#lesson/${next}`}>Next: {lessonById(next)?.title} →</a>)
           : <span className="btn disabled" aria-disabled>🔒 Pass the check to unlock the next lesson</span>)}
       </nav>
     </div>
+    <LessonAside lesson={l} passed={status === 'passed'} next={next} />
+    </div>
   );
 }
+
+/** Side panel on wide screens: where you are in the lesson, your check, and the chords, always in view. */
+function LessonAside({ lesson, passed, next }: { lesson: NonNullable<ReturnType<typeof lessonById>>; passed: boolean; next?: string }) {
+  const d = useStore();
+  const lp = d.lessons[lesson.id];
+  const headings = lesson.body.split('\n').filter(t => /^##\s/.test(t.trim())).map(t => t.trim().replace(/^##\s+/, '').replace(/\*\*/g, ''));
+  const goHeading = (k: number) => document.querySelectorAll('.lesson-body h2')[k]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const nextLesson = next ? lessonById(next) : undefined;
+  return (
+    <aside className="lesson-aside" aria-label="Lesson overview">
+      <div className="card">
+        <h3>In this lesson</h3>
+        <ol className="la-outline">{headings.map((h, k) => <li key={k}><button className="btn link" onClick={() => goHeading(k)}>{chordText(h)}</button></li>)}</ol>
+      </div>
+      {lesson.checks.length > 0 && (
+        <div className="card">
+          <h3>Your check</h3>
+          <ul className="la-checks">{lesson.checks.map((c, k) => <li key={k} className={lp?.checks?.[k] ? 'done' : ''}>{lp?.checks?.[k] ? '✓' : '○'} {c.title ?? CHECK_NAMES[c.type]}</li>)}</ul>
+          {passed
+            ? (nextLesson ? <a className="btn primary" href={`#lesson/${nextLesson.id}`}>Next: {nextLesson.title} →</a> : <p className="small">Course complete!</p>)
+            : <button className="btn primary" data-pedal="go" onClick={() => document.getElementById('lesson-check')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Go to the check ↓</button>}
+        </div>
+      )}
+      {lesson.chords.length > 0 && (
+        <div className="card la-chords">
+          <h3>Chords</h3>
+          <div className="la-chord-row">{lesson.chords.map(c => <a key={c} href={`#chords/${c}`}><ChordDiagram chord={chordById(c)} view={d.settings.diagramView} width={130} /></a>)}</div>
+        </div>
+      )}
+    </aside>
+  );
+}
+
+const CHECK_NAMES: Record<string, string> = {
+  quiz: 'Quick quiz', self: 'Self-check', tuning: 'Tune all six strings', chord: 'Clean chord', change: 'Change drill',
+  strum: 'Strum in time', song: 'Play-along', notes: 'Play the notes', pick: 'Picking in time', bend: 'Bend to pitch',
+};

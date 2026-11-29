@@ -21,6 +21,10 @@ export interface Settings {
   speechVoice?: string;
   /** Play-alongs: a faint guide guitar plays along during the take (headphones only). */
   guideGuitar?: boolean;
+  /** Reading size: the whole app scales from this. */
+  textSize?: 'normal' | 'large' | 'xl';
+  /** Minutes of practice you aim for each day (shown on Today). */
+  dailyGoal?: number;
 }
 
 export interface ChordAttempt { t: number; verdict: ChordVerdict; issues: string[] }

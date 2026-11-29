@@ -3,6 +3,7 @@ import { SONGS, songById, chordById, THRESHOLDS } from '../content';
 import { Song } from '../audio/performance';
 import { TakeRunner, Take } from '../checks/TakeRunner';
 import { TakeView } from '../visuals/TakeView';
+import { chordSymbol } from '../visuals/ChordDiagram';
 import { recordTake } from '../engine/progress';
 import { songUnlocked, songChords, knownChords } from '../engine/course';
 import { store } from '../storage/store';
@@ -66,7 +67,7 @@ export function SongPractice({ song, onDone }: { song: Song; onDone?: () => void
         <div className="row wrap">
           <span className="muted">Tempo</span>
           <button className="btn small" disabled={!!fix} onClick={() => setBpm(Math.max(30, bpm - 5))}>−5</button>
-          <strong className="tempo">{fix ? fix.bpm : bpm} bpm</strong>
+          <strong className="tempo">{fix ? fix.bpm : bpm} <abbr className="term" title="beats per minute: how fast the music goes">bpm</abbr></strong>
           <button className="btn small" disabled={!!fix} onClick={() => setBpm(Math.min(200, bpm + 5))}>+5</button>
         </div>
         <span className="small muted">Tempo ladder: {ladder.bpm} → {song.bpm} bpm{ladder.best ? ` · best clean ${ladder.best}` : ''}</span>
@@ -95,7 +96,7 @@ export function Songs({ sub }: { sub?: string }) {
           <p className="lead">{open.credit}{open.capo ? ` · Capo on fret ${open.capo}` : ''} · {open.bpm} bpm target · {open.beatsPerBar}/4</p>
         </header>
         {open.notes && <p>{open.notes}</p>}
-        <div className="chord-row">{songChords(open).map(c => <ChordDiagram key={c} chord={chordById(c)} view={settings.diagramView} width={130} />)}</div>
+        <div className="chord-row">{songChords(open).map(c => <ChordDiagram key={c} chord={chordById(c)} view={settings.diagramView} width={175} />)}</div>
         {open.pattern && <Card title="Strumming pattern"><StrumPattern pattern={open.pattern} bpm={open.startBpm ?? open.bpm} chords={open.bars.slice(0, 4).map(b => b.split(' ')[0])} beatsPerBar={open.beatsPerBar} /></Card>}
         {unlocked
           ? <Card title="Play along"><SongPractice song={open} /></Card>
@@ -109,7 +110,7 @@ export function Songs({ sub }: { sub?: string }) {
     <div className="stack">
       <header className="page-head">
         <h1>Songs</h1>
-        <p className="lead">Play-alongs unlock as soon as you know their chords. Every one starts slow and speeds up as you get it clean. Chord progressions only: no lyrics or melodies.</p>
+        <p className="lead">Play-alongs unlock as soon as you know their chords. Every one starts slow and speeds up 5 beats per minute after two clean takes in a row (the bar on each song shows how close you are to full speed). Chord progressions only: no lyrics or melodies.</p>
       </header>
       {groups.map(g => (
         <section key={g}>
@@ -121,9 +122,15 @@ export function Songs({ sub }: { sub?: string }) {
               return (
                 <a key={s.id} href={`#songs/${s.id}`} className={`song-card ${un ? '' : 'locked'}`}>
                   <span className="song-title">{un ? '' : '🔒 '}{s.title}</span>
-                  <span className="small muted">{songChords(s).join(' · ')}</span>
+                  <span className="small muted">{songChords(s).map(chordSymbol).join(' · ')}</span>
                   <span className="small muted">{s.credit}</span>
-                  {it && <span className="strength"><span style={{ width: `${Math.round(it.strength * 100)}%` }} /></span>}
+                  {un && (() => {
+                    // tempo ladder: where you are between the starting speed and the target
+                    const l = ladderFor(s), lo = s.startBpm ?? Math.max(40, s.bpm - 20);
+                    const pct = Math.round(((l.bpm - lo) / Math.max(1, s.bpm - lo)) * 100);
+                    return <span className="song-tempo small"><span className="strength"><span style={{ width: `${Math.max(4, pct)}%` }} /></span> <abbr title="beats per minute">{l.bpm} / {s.bpm} bpm</abbr>{l.bpm >= s.bpm ? ' ✓' : ''}</span>;
+                  })()}
+                  {it && !un && <span className="strength"><span style={{ width: `${Math.round(it.strength * 100)}%` }} /></span>}
                 </a>
               );
             })}

@@ -4,27 +4,29 @@ import { Metronome } from '../visuals/Metronome';
 import { QuickQuiz } from './QuickQuiz';
 import { ChordCheckBody } from './ChordCheck';
 import { FreePlay } from './FreePlay';
+import { chordSymbol } from '../visuals/ChordDiagram';
 import { chordsSoFar } from '../engine/course';
 import { rankedItems } from '../engine/session';
-import { SONGS } from '../content';
-import { ladderFor } from './Songs';
-import { songUnlocked } from '../engine/course';
 import { Card, useStore } from '../ui';
 
 const TABS = [
-  { id: 'free', label: 'Play freely' }, { id: 'check', label: 'Chord check' }, { id: 'drill', label: 'Change drill' }, { id: 'metronome', label: 'Metronome' },
-  { id: 'ladder', label: 'Tempo ladders' }, { id: 'quiz', label: 'Quick quiz' }, { id: 'ear', label: 'Ear training' },
+  { id: 'free', label: 'Play freely' }, { id: 'check', label: 'Chord check' }, { id: 'drill', label: 'Change drill' },
+  { id: 'metronome', label: 'Metronome' }, { id: 'quiz', label: 'Quizzes' },
 ] as const;
 
 export function Practice({ sub }: { sub?: string }) {
   const d = useStore();
-  const [tab, arg] = (sub ?? 'check').split('/');
+  const [rawTab, arg] = (sub ?? 'check').split('/');
+  // older links: tempo ladders now live on the Songs page; ear training is one of the quizzes
+  const tab = rawTab === 'ear' ? 'quiz' : rawTab;
+  const [quizKind, setQuizKind] = useState<'mixed' | 'ear' | 'problem'>(rawTab === 'ear' ? 'ear' : 'mixed');
   const chords = chordsSoFar(d);
   const weakChange = rankedItems(d).find(r => r.key.startsWith('change:'))?.key.slice(7);
   const [pair, setPair] = useState<string>(arg && tab === 'drill' ? arg : weakChange ?? (chords.length >= 2 ? `${chords[0]}>${chords[1]}` : 'Em>Am'));
   const [chord, setChord] = useState<string>(arg && tab === 'check' ? arg : chords[0] ?? 'Em');
   const [a, b] = pair.split('>');
   const [round, setRound] = useState(0); // a new quiz only when you ask for another round
+  if (rawTab === 'ladder') { location.hash = '#songs'; return null; }
   return (
     <div className="stack">
       <header className="page-head"><h1>Practice</h1><p className="lead">Tools to work on anything directly. The Today page builds these into sessions for you.</p></header>
@@ -32,41 +34,32 @@ export function Practice({ sub }: { sub?: string }) {
       {tab === 'free' && <FreePlay />}
       {tab === 'check' && (
         <>
-          <div className="chips">{(chords.length ? chords : ['Em', 'Am']).map(c => <button key={c} className={`chip big ${chord === c ? 'on' : ''}`} onClick={() => setChord(c)}>{c}</button>)}</div>
+          <div className="chips">{(chords.length ? chords : ['Em', 'Am']).map(c => <button key={c} className={`chip big ${chord === c ? 'on' : ''}`} onClick={() => setChord(c)}>{chordSymbol(c)}</button>)}</div>
           <ChordCheckBody key={chord} chordId={chord} />
         </>
       )}
       {tab === 'drill' && (
         <Card>
           <div className="row wrap">
-            <label>From <select value={a} onChange={e => setPair(`${e.target.value}>${b}`)}>{chords.map(c => <option key={c}>{c}</option>)}</select></label>
-            <label>to <select value={b} onChange={e => setPair(`${a}>${e.target.value}`)}>{chords.filter(c => c !== a).map(c => <option key={c}>{c}</option>)}</select></label>
+            <label>From <select value={a} onChange={e => setPair(`${e.target.value}>${b}`)}>{[...new Set([...chords, a, b])].map(c => <option key={c} value={c}>{chordSymbol(c)}</option>)}</select></label>
+            <label>to <select value={b} onChange={e => setPair(`${a}>${e.target.value}`)}>{[...new Set([...chords, a, b])].filter(c => c !== a).map(c => <option key={c} value={c}>{chordSymbol(c)}</option>)}</select></label>
             {weakChange && <span className="small muted">Suggested (your weakest change): {weakChange.replace('>', ' ⇄ ')}</span>}
           </div>
           <ChangeDrill key={pair} from={a} to={b} />
         </Card>
       )}
       {tab === 'metronome' && <Card><Metronome initialBpm={70} /></Card>}
-      {tab === 'ladder' && (
-        <Card title="Tempo ladders">
-          <p>Every song starts slow. After two fully clean takes in a row, the tempo goes up 5 bpm, until you reach the target.</p>
-          <ul className="ladder-list">
-            {SONGS.filter(s => songUnlocked(d, s)).map(s => {
-              const l = ladderFor(s);
-              const lo = s.startBpm ?? Math.max(40, s.bpm - 20);
-              return (
-                <li key={s.id}>
-                  <a href={`#songs/${s.id}`}>{s.title}</a>
-                  <span className="strength"><span style={{ width: `${Math.round(((l.bpm - lo) / Math.max(1, s.bpm - lo)) * 100)}%` }} /></span>
-                  <span className="small muted">{l.bpm} / {s.bpm} bpm</span>
-                </li>
-              );
-            })}
-          </ul>
+      {tab === 'quiz' && (
+        <Card title="30-second quizzes">
+          <div className="seg" role="radiogroup" aria-label="Which quiz">
+            {([['mixed', 'Chords & notes'], ['ear', 'Major or minor? (ears)'], ['problem', 'Spot the problem (ears)']] as const).map(([id, label]) => (
+              <button key={id} role="radio" aria-checked={quizKind === id} className={quizKind === id ? 'on' : ''} onClick={() => { setQuizKind(id); setRound(r => r + 1); }}>{label}</button>
+            ))}
+          </div>
+          <p className="small muted">{quizKind === 'mixed' ? 'Name chords from their shape, find notes on the neck, spot a finger in the wrong place.' : quizKind === 'ear' ? 'Major chords sound bright and settled; minor chords sound darker. Train your ear and you start recognising chords in songs.' : 'Hear a clean chord and the same chord with a muted string: which was clean? Training your ears means you catch problems yourself.'}</p>
+          <QuickQuiz key={quizKind + round} kinds={quizKind === 'mixed' ? undefined : [quizKind]} onAgain={() => setRound(r => r + 1)} />
         </Card>
       )}
-      {tab === 'quiz' && <Card title="30-second quiz"><QuickQuiz key={'q' + round} onAgain={() => setRound(r => r + 1)} /></Card>}
-      {tab === 'ear' && <Card title="Ear training: major or minor?"><p className="small muted">Major chords sound bright and settled; minor chords sound darker. Train your ear and you'll start recognising chords in songs.</p><QuickQuiz key={'e' + round} kinds={['ear']} onAgain={() => setRound(r => r + 1)} /></Card>}
     </div>
   );
 }

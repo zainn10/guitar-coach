@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { engine } from '../audio/engine';
+import { addStrum } from '../audio/synth';
+import { chordSymbol } from '../visuals/ChordDiagram';
 import { makeQuiz, QuizQ } from '../engine/quiz';
 import { chordsSoFar } from '../engine/course';
 import { ChordDiagram } from '../visuals/ChordDiagram';
@@ -77,6 +80,7 @@ function QuestionView({ q, onAnswer, disabled }: { q: QuizQ; onAnswer: (ok: bool
       <div className="qq-options">{q.options.map(o => <button key={o} className="btn" disabled={disabled} onClick={() => onAnswer(o === q.answer, `It's the ${q.answer}.`)}>{o}</button>)}</div>
     </div>
   );
+  if (q.kind === 'problem') return <ProblemQuestion q={q} onAnswer={onAnswer} disabled={disabled} />;
   return (
     <div className="qq">
       <p className="qq-prompt">Listen. Is this chord major or minor?</p>
@@ -90,4 +94,26 @@ function QuestionView({ q, onAnswer, disabled }: { q: QuizQ; onAnswer: (ok: bool
 function PlayOnce({ chord }: { chord: string }) {
   useEffect(() => { playChord(chordById(chord)); }, [chord]);
   return null;
+}
+
+/** Plays a chord twice: once clean, once with one string muted (touched by a finger). */
+function ProblemQuestion({ q, onAnswer, disabled }: { q: Extract<QuizQ, { kind: 'problem' }>; onAnswer: (ok: boolean, explain: string) => void; disabled: boolean }) {
+  const play = async () => {
+    const ctx = await engine.ensureContext();
+    const sr = ctx.sampleRate;
+    const one = Math.round(1.6 * sr);
+    const buf = new Float32Array(one * 2 + sr);
+    const chord = chordById(q.chord);
+    addStrum(buf, sr, Math.round(0.1 * sr), chord, { gain: 0.3, spreadMs: 22, damped: q.cleanFirst ? [] : [q.mutedString] });
+    addStrum(buf, sr, Math.round(0.1 * sr) + one, chord, { gain: 0.3, spreadMs: 22, damped: q.cleanFirst ? [q.mutedString] : [] });
+    engine.play(buf);
+  };
+  useEffect(() => { play(); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="qq">
+      <p className="qq-prompt">Two strums of <strong>{chordSymbol(q.chord)}</strong>. In one, a string is muted. Which one was <strong>clean</strong>?</p>
+      <button className="btn" onClick={play}>▶ Play both again</button>
+      <div className="qq-options">{q.options.map(o => <button key={o} className="btn" disabled={disabled} onClick={() => onAnswer(o === q.answer, `${q.answer} was clean. In the other, the ${ordinal(q.mutedString)} string was muted: listen for the note that stops short.`)}>{o}</button>)}</div>
+    </div>
+  );
 }

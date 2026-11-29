@@ -53,7 +53,9 @@ export function App() {
     const root = document.documentElement;
     if (settings.theme === 'system') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', settings.theme);
-  }, [settings.theme]);
+    // the whole app scales from the root size; "large" by default (you read it from further away with a guitar)
+    root.style.fontSize = { normal: '16px', large: '17.5px', xl: '19.5px' }[settings.textSize ?? 'large'];
+  }, [settings.theme, settings.textSize]);
   useEffect(() => {
     if (BUILD === 'dev') return;
     latestVersion().then(v => { if (v && v > BUILD) setNewer(v); });
@@ -97,9 +99,6 @@ export function App() {
           {eng.running
             ? <button className="mic-chip on" onClick={stopMic} title="Switch the microphone off"><MicIcon on /> Listening <LevelMeter compact /> <span className="mic-off-label">Turn off</span></button>
             : <span className="mic-chip"><MicIcon /> Mic off</span>}
-          <select aria-label="Colour theme" value={settings.theme} onChange={e => store.setSettings({ theme: e.target.value as 'system' })}>
-            <option value="system">Auto theme</option><option value="light">Light</option><option value="dark">Dark</option>
-          </select>
         </div>
       </header>
       {newer && (
@@ -113,7 +112,7 @@ export function App() {
       {CONTENT_PROBLEMS.length > 0 && <div className="note warn" role="alert"><strong>Content problems:</strong> {CONTENT_PROBLEMS.join('; ')}</div>}
       <main>{page}</main>
       {toast && <div className="toast" role="status">{toast}</div>}
-      <footer className="foot small muted">Everything runs on this computer. Nothing you play is uploaded. · Version {BUILD}</footer>
+      <footer className="foot small muted">Version {BUILD}</footer>
     </div>
   );
 }

@@ -14,6 +14,9 @@ export function BuildChord({ chord, onDone, width = 280 }: { chord: ChordShape; 
   const { settings } = useStore();
   const steps = chord.steps ?? [];
   const n = steps.length;
+  // fingers actually used (a barre is one finger); the last step is often "strum", not a finger
+  const fingerCount = new Set((chord.fingers ?? []).filter(f => f)).size;
+  const fingerSteps = steps.map((st, i) => ({ st, i })).filter(x => x.st.string > 0);
   const FULL = n + 1; // phase after the last finger: the whole chord, held for a moment
   const [phase, setPhase] = useState(FULL);
   const [playing, setPlaying] = useState(() => !reducedMotion() && n > 0);
@@ -28,9 +31,14 @@ export function BuildChord({ chord, onDone, width = 280 }: { chord: ChordShape; 
 
   const go = (p: number) => { setPlaying(false); setPhase(Math.max(0, Math.min(FULL, p))); };
   const visible = phase === FULL ? n : phase;
-  const labelOf = (ph: number) => (ph === FULL ? `The whole chord: ${chord.name}` : ph === 0 ? 'Get ready' : `Finger ${ph} of ${n}`);
+  const labelOf = (ph: number) => {
+    if (ph === FULL) return `The whole chord: ${chord.name}`;
+    if (ph === 0) return 'Get ready';
+    const k = fingerSteps.findIndex(x => x.i === ph - 1);
+    return k >= 0 ? `Finger ${k + 1} of ${fingerSteps.length}` : 'Last step';
+  };
   const textOf = (ph: number) => (ph === FULL
-    ? `${n} finger${n === 1 ? '' : 's'} down. Watch it build one finger at a time, or use Back and Next to go at your own pace.`
+    ? `${fingerCount} finger${fingerCount === 1 ? '' : 's'} down. Watch it build one finger at a time, or use Back and Next to go at your own pace.`
     : ph === 0
       ? 'Relax your hand. Thumb behind the neck, roughly behind your middle finger. Fingertips curved like you are holding a small ball.'
       : steps[ph - 1].text);

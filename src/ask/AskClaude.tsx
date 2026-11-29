@@ -58,6 +58,7 @@ export function AskClaude({ context, label = 'Ask Claude for a personal tip' }: 
   const key = settings.claudeKey;
 
   if (!isLocalApp) return null; // Ask Claude is Mac-app only (no API keys on the public web address)
+  if (!key) return null;        // hidden until you add your key in Settings → More settings
   if (!open) return <button className="btn ask-btn" onClick={() => setOpen(true)}>✦ {label}</button>;
   return (
     <div className="ask-panel">

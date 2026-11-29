@@ -91,7 +91,7 @@ export function StrumPattern({ pattern, bpm: initialBpm = 70, chords = ['G'], be
       </div>
       <div className="row wrap center-row">
         {running ? <button className="btn primary small" onClick={stop}>■ Stop</button> : <button className="btn primary small" onClick={start}>▶ Play pattern</button>}
-        <label className="small">Tempo <input type="range" min={40} max={140} value={bpm} onChange={e => { setBpm(+e.target.value); if (running) stop(); }} /> {bpm} bpm</label>
+        <label className="small">Tempo <input type="range" min={40} max={140} value={bpm} onChange={e => { setBpm(+e.target.value); if (running) stop(); }} /> {bpm} <abbr className="term" title="beats per minute: how fast the music goes">bpm</abbr></label>
         <label className="small"><input type="checkbox" checked={clicks} onChange={e => setClicks(e.target.checked)} /> Click</label>
       </div>
       <p className="small muted center">Faint arrows: your hand still moves but misses the strings. Keep the arm swinging down-up like a pendulum.</p>

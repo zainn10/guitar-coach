@@ -75,6 +75,8 @@ export function Setup() {
         </div>
       </Card>
 
+      <AppearanceCard />
+
       <BackupCard />
 
       <details className="more-settings">
@@ -341,6 +343,32 @@ export function SyncCard() {
       )}
       {last && <p className="small muted">Last synced from {last}</p>}
       {msg && <p className="note ok" role="status">{msg}</p>}
+    </Card>
+  );
+}
+
+function AppearanceCard() {
+  const { settings } = useStore();
+  const size = settings.textSize ?? 'large';
+  return (
+    <Card title="Appearance">
+      <div className="row wrap">
+        <span>Text size</span>
+        <div className="seg" role="radiogroup" aria-label="Text size">
+          {([['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']] as const).map(([id, label]) => (
+            <button key={id} role="radio" aria-checked={size === id} className={size === id ? 'on' : ''} onClick={() => store.setSettings({ textSize: id })}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <div className="row wrap" style={{ marginTop: 10 }}>
+        <span>Colours</span>
+        <div className="seg" role="radiogroup" aria-label="Colour theme">
+          {([['system', 'Match my Mac'], ['light', 'Light'], ['dark', 'Dark']] as const).map(([id, label]) => (
+            <button key={id} role="radio" aria-checked={settings.theme === id} className={settings.theme === id ? 'on' : ''} onClick={() => store.setSettings({ theme: id })}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <p className="small muted" style={{ marginTop: 12 }}>Privacy: everything runs on this computer. Nothing you play is uploaded; sound is only saved if you choose to save a recording.</p>
     </Card>
   );
 }

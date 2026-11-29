@@ -7,7 +7,7 @@ import { BarChart, LineChart } from '../visuals/Charts';
 import { changeTarget } from '../checks/ChangeDrill';
 import { songById } from '../content';
 import { Card, useStore } from '../ui';
-import { labelFor } from './Today';
+import { labelFor, practiceHref } from './Today';
 import { GoalReadiness } from './Goals';
 
 export const minutesOn = (d: Data, day: string) => Math.round(practiceOn(d, day) / 60);
@@ -91,14 +91,17 @@ export function Progress() {
           <ul className="weak-list wide">
             {weakest.map(w => (
               <li key={w.key}>
-                <span>{labelFor(w.key)}</span>
-                <span className="strength"><span style={{ width: `${Math.round(w.it.strength * 100)}%` }} /></span>
-                <span className="small muted">{Math.round(w.it.strength * 100)}%{w.due ? ' · due for review' : ''}</span>
+                <a className="weak-link" href={practiceHref(w.key)} title="Practise this now">
+                  <span>{labelFor(w.key)}{w.due && <span className="due-tag">due</span>}</span>
+                  <span className="strength"><span style={{ width: `${Math.round(w.it.strength * 100)}%`, background: w.it.strength >= 0.75 ? 'var(--ok)' : w.it.strength >= 0.5 ? 'var(--warn)' : 'var(--bad)' }} /></span>
+                  <span className="small muted">{Math.round(w.it.strength * 100)}%</span>
+                  <span className="weak-go" aria-hidden>Practise →</span>
+                </a>
               </li>
             ))}
           </ul>
         ) : <p className="muted">Nothing tracked yet.</p>}
-        <p className="small muted">Strength mixes your recent results (recent counts more). Sessions on the Today page always start with the weakest.</p>
+        <p className="small muted">Strength mixes your recent results (recent counts more). "Due" means it's time to revisit it before you forget. Tap any row to practise it now; Today's sessions always start with the weakest.</p>
       </Card>
 
       <GoalReadiness />

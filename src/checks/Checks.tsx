@@ -15,6 +15,7 @@ import { ChordCheckBody } from '../screens/ChordCheck';
 import { ChangeDrill } from './ChangeDrill';
 import { TakeRunner, Take } from './TakeRunner';
 import { TakeView } from '../visuals/TakeView';
+import { chordText } from '../visuals/ChordDiagram';
 import { recordTake } from '../engine/progress';
 import { store, masteryState } from '../storage/store';
 import { TroubleLink } from '../screens/Help';
@@ -149,7 +150,7 @@ function TimedTakeCheck({ song, bpm, accuracy, minGreen, onDone, recordAs }: { s
         const shortfall = passed ? [] : accuracy !== undefined
           ? [`${Math.round(acc * 100)}% of strums on the beat (need ${Math.round(accuracy * 100)}%)`]
           : [`${t.result.greenCount} of ${bars.length} bars solid (need ${Math.ceil((minGreen ?? THRESHOLDS.mastery.song.minGreen) * bars.length)})`, ...t.result.trouble.slice(0, 3).map(x => x.kind === 'change' ? `${x.from}→${x.to} change ${x.problem}` : `${x.to}: ${x.problem}`)];
-        onDone(passed, accuracy !== undefined ? acc : green, shortfall, passed ? [] : accuracy !== undefined ? ['losing-beat', 'stiff-strumming'] : ['slow-changes', 'stopping-at-changes']);
+        onDone(passed, accuracy !== undefined ? acc : green, shortfall.map(chordText), passed ? [] : accuracy !== undefined ? ['losing-beat', 'stiff-strumming'] : ['slow-changes', 'stopping-at-changes']);
       }} />
       {take && <TakeView take={take} showSave={false} />}
     </div>

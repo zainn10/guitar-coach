@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CHORDS, chordById, LESSONS } from '../content';
 import { chordsSoFar, knownChords } from '../engine/course';
-import { ChordDiagram, FingerLegend } from '../visuals/ChordDiagram';
+import { ChordDiagram, FingerLegend, chordSymbol } from '../visuals/ChordDiagram';
 import { BuildChord } from '../visuals/BuildChord';
 import { ChordChange } from '../visuals/ChordChange';
 import { MistakeVisual } from '../visuals/Mistakes';
@@ -62,27 +62,34 @@ function ChordDetail({ id }: { id: string }) {
     <div className="stack">
       <a className="back-link" href="#chords">← Chord library</a>
       <header className="page-head row wrap spread">
-        <div><h1>{c.id} <span className="muted">· {c.name}</span></h1>{c.notes && <p className="lead">{c.notes}</p>}</div>
+        <div><h1><span className="chord-badge">{chordSymbol(c.id)}</span> {c.name}</h1>{c.notes && <p className="lead">{c.notes}</p>}</div>
         <div className="row"><button className="btn" onClick={() => playChord(c)}>▶ Hear it</button><a className="btn primary" href={`#practice/check/${c.id}`}>Check it with the mic</a></div>
       </header>
-      {item && <p className="small muted">Your strength on {c.id}: {Math.round(item.strength * 100)}% from {item.count} checks.</p>}
-      <div className="grid-2">
+      {item && (
+        <div className="strength-banner">
+          <span className="sb-label">How you're doing on {chordSymbol(c.id)}</span>
+          <span className="strength big"><span style={{ width: `${Math.round(item.strength * 100)}%`, background: item.strength >= 0.75 ? 'var(--ok)' : item.strength >= 0.5 ? 'var(--warn)' : 'var(--bad)' }} /></span>
+          <strong>{Math.round(item.strength * 100)}%</strong>
+          <span className="small muted">from {item.count} check{item.count === 1 ? '' : 's'}{item.strength < 0.75 ? ' · it comes up in your Today sessions until it\'s solid' : ''}</span>
+        </div>
+      )}
+      <div className="grid-2 chord-top">
         <Card title="Build it, one finger at a time"><BuildChord chord={c} /></Card>
-        <Card title="Both views">
-          <div className="chord-row">
-            <ChordDiagram chord={c} view="chart" width={200} />
-            <ChordDiagram chord={c} view="player" width={200} />
+        <Card title="Tips">
+          {c.tips ? <ul className="tips">{c.tips.map(t => <li key={t}>{t}</li>)}</ul> : <p className="muted">Build it slowly, then check it with the mic.</p>}
+          <div className="seg" role="radiogroup" aria-label="Diagram view">
+            <button role="radio" aria-checked={d.settings.diagramView === 'chart'} className={d.settings.diagramView === 'chart' ? 'on' : ''} onClick={() => store.setSettings({ diagramView: 'chart' })}>Chord chart</button>
+            <button role="radio" aria-checked={d.settings.diagramView === 'player'} className={d.settings.diagramView === 'player' ? 'on' : ''} onClick={() => store.setSettings({ diagramView: 'player' })}>Player's view (as you look down)</button>
           </div>
-          {c.tips && <ul className="tips">{c.tips.map(t => <li key={t}>{t}</li>)}</ul>}
         </Card>
       </div>
       {others.length > 0 && (
         <Card title="Changing chords">
           <div className="row wrap"><span className="muted">Change from {c.id} to</span>
-            {others.map(o => <button key={o} className={`chip ${other === o ? 'on' : ''}`} onClick={() => setOther(o)}>{o}</button>)}
+            {others.map(o => <button key={o} className={`chip ${other === o ? 'on' : ''}`} onClick={() => setOther(o)}>{chordSymbol(o)}</button>)}
           </div>
           {other && <div className="center-row"><ChordChange key={other} from={c} to={chordById(other)} /></div>}
-          <p className="small"><a href={`#practice/drill/${c.id}>${other}`}>Do a one-minute {c.id} ⇄ {other} drill →</a></p>
+          <p><a className="btn" href={`#practice/drill/${c.id}>${other}`}>Do a one-minute {chordSymbol(c.id)} ⇄ {other && chordSymbol(other)} drill →</a></p>
         </Card>
       )}
       <Card title="Common problems and fixes">

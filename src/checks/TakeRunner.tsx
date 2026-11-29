@@ -6,7 +6,7 @@ import { scheduleClicks } from '../audio/metronome';
 import { scheduleStrums } from '../audio/sounds';
 import { analyseTake, Song, TakeResult, barStrums, BarResult } from '../audio/performance';
 import { useStrums } from '../audio/useStrums';
-import { ChordDiagram } from '../visuals/ChordDiagram';
+import { ChordDiagram, chordText } from '../visuals/ChordDiagram';
 import { CHORDS, chordById, THRESHOLDS } from '../content';
 import { effectiveLatency, store } from '../storage/store';
 import { useStore, startMic, stopMic, micErrorText, MicIcon } from '../ui';
@@ -23,7 +23,7 @@ export function barVerdict(b: BarResult): { word: string; detail: string } {
     return { word: 'Struggling', detail: `${Math.round(Math.abs(off))} ms ${off > 0 ? 'late' : 'early'}.` };
   }
   if (Math.abs(off) > 60) return { word: off > 0 ? 'A bit late' : 'A bit early', detail: `${Math.round(Math.abs(off))} ms ${off > 0 ? 'late' : 'early'}.` };
-  return { word: 'Messy', detail: b.messages[0]?.replace(/^Bar \d+( \([^)]*\))?:\s*/, '') ?? 'Some strings or strums were not clean.' };
+  return { word: 'Messy', detail: chordText(b.messages[0]?.replace(/^Bar \d+( \([^)]*\))?:\s*/, '') ?? 'Some strings or strums were not clean.') };
 }
 
 export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, startLabel = 'Start', compact = false }: {
@@ -156,7 +156,7 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
     <div className={`take-runner ${compact ? 'compact' : ''}`}>
       <ol className="bar-strip" aria-label="Bars">
         {sequence.slice(0, 16).map((bi, i) => (
-          <li key={i} className={`${running && !counting && i === k ? 'now' : ''} ${live[i] ? `s-${live[i].status}` : ''}`} title={live[i] ? barVerdict(live[i]).word : undefined}><span className="bar-no">{bi + 1}</span>{song.bars[bi]}</li>
+          <li key={i} className={`${running && !counting && i === k ? 'now' : ''} ${live[i] ? `s-${live[i].status}` : ''}`} title={live[i] ? barVerdict(live[i]).word : undefined}><span className="bar-no">{bi + 1}</span>{chordText(song.bars[bi])}</li>
         ))}
       </ol>
       {(running || phase === 'idle') && (
@@ -173,7 +173,7 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
               })}
             </div>
             {song.pattern && <p className="pattern-line" aria-label="Strumming pattern">{song.pattern.split('').map((c, i) => <span key={i} className={c === '-' ? 'ghost' : ''}>{c === 'D' ? '↓' : c === 'U' ? '↑' : '·'}</span>)}</p>}
-            <p className="small muted">{counting ? `Count-in: ${song.countInBars} bar of clicks, then start.` : running ? 'Keep going, even if a chord is not ready.' : `${sequence.length} bars at ${bpm} bpm`}</p>
+            <p className="small muted">{counting ? `Count-in: ${song.countInBars} bar of clicks, then start.` : running ? 'Keep going, even if a chord is not ready.' : <>{sequence.length} bars at {bpm} <abbr className="term" title="beats per minute: how fast the music goes">bpm</abbr></>}</p>
             <div className={`heard ${flash ? 'f' + (flash % 2) : ''}`} aria-hidden>{running && !demoing ? 'heard' : ''}</div>
             {/* the verdict for the bar you just played; fixed height so nothing jumps */}
             <div className="live-verdict" aria-live="polite">

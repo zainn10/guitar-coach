@@ -13,8 +13,9 @@ export const MISTAKES: Record<string, { title: string; wrong: string; right: str
 };
 
 type Lbl = { x: number; y: number; text: string; anchor?: 'start' | 'middle' | 'end' };
-const Bad = ({ x, y, text, anchor = 'middle' }: Lbl) => <text x={x} y={y} fontSize={12} fontWeight={800} fill="var(--bad)" textAnchor={anchor}>{text}</text>;
-const Good = ({ x, y, text, anchor = 'middle' }: Lbl) => <text x={x} y={y} fontSize={12} fontWeight={800} fill="var(--ok)" textAnchor={anchor}>{text}</text>;
+// labels get a halo in the panel colour so they stay readable over wood, skin or strings
+const Bad = ({ x, y, text, anchor = 'middle' }: Lbl) => <text x={x} y={y} fontSize={12} fontWeight={800} fill="var(--bad)" textAnchor={anchor} stroke="#fff" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">{text}</text>;
+const Good = ({ x, y, text, anchor = 'middle' }: Lbl) => <text x={x} y={y} fontSize={12} fontWeight={800} fill="var(--ok)" textAnchor={anchor} stroke="#fff" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">{text}</text>;
 
 function FarFromFret({ ok }: { ok: boolean }) {
   // side view: nut side on the left, body side on the right; frets at 50 and 175

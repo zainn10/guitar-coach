@@ -8,6 +8,7 @@ import { ChordCheckBody } from './ChordCheck';
 import { ChangeDrill } from '../checks/ChangeDrill';
 import { SongPractice } from './Songs';
 import { QuickQuiz } from './QuickQuiz';
+import { chordSymbol } from '../visuals/ChordDiagram';
 import { StrumPattern } from '../visuals/StrumPattern';
 import { PickingPattern } from '../visuals/PickingPattern';
 import { Metronome } from '../visuals/Metronome';
@@ -38,7 +39,6 @@ export function Today() {
   const weakest = rankedItems(d).filter(r => r.it.strength < 0.75).slice(0, 3);
   const mins = minutesOn(d, today());
   const st = streak(d);
-  const newbie = (Date.now() - d.startedAt) / 86400000 < 21;
 
   return (
     <div className="stack">
@@ -68,6 +68,11 @@ export function Today() {
       ) : (
         <>
           {session && !active && <p className="note ok"><strong>Session complete.</strong> Nice work. Start another below if you have more time: it carries on from where you left off.</p>}
+          {Date.now() - d.startedAt < 21 * 864e5 && (
+            <div className="note tip-fingers">
+              <strong>Your fingertips are toughening up.</strong> Sore fingertips are normal for the first two or three weeks. Short sessions every day beat one long one; stop if anything feels sharp rather than sore. Longer sessions here include short breaks.
+            </div>
+          )}
           <Card title="How long have you got?">
             <div className="length-grid">
               {LENGTHS.map(l => (
@@ -76,7 +81,6 @@ export function Today() {
                 </button>
               ))}
             </div>
-            {newbie && <p className="small muted">First few weeks: your fingertips are toughening up. Longer sessions include short breaks.</p>}
           </Card>
           <div className="grid-2">
             {lesson && (
@@ -101,8 +105,11 @@ export function Today() {
                 <ul className="weak-list">
                   {weakest.map(w => (
                     <li key={w.key}>
-                      <span>{labelFor(w.key)}</span>
-                      <span className="strength"><span style={{ width: `${Math.round(w.it.strength * 100)}%`, background: w.it.strength < 0.4 ? 'var(--bad)' : 'var(--warn)' }} /></span>
+                      <a className="weak-link" href={practiceHref(w.key)} title="Practise this now">
+                        <span>{labelFor(w.key)}</span>
+                        <span className="strength"><span style={{ width: `${Math.round(w.it.strength * 100)}%`, background: w.it.strength < 0.4 ? 'var(--bad)' : 'var(--warn)' }} /></span>
+                        <span className="weak-go" aria-hidden>Practise →</span>
+                      </a>
                     </li>
                   ))}
                 </ul>
@@ -117,10 +124,21 @@ export function Today() {
 
 export function labelFor(key: string) {
   const [k, v] = key.split(':');
-  if (k === 'chord') return `${v} chord`;
-  if (k === 'change') return `${v.replace('>', ' ⇄ ')} change`;
+  if (k === 'chord') return `${chordSymbol(v)} chord`;
+  if (k === 'change') return `${v.split('>').map(chordSymbol).join(' ⇄ ')} change`;
   if (k === 'song') return songById(v)?.title ?? v;
-  return v.replace(/-/g, ' ');
+  const t = v.replace(/-/g, ' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** Where to go to work on an item straight away. */
+export function practiceHref(key: string) {
+  const [k, v] = key.split(':');
+  if (k === 'chord') return `#practice/check/${v}`;
+  if (k === 'change') return `#practice/drill/${v}`;
+  if (k === 'song') return `#songs/${v}`;
+  if (k === 'skill' && /recall/.test(v)) return '#practice/quiz';
+  return '#practice/free';
 }
 
 function greeting() {
@@ -152,8 +170,14 @@ function SessionRunner() {
         <button className="btn link" onClick={() => { stopMic(); store.setSession(undefined); }}>End session</button>
       </div>
       <Card>
-        <p className="eyebrow">{KIND_ICON[block.kind]} {block.minutes} min{block.why ? ` · ${block.why}` : ''}</p>
-        <h2>{block.title}</h2>
+        <div className="block-head">
+          <div>
+            <p className="eyebrow">{KIND_ICON[block.kind]} {KIND_LABEL[block.kind]}{block.why ? ` · ${block.why}` : ''}</p>
+            <h2>{block.title}</h2>
+          </div>
+          <BlockTimer key={block.id} minutes={block.minutes} />
+          <button className="btn primary" data-pedal="go" onClick={complete}>{s.minutes === 'open' ? 'Done: next block' : idx === s.blocks.length - 1 ? 'Finish session' : 'Done: next'}</button>
+        </div>
         <BlockBody block={block} onDone={complete} />
         <div className="row wrap block-foot">
           <button className="btn primary" onClick={complete}>{s.minutes === 'open' ? 'Done: next block' : idx === s.blocks.length - 1 ? 'Finish session' : 'Done: next'}</button>
@@ -236,6 +260,24 @@ function BreakTimer({ minutes, onDone }: { minutes: number; onDone: () => void }
     <div className="stack center-text">
       <div className="drill-big">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</div>
       <p>Put the guitar down. Open and close your hands slowly 10 times, roll your shoulders, and let your fingertips rest. Short breaks now mean longer, pain-free practice later.</p>
+    </div>
+  );
+}
+
+/** A gentle countdown for one block. It never moves you on by itself; it just says when time's up. */
+function BlockTimer({ minutes }: { minutes: number }) {
+  const [left, setLeft] = useState(Math.round(minutes * 60));
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => setLeft(l => Math.max(0, l - 1)), 1000);
+    return () => clearInterval(id);
+  }, [paused]);
+  const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
+  return (
+    <div className={`block-timer ${left === 0 ? 'up' : ''}`} aria-live={left === 0 ? 'polite' : 'off'}>
+      {left === 0 ? <span>Time's up: move on when you're ready</span> : <span className="bt-time">{mm}:{ss}</span>}
+      {left > 0 && <button className="btn link small" onClick={() => setPaused(p => !p)}>{paused ? 'Resume' : 'Pause'}</button>}
     </div>
   );
 }

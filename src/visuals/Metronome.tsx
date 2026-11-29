@@ -44,7 +44,7 @@ export function Metronome({ initialBpm = 60, compact = false, onBpm }: { initial
       <div className="met-bpm">
         <button className="btn small" onClick={() => change(bpm - 5)} aria-label="5 slower">−5</button>
         <label className="met-value"><span className="sr-only">Beats per minute</span>
-          <input type="number" min={30} max={220} value={bpm} onChange={e => change(+e.target.value || bpm)} /> <span>bpm</span>
+          <input type="number" min={30} max={220} value={bpm} onChange={e => change(+e.target.value || bpm)} /> <span><abbr className="term" title="beats per minute: how fast the music goes">bpm</abbr></span>
         </label>
         <button className="btn small" onClick={() => change(bpm + 5)} aria-label="5 faster">+5</button>
       </div>

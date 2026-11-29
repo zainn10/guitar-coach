@@ -4,7 +4,7 @@ import { engine } from '../audio/engine';
 import { addStrum, addClick } from '../audio/synth';
 import { encodeWav } from '../audio/wav';
 import { saveRecording } from '../storage/folder';
-import { ChordDiagram, statusStyle } from './ChordDiagram';
+import { ChordDiagram, statusStyle, chordText } from './ChordDiagram';
 import { SongMap, SongMapKey } from './SongMap';
 import { chordById } from '../content';
 import { STRING_SHORT } from '../audio/notes';
@@ -77,7 +77,7 @@ export function TakeView({ take, onFixIt, showSave = true }: { take: Take; onFix
       {bar && (
         <div className={`bar-detail s-${bar.status}`}>
           <div className="row spread wrap">
-            <h3>Bar {bar.bar}: {bar.prevChord && bar.prevChord !== bar.chord.split(' ')[0] ? `${bar.prevChord} → ${bar.chord}` : bar.chord}</h3>
+            <h3>Bar {bar.bar}: {chordText(bar.prevChord && bar.prevChord !== bar.chord.split(' ')[0] ? `${bar.prevChord} → ${bar.chord}` : bar.chord)}</h3>
             <div className="row">
               <button className="btn small" onClick={() => playMine(sel!)}>▶ My bar</button>
               <button className="btn small" onClick={() => playRef(sel!)}>▶ How it should sound</button>
@@ -86,7 +86,7 @@ export function TakeView({ take, onFixIt, showSave = true }: { take: Take; onFix
           <div className="grid-2 detail-grid">
             <div>
               {bar.messages.length ? (
-                <ul className="issues">{bar.messages.map((m, k) => <li key={k}>{m.replace(/^Bar \d+( \([^)]*\))?: /, '')}</li>)}</ul>
+                <ul className="issues">{bar.messages.map((m, k) => <li key={k}>{chordText(m.replace(/^Bar \d+( \([^)]*\))?: /, ''))}</li>)}</ul>
               ) : <p className="note ok">Solid: on time and clean.</p>}
               {bar.offsetMs !== null && <p className="small muted">The change landed {Math.abs(Math.round(bar.offsetMs))} ms {bar.offsetMs >= 0 ? 'after' : 'before'} the beat.</p>}
               {bar.expected !== undefined && bar.expected > 1 && <p className="small muted">{bar.matched} of {bar.expected} strums heard on the beat.</p>}
@@ -105,7 +105,7 @@ export function TakeView({ take, onFixIt, showSave = true }: { take: Take; onFix
       {result.trouble.length > 0 && (
         <div className="trouble">
           <h3>Added to your practice</h3>
-          <ul>{dedupe(result.trouble.map(t => t.kind === 'change' ? `The ${t.from} → ${t.to} change (${t.problem === 'missed' ? 'no strum heard' : 'late'})` : `A clean ${t.to} chord`)).map(s => <li key={s}>{s}</li>)}</ul>
+          <ul>{dedupe(result.trouble.map(t => t.kind === 'change' ? `The ${t.from} → ${t.to} change (${t.problem === 'missed' ? 'no strum heard' : 'late'})` : `A clean ${t.to} chord`)).map(s => <li key={s}>{chordText(s)}</li>)}</ul>
           <p className="small muted">These come up in your next sessions on the Today page, with change drills for slow changes.</p>
           <div className="trouble-grid">{troubleIds.map(id => <TroubleLink key={id} id={id} />)}</div>
         </div>

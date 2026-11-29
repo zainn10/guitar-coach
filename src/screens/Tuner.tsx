@@ -3,17 +3,23 @@ import { engine } from '../audio/engine';
 import { tunerReading, TunerReading, TunerSmoother, TunerTracker } from '../audio/tuner';
 import { OPEN_STRING_MIDI, midiToFreq, STRING_SHORT, STRING_LABEL, noteName, ordinal } from '../audio/notes';
 import { addPluck } from '../audio/synth';
-import { Card, MicGate, useStore, StopListening, useAutoOff } from '../ui';
+import { Card, MicGate, useStore, StopListening, useAutoOff, useEngineState } from '../ui';
 import { THRESHOLDS } from '../content';
 
 export function Tuner() {
+  const { running } = useEngineState();
   return (
     <div className="stack">
       <header className="page-head">
         <h1>Tuner</h1>
         <p className="lead">Pluck one string at a time and let it ring. New nylon strings stretch for a week or two, so expect to retune often.</p>
       </header>
-      <MicGate why="The tuner listens to each string through the microphone."><TunerBody /></MicGate>
+      {running ? <TunerBody /> : (
+        <div className="grid-2 tuner-grid">
+          <MicGate why="The tuner listens to each string through the microphone."><TunerBody /></MicGate>
+          <Card title="Hear the right note"><RefNotes /></Card>
+        </div>
+      )}
     </div>
   );
 }
@@ -64,12 +70,7 @@ function TunerBody() {
     : inTune ? 'In tune'
       : cents < 0 ? 'Too low: tighten the string (tune up)' : 'Too high: loosen the string (tune down)';
 
-  const playRef = (s: number) => {
-    const sr = engine.sampleRate;
-    const buf = new Float32Array(sr * 3);
-    addPluck(buf, sr, 0, midiToFreq(OPEN_STRING_MIDI[s]), { gain: 0.5 });
-    engine.play(buf);
-  };
+
 
   return (
     <div className="grid-2 tuner-grid">
@@ -95,10 +96,7 @@ function TunerBody() {
           ))}
         </div>
         <h3>Hear the right note</h3>
-        <div className="string-buttons">
-          {[6, 5, 4, 3, 2, 1].map(s => <button key={s} className="chip" onClick={() => playRef(s)}>▶ {STRING_SHORT[s]}</button>)}
-        </div>
-        <p className="small muted">Standard tuning, thickest to thinnest: E A D G B E. A memory aid: <em>Every Angry Dog Growls Barks Eats</em>.</p>
+        <RefNotes />
       </Card>
     </div>
   );
@@ -130,4 +128,23 @@ function describeArc(cx: number, cy: number, r: number, a0: number, a1: number) 
   const p = (a: number) => [cx + r * Math.cos((a - 90) * Math.PI / 180), cy + r * Math.sin((a - 90) * Math.PI / 180)];
   const [x0, y0] = p(a0), [x1, y1] = p(a1);
   return `M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}`;
+}
+
+/** Reference notes for each open string (no microphone needed). */
+function RefNotes() {
+  const playRef = async (s: number) => {
+    const ctx = await engine.ensureContext();
+    const sr = ctx.sampleRate;
+    const buf = new Float32Array(sr * 3);
+    addPluck(buf, sr, 0, midiToFreq(OPEN_STRING_MIDI[s]), { gain: 0.5 });
+    engine.play(buf);
+  };
+  return (
+    <>
+      <div className="string-buttons">
+        {[6, 5, 4, 3, 2, 1].map(s => <button key={s} className="chip" onClick={() => playRef(s)} aria-label={`Play the ${STRING_LABEL[s]} string's note`}>▶ {STRING_SHORT[s]}<small>{ordinal(s)}</small></button>)}
+      </div>
+      <p className="small muted">Standard tuning, thickest to thinnest: E A D G B E. A memory aid: <em>Every Angry Dog Growls Barks Eats</em>. Tune by ear to these, or switch the microphone on for the needle.</p>
+    </>
+  );
 }

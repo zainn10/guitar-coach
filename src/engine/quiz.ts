@@ -6,7 +6,9 @@ export type QuizQ =
   | { kind: 'name'; chord: ChordShape; options: string[]; answer: string }
   | { kind: 'find'; string: number; note: string; frets: [number, number] }
   | { kind: 'mistake'; chord: ChordShape; wrong: ChordShape; wrongString: number; options: string[]; answer: string }
-  | { kind: 'ear'; play: string; options: string[]; answer: string };
+  | { kind: 'ear'; play: string; options: string[]; answer: string }
+  /** Ear: the same chord twice, once with a string muted. Which was clean? */
+  | { kind: 'problem'; chord: string; mutedString: number; cleanFirst: boolean; options: string[]; answer: string };
 
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
@@ -33,6 +35,13 @@ export function makeQuiz(known: string[], n = 3, kinds: QuizQ['kind'][] = ['name
       frets[6 - victim.s] = f > 1 && Math.random() < 0.5 ? f - 1 : f + 1;
       const wrong: ChordShape = { ...c, id: c.id + '?', frets };
       out.push({ kind, chord: c, wrong, wrongString: victim.s, options: [6, 5, 4, 3, 2, 1].filter(s => c.frets[6 - s] !== null).map(s => `${ordinal(s)} string`), answer: `${ordinal(victim.s)} string` });
+    } else if (kind === 'problem') {
+      const c = chordById(pick(pool.filter(id => chordById(id))));
+      // mute a string that is played and not doubled an octave away, so the difference is audible
+      const played = c.frets.map((f, i) => ({ f, s: 6 - i })).filter(x => x.f !== null && x.s <= 4);
+      const victim = pick(played.length ? played : c.frets.map((f, i) => ({ f, s: 6 - i })).filter(x => x.f !== null));
+      const cleanFirst = Math.random() < 0.5;
+      out.push({ kind, chord: c.id, mutedString: victim.s, cleanFirst, options: ['The first one', 'The second one'], answer: cleanFirst ? 'The first one' : 'The second one' });
     } else {
       const pairs: [string, string][] = [['A', 'Am'], ['E', 'Em'], ['D', 'Dm']];
       const [maj, min] = pick(pairs);

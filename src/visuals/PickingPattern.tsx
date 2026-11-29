@@ -70,7 +70,7 @@ export function PickingPattern({ pattern, chord = 'Am', bpm: initialBpm = 60, no
       </div>
       <div className="row wrap center-row">
         {running ? <button className="btn primary small" onClick={stop}>■ Stop</button> : <button className="btn primary small" onClick={start}>▶ Play ({chord})</button>}
-        <label className="small">Tempo <input type="range" min={30} max={140} value={bpm} onChange={e => { setBpm(+e.target.value); if (running) stop(); }} /> {bpm} bpm</label>
+        <label className="small">Tempo <input type="range" min={30} max={140} value={bpm} onChange={e => { setBpm(+e.target.value); if (running) stop(); }} /> {bpm} <abbr className="term" title="beats per minute: how fast the music goes">bpm</abbr></label>
       </div>
       <ul className="rh-legend">{['p', 'i', 'm', 'a'].map(f => <li key={f}><span className="swatch" style={{ background: RH_FINGERS[f].color }}>{f}</span>{RH_FINGERS[f].name}</li>)}</ul>
     </figure>

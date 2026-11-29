@@ -197,3 +197,8 @@ export function chordSymbol(id: string) {
   const special: Record<string, string> = { Fsharp: 'F♯', Fsmall: 'F', Fflam: 'F' };
   return special[id] ?? id.replace(/^([A-G])b/, '$1♭').replace(/^([A-G])#/, '$1♯');
 }
+
+/** Replace any internal chord ids inside a piece of text ("Bm → Fsharp change") with proper symbols. */
+export function chordText(text: string) {
+  return text.replace(/\b(Fsharp|Fsmall|Fflam|[A-G]b(?:maj7|m7|m|7|5|6|9)?)(?![\w#♯♭])/g, m => chordSymbol(m));
+}

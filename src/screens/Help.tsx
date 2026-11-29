@@ -73,6 +73,36 @@ export function Help({ sub }: { sub?: string }) {
           </section>
         );
       })}
+      {!q && <Glossary />}
     </div>
+  );
+}
+
+const GLOSSARY: [string, string][] = [
+  ['Beat', 'The steady pulse of the music, the thing you tap your foot to. The click marks each beat.'],
+  ['Bar', 'A group of beats, usually 4. Count "1, 2, 3, 4", then start again: each "1" starts a new bar.'],
+  ['bpm', 'Beats per minute: how fast the music goes. 60 bpm is one beat a second; 120 is twice as fast.'],
+  ['4/4 and 3/4', '4/4: four beats in each bar (most songs). 3/4: three beats, like a waltz ("1, 2, 3").'],
+  ['Count-in', 'One bar of clicks before you start playing, so you can feel the speed first.'],
+  ['Strumming pattern', 'The order of down (↓) and up (↑) strums in a bar. Faint arrows mean your hand still moves but misses the strings.'],
+  ['Fret', 'The metal wires across the neck, and the spaces between them. "2nd fret" means just behind the second wire.'],
+  ['Open string', 'A string played without any finger pressing it. Shown as ○ on chord diagrams; × means don\'t play that string.'],
+  ['Chord change', 'Moving your fingers from one chord shape to the next while keeping the rhythm going.'],
+  ['Barre', 'One finger pressing several strings at once, laid flat across the neck (as in full F or Bm).'],
+  ['Capo', 'A clamp across the neck that raises every string, so easy shapes sound higher.'],
+  ['Tab', 'A way of writing notes: six lines are the strings (top line = thinnest), numbers are frets.'],
+  ['p, i, m, a', 'Right-hand fingers in classical and flamenco guitar: thumb, index, middle, ring (from Spanish names).'],
+  ['Tempo ladder', 'Songs start slower than their target speed and go up 5 bpm after two clean takes in a row.'],
+  ['Fix-it loop', 'Repeating just the bars that went wrong, a little slower, until they\'re clean.'],
+  ['Rasgueado', 'Flamenco strumming where the fingers flick out one after another for a rolling sound.'],
+  ['Compás', 'Flamenco\'s rhythm cycle: the pattern of beats and accents a style is built on.'],
+];
+
+export function Glossary() {
+  return (
+    <section className="card glossary">
+      <h2>Words you'll see</h2>
+      <dl>{GLOSSARY.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    </section>
   );
 }
