@@ -16,7 +16,7 @@ export type Check =
   | { type: 'tuning'; title?: string }
   | { type: 'chord'; title?: string; chord: string }
   | { type: 'change'; title?: string; strict?: boolean; from: string; to: string; target?: number }
-  | { type: 'strum'; title?: string; strict?: boolean; pattern: string; bpm: number; bars?: number; chords?: string[]; accuracy?: number }
+  | { type: 'strum'; title?: string; strict?: boolean; pattern: string; bpm: number; bars?: number; chords?: string[]; accuracy?: number; beats?: number }
   | { type: 'song'; title?: string; strict?: boolean; song: string; bpm?: number; minGreen?: number }
   | { type: 'notes'; title?: string; notes: { string: number; fret: number }[]; label?: string }
   | { type: 'pick'; title?: string; strict?: boolean; chord: string; pattern: string; bpm: number; bars?: number; accuracy?: number }

@@ -107,7 +107,7 @@ export function Songs({ sub }: { sub?: string }) {
         <a className="back-link" href="#songs">← All songs</a>
         <header className="page-head">
           <h1>{open.title}</h1>
-          <p className="lead">{open.credit}{open.capo ? ` · Capo on fret ${open.capo}` : ''} · {open.bpm} bpm target · {open.beatsPerBar}/4</p>
+          <p className="lead">{open.credit}{open.capo ? ` · Capo on fret ${open.capo}` : ''} · {open.bpm} bpm target · {open.time ?? (open.beatsPerBar === 12 ? '12-beat compás' : `${open.beatsPerBar}/4`)}</p>
         </header>
         {open.notes && <p>{open.notes}</p>}
         <div className="chord-row">{songChords(open).map(c => <ChordDiagram key={c} chord={chordById(c)} view={settings.diagramView} width={175} />)}</div>

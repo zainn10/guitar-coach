@@ -14,6 +14,7 @@ export function countLabels(slots: number, beatsPerBar = 4) {
     const sub = i % per;
     if (sub === 0) return String(b);
     if (per === 2) return '&';
+    if (per === 3) return ['', '&', 'a'][sub];
     return ['', 'e', '&', 'a'][sub] ?? '';
   });
 }
@@ -45,7 +46,7 @@ export function StrumPattern({ pattern, bpm: initialBpm = 70, chords = ['G'], be
         const s = slots[i % slots.length];
         const bar = Math.floor(i / slots.length);
         const chord = chordById(chords[bar % chords.length]);
-        if (clicks && i % per === 0) playClick(t, i % slots.length === 0);
+        if (clicks && i % per === 0) { const beat = (i % slots.length) / per; playClick(t, beat === 0 || (beatsPerBar === 6 && beat === 3)); }
         if (s === 'D' || s === 'U') playChord(chord, { when: t, dir: s === 'D' ? 'down' : 'up', gain: s === 'D' ? 0.28 : 0.16, spreadMs: s === 'D' ? 14 : 8 });
         if (s === 'X') playChuck(t);
       },
@@ -56,7 +57,10 @@ export function StrumPattern({ pattern, bpm: initialBpm = 70, chords = ['G'], be
 
   const pos = cur < 0 ? -1 : cur % slots.length;
   // hand position: down-strokes on the beat (and on "&" in 16ths it alternates); pendulum
-  const handDown = pos >= 0 ? pos % 2 === 0 : false;
+  // the hand follows the written stroke; on silent slots it keeps swinging (opposite of the slot before)
+  const handDown = pos < 0 ? false
+    : slots[pos] === 'D' ? true : slots[pos] === 'U' ? false
+    : per === 3 ? !(slots[(pos + slots.length - 1) % slots.length] === 'D') : pos % 2 === 0;
   const hitting = pos >= 0 && (slots[pos] === 'D' || slots[pos] === 'U');
 
   return (

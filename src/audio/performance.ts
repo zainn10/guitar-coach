@@ -16,6 +16,8 @@ export interface Song {
   /** where the tempo ladder starts */
   startBpm?: number;
   beatsPerBar: number;
+  /** time signature shown to the learner when it isn't n/4, e.g. "6/8" */
+  time?: string;
   countInBars: number;
   strumsPerBar?: number;
   /** Strumming pattern for one bar in eighth notes, e.g. "D-D-D-D-" or "D-DU-UDU". Default: one strum on beat 1. */

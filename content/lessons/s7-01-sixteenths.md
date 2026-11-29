@@ -93,6 +93,6 @@ Beat 3 is the interesting one: you miss the down-strum on the number, catch the 
 
 ## Your check
 
-Two short takes against the click: the gallop on Em, then Pattern 3 on G and C, both at 60 bpm. The app listens for each strum in its slot; quiet up-strums are forgiven, but keep them in.
+Two short takes against the click: the gallop on Em, then Pattern 3 on G and C, both at 60 bpm. The app listens for each strum in its slot, up-strums included, so keep them light but clearly audible.
 
 Next lesson uses this sixteenth grid to push chords **off** the beat: syncopation.

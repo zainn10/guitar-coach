@@ -48,7 +48,7 @@ checks:
 
 Notes on the staff tell you **which** note to play. Their **shape** tells you **how long** to hold it. That is the part tab leaves out, and the reason you could never quite play a tab melody right without hearing it first. Once you read rhythm, you can play music you have never heard.
 
-You already feel these rhythms from Stage 7; now you'll learn what they look like.
+You already feel many of these rhythms from strumming ("1 & 2 &" since Stage 2); now you'll learn what they look like.
 
 ## Bars, beats and the time signature
 
@@ -67,7 +67,7 @@ All examples below use one note, **B** on the middle line (your open 2nd string)
 - **Half note**: an empty oval with a stem. **2 beats.**
 - **Quarter note**: a filled oval with a stem. **1 beat.**
 - **Eighth note**: a filled oval with a stem and a **flag** (or joined to its neighbours by a **beam**). **½ beat.** Two of them fill a beat: "1 &".
-- **Sixteenth note**: two flags or two beams. **¼ beat**: "1 e & a", exactly as in Stage 7.
+- **Sixteenth note**: two flags or two beams. **¼ beat**: counted "1 e & a" (the Rhythm in depth stage works with these a lot).
 
 ::staff title=Whole,_half,_quarter,_eighth time=4/4 bpm=60
 | B4/w | B4/h B4/h | B4/q B4/q B4/q B4/q | B4/e B4/e B4/e B4/e B4/e B4/e B4/e B4/e |
@@ -77,7 +77,7 @@ Count out loud while it plays: "1 2 3 4 | 1 2 3 4 | 1 2 3 4 | 1 & 2 & 3 & 4 &". 
 
 ## Rests: written silence
 
-A **rest** is a silence with an exact length. Each note value has a matching rest (whole rest, half rest, quarter rest, eighth rest). On guitar a rest means you **stop the sound**: touch the string with a right-hand finger or relax the left hand, just like the chops in Stage 7.
+A **rest** is a silence with an exact length. Each note value has a matching rest (whole rest, half rest, quarter rest, eighth rest). On guitar a rest means you **stop the sound**: touch the string with a right-hand finger or relax the left hand so the strings stop.
 
 ::staff title=Notes_and_rests time=4/4 bpm=60
 | B4/q r/q B4/q r/q | B4/h r/h | r/q B4/q B4/q B4/q | B4/w |
@@ -111,7 +111,7 @@ A **dot** after a note adds **half of the note's own length**:
 
 ## The two rhythms for your check
 
-Read each one using the four steps, then strum it on a chord: **down-strums on the beats, up-strums on the "&"**, just like Stage 7.
+Read each one using the four steps, then strum it on a chord: **down-strums on the beats, up-strums on the "&"**, just like the down-up pendulum from Stage 2.
 
 ::staff title=Rhythm_A time=4/4 bpm=70
 | B4/q B4/e B4/e B4/h | B4/q B4/e B4/e B4/h |

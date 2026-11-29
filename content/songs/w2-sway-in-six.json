@@ -7,6 +7,7 @@
   "bpm": 120,
   "startBpm": 90,
   "beatsPerBar": 6,
+  "time": "6/8",
   "countInBars": 1,
   "pattern": "D---D-D---D-",
   "bars": [

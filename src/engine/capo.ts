@@ -6,9 +6,9 @@ const PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
 /** Root (0-11) and quality ('', 'm', '7', 'maj7', 'm7'...) of a chord id; null for special shapes. */
 export function parseChord(id: string): { pc: number; q: string } | null {
-  if (id === 'Fsharp') return { pc: 6, q: '' };
-  if (id === 'Fsmall' || id === 'Fflam') return null;
-  const m = id.match(/^([A-G])(b|#)?(.*)$/);
+  // special voicings (Fsmall, Fflam, Fsolea, E7flam, ...) aren't plain chord names
+  if (/small|flam|solea/i.test(id)) return null;
+  const m = id.replace(/^([A-G])sharp/, '$1#').match(/^([A-G])(b|#)?(.*)$/);
   if (!m) return null;
   return { pc: (PC[m[1]] + (m[2] === 'b' ? 11 : m[2] === '#' ? 1 : 0)) % 12, q: m[3] };
 }

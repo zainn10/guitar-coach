@@ -54,7 +54,7 @@ You can now read notes and you can read rhythms. Real reading means doing **both
 
 ## The golden rule: keep going
 
-When you read, the beat never stops, just as the strumming hand never stopped in Stage 7. If you play a wrong note, **leave it** and play the next note on time. Stopping to fix things trains you to stop; carrying on trains you to read.
+When you read, the beat never stops, just as the strumming hand never stops when you strum a pattern. If you play a wrong note, **leave it** and play the next note on time. Stopping to fix things trains you to stop; carrying on trains you to read.
 
 So choose a tempo slow enough that you **can** keep going. For sight-reading that's often much slower than you'd think: 50 bpm is fine.
 

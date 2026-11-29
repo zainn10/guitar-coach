@@ -58,6 +58,19 @@ export function TabView({ text, bpm = 70, notesPerBeat = 2, title }: { text: str
             const body = l.slice(2);
             return [...body].map((ch, c) => ch === '|' ? <line key={`${i}-${c}`} x1={L + c * cw} x2={L + c * cw} y1={T} y2={T + 5 * gap} stroke="var(--fret)" strokeWidth={1.5} /> : null);
           })}
+          {/* technique marks: h = hammer-on, p = pull-off (with a slur arc), / \\ = slide, b = bend, r = release, ~ = vibrato */}
+          {lines.map((l, i) => [...l.slice(2)].map((ch, c) => {
+            if (!/[hpbr/\\~]/.test(ch)) return null;
+            const y = T + i * gap, x = L + c * cw + 5;
+            const slur = ch === 'h' || ch === 'p';
+            return (
+              <g key={`m${i}-${c}`} className="tab-mark">
+                {slur && <path d={`M${x - cw - 2} ${y - 9} Q${x} ${y - 19} ${x + cw + 4} ${y - 9}`} fill="none" stroke="var(--muted)" strokeWidth={1.3} />}
+                <rect x={x - 5} y={y - 8} width={10} height={16} fill="var(--surface)" />
+                <text x={x} y={y + 4} textAnchor="middle" fontSize={12} fontStyle="italic" fontWeight={700} fill="var(--muted)">{ch === '~' ? '~' : ch}</text>
+              </g>
+            );
+          }))}
           {events.map((ev, i) => ev.notes.map(n => (
             <g key={`${i}-${n.string}`}>
               <rect x={L + ev.col * cw - 2} y={T + (n.string - 1) * gap - 9} width={n.fret > 9 ? 20 : 14} height={18} rx={4} fill={cur === i ? 'var(--f1)' : 'var(--surface)'} />
@@ -66,7 +79,7 @@ export function TabView({ text, bpm = 70, notesPerBeat = 2, title }: { text: str
           )))}
         </svg>
       </div>
-      <div className="row wrap"><button className="btn small" onClick={play}>▶ Play it</button><span className="small muted">Top line = thinnest string. Numbers = frets (0 = open).</span></div>
+      <div className="row wrap"><button className="btn small" onClick={play}>▶ Play it</button><span className="small muted">Top line = thinnest string. Numbers = frets (0 = open).{/[hpb/\\]/.test(lines.join('')) ? ' h = hammer-on, p = pull-off, / or \\ = slide, b = bend.' : ''}</span></div>
     </figure>
   );
 }

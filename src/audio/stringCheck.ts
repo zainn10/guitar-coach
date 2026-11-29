@@ -4,8 +4,9 @@
 //
 // For each pluck we look at what NEW sound appeared (the spectrum just after the pluck
 // minus the spectrum just before it), then work out which note that new sound is.
+import { detectPitch } from './tuner';
 import { spectrum, peakAt, toDb, Spectrum } from './fft';
-import { ChordShape, chordStrings, midiToFreq, OPEN_STRING_MIDI, STRING_LABEL, noteName } from './notes';
+import { ChordShape, chordStrings, midiToFreq, freqToMidi, OPEN_STRING_MIDI, STRING_LABEL, noteName } from './notes';
 
 export type PluckStatus = 'ok' | 'muted' | 'wrong-note' | 'not-played';
 
@@ -150,25 +151,84 @@ export function analysePlucks(signal: Float32Array, sr: number, onsets: number[]
   return { strings: reports, clean: bad.length === 0, summary, extraPlucks };
 }
 
-export interface NoteResult { expected: number; heard: number | null; ok: boolean }
+export interface NoteResult { expected: number; heard: number | null; ok: boolean; unsure?: boolean }
 
-/** Checks a played sequence of single notes (e.g. a warm-up, scale or melody) against what was expected. */
+/**
+ * Notes that start without a fresh pluck (hammer-ons, pull-offs, slides): the pitch changes while
+ * the string keeps sounding. Found by following the pitch every 10 ms and noting each new, steady
+ * pitch (held at least 60 ms). Returns [sample, midi] pairs.
+ */
+export function pitchChanges(signal: Float32Array, sr: number, cands: number[]): [number, number][] {
+  const win = 2048, hop = Math.round(0.01 * sr);
+  const buf = new Float32Array(win);
+  const frames: (number | null)[] = [];
+  for (let i = 0; i + win <= signal.length; i += hop) {
+    buf.set(signal.subarray(i, i + win));
+    const p = detectPitch(buf, sr, 0.88, 0.003);
+    let m: number | null = null;
+    if (p) {
+      const x = freqToMidi(p.freq), r = Math.round(x);
+      if (Math.abs(x - r) < 0.4 && cands.includes(r)) m = r;
+    }
+    frames.push(m);
+  }
+  const out: [number, number][] = [];
+  const need = 6; // frames (60 ms) of the same pitch
+  let last: number | null = null;
+  for (let i = 0; i + need <= frames.length; i++) {
+    const m = frames[i];
+    if (m === null || m === last) continue;
+    let steady = true;
+    for (let k = 1; k < need; k++) if (frames[i + k] !== m) { steady = false; break; }
+    if (!steady) continue;
+    out.push([i * hop + win / 2, m]);
+    last = m;
+  }
+  return out;
+}
+
+/**
+ * Checks a played sequence of single notes (a warm-up, scale, melody or legato phrase) against what
+ * was expected. Uses plucks (onsets) AND pitch changes, so hammer-ons, pull-offs and slides count.
+ * Matching is done in order and forgives extra stray sounds; a note that isn't found is marked
+ * "unsure" (not wrong) unless a clearly different note was played in its place.
+ */
 export function analyseNoteSequence(signal: Float32Array, sr: number, onsets: number[], expected: number[]): NoteResult[] {
   const cands = new Set<number>();
   for (const m of expected) for (let d = -2; d <= 2; d++) if (m + d >= 38) cands.add(m + d);
-  const heard = onsets.map(o => {
+  const events: { at: number; midi: number | null }[] = onsets.map(o => {
     const { sp } = newSound(signal, sr, o);
     const id = identifyNote(sp, [...cands]);
-    return id ? id.midi : null;
+    return { at: o, midi: id ? id.midi : null };
   });
-  // Align in order, allowing for an extra stray pluck: greedy match.
+  // legato notes: a new steady pitch with no pluck near it
+  const near = Math.round(0.12 * sr);
+  for (const [at, midi] of pitchChanges(signal, sr, [...cands])) {
+    const o = events.find(e => Math.abs(e.at - at) < near || (at > e.at && at - e.at < near * 1.5));
+    if (o) { if (o.midi === null) o.midi = midi; continue; }
+    events.push({ at, midi });
+  }
+  events.sort((a, b) => a.at - b.at);
+  const heard = events.map(e => e.midi);
+  // Longest in-order match (dynamic programming), so one missed or extra note can't knock
+  // every later note out of line.
+  const n = expected.length, h = heard.length;
+  const L: number[][] = Array.from({ length: n + 1 }, () => new Array(h + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = h - 1; j >= 0; j--)
+    L[i][j] = expected[i] === heard[j] ? 1 + L[i + 1][j + 1] : Math.max(L[i + 1][j], L[i][j + 1]);
   const out: NoteResult[] = [];
-  let j = 0;
-  for (const m of expected) {
-    let found: number | null = null;
-    for (let k = j; k < Math.min(heard.length, j + 2); k++) if (heard[k] === m) { found = k; break; }
-    if (found !== null) { out.push({ expected: m, heard: m, ok: true }); j = found + 1; }
-    else { out.push({ expected: m, heard: heard[j] ?? null, ok: false }); if (j < heard.length) j++; }
+  let i = 0, j = 0;
+  const pending: number[] = []; // heard notes skipped since the last match
+  while (i < n) {
+    if (j < h && expected[i] === heard[j] && L[i][j] === 1 + L[i + 1][j + 1]) {
+      out.push({ expected: expected[i], heard: heard[j], ok: true }); i++; j++; pending.length = 0;
+    } else if (j < h && L[i][j + 1] >= L[i + 1][j]) {
+      if (heard[j] !== null) pending.push(heard[j]!); j++;
+    } else {
+      const wrong = pending.shift();
+      out.push(wrong !== undefined ? { expected: expected[i], heard: wrong, ok: false } : { expected: expected[i], heard: null, ok: false, unsure: true });
+      i++;
+    }
   }
   return out;
 }

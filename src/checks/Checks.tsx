@@ -132,8 +132,8 @@ function ChordMastery({ check, onDone }: { check: Extract<Check, { type: 'chord'
   return <ChordCheckBody chordId={check.chord} />;
 }
 
-function songFrom(id: string, bars: string[], bpm: number, pattern: string, checkChords = true): Song {
-  return { id, title: id, bpm, beatsPerBar: 4, countInBars: 1, pattern, bars, checkChords };
+function songFrom(id: string, bars: string[], bpm: number, pattern: string, checkChords = true, beatsPerBar = 4): Song {
+  return { id, title: id, bpm, beatsPerBar, countInBars: 1, pattern, bars, checkChords };
 }
 
 function TimedTakeCheck({ song, bpm, accuracy, minGreen, onDone, recordAs }: { song: Song; bpm: number; accuracy?: number; minGreen?: number; onDone: Done; recordAs?: string }) {
@@ -179,7 +179,7 @@ function NotesCheck({ check, onDone }: { check: Extract<Check, { type: 'notes' }
     setResult(r);
     const ok = r.filter(x => x.ok).length;
     const passed = ok === r.length;
-    onDone(passed, ok / r.length, r.map((x, i) => x.ok ? null : `Note ${i + 1}: expected ${noteName(x.expected)}${x.heard ? `, heard ${noteName(x.heard)}` : ', no clear note'}`).filter(Boolean) as string[], passed ? [] : ['buzzing', 'muted-strings']);
+    onDone(passed, ok / r.length, r.map((x, i) => x.ok ? null : x.unsure ? `Note ${i + 1} (${noteName(x.expected)}): ? didn't hear it clearly` : `Note ${i + 1}: expected ${noteName(x.expected)}, heard ${noteName(x.heard!)}`).filter(Boolean) as string[], passed ? [] : ['buzzing', 'muted-strings']);
   };
   useStrums(f => {
     const next = [...frameRef.current, f];
@@ -195,7 +195,7 @@ function NotesCheck({ check, onDone }: { check: Extract<Check, { type: 'notes' }
       <div className="note-seq">
         {check.notes.map((n, i) => {
           const r = result?.[i];
-          return <span key={i} className={`ns ${r ? (r.ok ? 'good' : 'bad') : i < frames.length && listening ? 'heard' : ''}`} title={`${STRING_LABEL[n.string]} string, fret ${n.fret}`}><small>{STRING_SHORT[n.string]}</small>{n.fret}</span>;
+          return <span key={i} className={`ns ${r ? (r.ok ? 'good' : r.unsure ? 'unsure' : 'bad') : i < frames.length && listening ? 'heard' : ''}`} title={`${STRING_LABEL[n.string]} string, fret ${n.fret}`}><small>{STRING_SHORT[n.string]}</small>{n.fret}</span>;
         })}
       </div>
       <div className="row wrap">
@@ -275,8 +275,8 @@ export function CheckView({ check, onDone }: { check: Check; onDone: Done }) {
     case 'chord': return <ChordMastery check={check} onDone={onDone} />;
     case 'change': return <ChangeDrill from={check.from} to={check.to} target={check.target} onFinish={(r, passed, problems) => onDone(passed, r.clean / (check.target ?? 30), passed ? [] : [`${Math.round(r.clean * 60 / r.seconds)} clean changes per minute`, ...problems], passed ? [] : ['slow-changes', 'looking', ...(problems.some(p => /mut|dead|ring/i.test(p)) ? ['muted-strings'] : []), ...(problems.some(p => /buzz/i.test(p)) ? ['buzzing'] : [])])} />;
     case 'strum': {
-      const song = songFrom('strum', Array(check.bars ?? 4).fill(0).map((_, i) => (check.chords ?? ['G'])[i % (check.chords ?? ['G']).length]), check.bpm, check.pattern, false);
-      return <div><StrumPattern pattern={check.pattern} bpm={check.bpm} chords={check.chords} /><TimedTakeCheck song={song} bpm={check.bpm} accuracy={check.accuracy ?? THRESHOLDS.mastery.strum.accuracy} onDone={onDone} /></div>;
+      const song = songFrom('strum', Array(check.bars ?? 4).fill(0).map((_, i) => (check.chords ?? ['G'])[i % (check.chords ?? ['G']).length]), check.bpm, check.pattern, false, check.beats ?? 4);
+      return <div><StrumPattern pattern={check.pattern} bpm={check.bpm} chords={check.chords} beatsPerBar={check.beats ?? 4} /><TimedTakeCheck song={song} bpm={check.bpm} accuracy={check.accuracy ?? THRESHOLDS.mastery.strum.accuracy} onDone={onDone} /></div>;
     }
     case 'song': {
       const s = songById(check.song)!;

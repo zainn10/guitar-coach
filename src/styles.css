@@ -441,6 +441,8 @@ button.mic-chip.on { color: var(--bad); }
 .ns.heard { background: var(--f1); color: #fff; }
 .ns.good { background: var(--ok); color: #fff; }
 .ns.bad { background: var(--bad); color: #fff; }
+.ns.unsure { background: var(--warn-bg); color: var(--fg); border: 1px solid var(--warn); }
+.ns.unsure::after { content: "?"; margin-left: 2px; font-weight: 800; color: var(--warn); }
 .mono { font-family: var(--mono); }
 .quick-quiz { display: grid; gap: 12px; max-width: 560px; }
 .quick-quiz.done { justify-items: center; text-align: center; }
@@ -769,3 +771,35 @@ ul.keys { padding-left: 1.1em; display: grid; gap: 6px; }
 .track-tag { background: color-mix(in srgb, var(--f3) 15%, transparent); color: var(--f3); }
 .cp-tag { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
 .needs { margin-top: 4px !important; }
+
+/* ::staff music notation */
+.staff { margin: 0; }
+.staff .st-rows { display: flex; flex-direction: column; gap: 4px; overflow-x: auto; padding: 4px 0; }
+.staff .st-row { max-width: 100%; height: auto; display: block; }
+.st-line { stroke: var(--fg); stroke-width: 1; opacity: .55; }
+.st-bar { stroke: var(--fg); stroke-width: 1.3; }
+.st-stem { stroke: var(--fg); stroke-width: 1.4; }
+.st-fill { fill: var(--fg); }
+.st-stroke { stroke: var(--fg); stroke-width: 1.6; }
+.st-head { fill: var(--fg); stroke: var(--fg); }
+.st-head.hollow { fill: var(--surface, var(--bg)); }
+.st-acc { fill: var(--fg); font-size: 15px; font-family: "Apple Symbols", "Noto Music", "Segoe UI Symbol", serif; }
+.st-time { fill: var(--fg); font-size: 19px; font-weight: 800; text-anchor: middle; font-family: Georgia, serif; }
+.st-clef { fill: var(--fg); font-size: 50px; font-family: "Apple Symbols", "Noto Music", "Bravura", "Segoe UI Symbol", serif; }
+.st-note.lit .st-head, .st-note.lit .st-fill { fill: var(--f1); stroke: var(--f1); }
+.st-note.lit .st-stem, .st-note.lit .st-line, .st-note.lit .st-stroke { stroke: var(--f1); }
+.st-note.lit .st-head.hollow { fill: var(--surface, var(--bg)); }
+.warn-text { color: var(--warn, #b45309); }
+
+/* ::compas flamenco rhythm clock */
+.compas { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.compas svg { max-width: 100%; height: auto; }
+.cp-ring { fill: none; stroke: var(--line, var(--muted)); stroke-width: 2; opacity: .6; }
+.cp-beat circle { fill: var(--surface, var(--bg)); stroke: var(--muted); stroke-width: 1.5; transition: fill .08s; }
+.cp-beat text { fill: var(--fg); font-weight: 700; }
+.cp-beat.acc circle { fill: var(--flam, var(--f2)); stroke: none; }
+.cp-beat.acc text { fill: #fff; font-weight: 800; }
+.cp-beat.lit circle { fill: var(--f1); stroke: var(--f1); }
+.cp-beat.lit text { fill: #fff; }
+.cp-mid { fill: var(--muted); font-size: 14px; font-weight: 700; }
+.cp-mid.small { font-size: 11px; font-weight: 500; }
