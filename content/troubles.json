@@ -2,7 +2,9 @@
   "_about": "The trouble-shooter: common beginner problems with plain-English fixes. 'visual' is a mistake picture id; 'related' lists chords or skills it's linked to.",
   "troubles": [
     {
-      "id": "buzzing", "title": "Buzzing or rattling notes", "group": "Left hand",
+      "id": "buzzing",
+      "title": "Buzzing or rattling notes",
+      "group": "Left hand",
       "symptom": "A note fizzes or rattles instead of ringing cleanly.",
       "why": "The string is touching a fret it shouldn't: usually because your fingertip is too far from the fret wire, or you're not pressing quite firmly enough.",
       "steps": [
@@ -12,10 +14,15 @@
         "Pluck each string of the chord one at a time to find which one buzzes. Then fix just that finger.",
         "If an OPEN string buzzes even with no fingers down, it may be the guitar's setup: a guitar shop can raise the action for a small fee."
       ],
-      "visual": "far-from-fret", "related": ["chord:*"]
+      "visual": "far-from-fret",
+      "related": [
+        "chord:*"
+      ]
     },
     {
-      "id": "muted-strings", "title": "A string sounds dead or muted", "group": "Left hand",
+      "id": "muted-strings",
+      "title": "A string sounds dead or muted",
+      "group": "Left hand",
       "symptom": "One string in the chord makes a dull 'thunk' instead of a note.",
       "why": "Almost always a neighbouring finger lying flat and touching it. The soft pad of a fretting finger leans onto the next string.",
       "steps": [
@@ -25,10 +32,15 @@
         "Bring your thumb lower behind the neck: this lets your fingers arch higher automatically.",
         "Keep your fingernails short on the fretting hand: long nails force you to play on the pads."
       ],
-      "visual": "finger-flat", "related": ["chord:*"]
+      "visual": "finger-flat",
+      "related": [
+        "chord:*"
+      ]
     },
     {
-      "id": "sore-fingertips", "title": "Sore fingertips", "group": "Comfort",
+      "id": "sore-fingertips",
+      "title": "Sore fingertips",
+      "group": "Comfort",
       "symptom": "Your fingertips sting or throb after practising.",
       "why": "Totally normal for the first 2 to 4 weeks. Your fingertips are building protective calluses. Nylon strings are the gentlest there are, so this phase is short.",
       "steps": [
@@ -38,10 +50,14 @@
         "Avoid long soaks in hot water right before playing: soft skin hurts more.",
         "It gets dramatically better: by week 3 or 4 most people don't notice it any more."
       ],
-      "related": ["skill:*"]
+      "related": [
+        "skill:*"
+      ]
     },
     {
-      "id": "slow-changes", "title": "Chord changes are too slow", "group": "Chord changes",
+      "id": "slow-changes",
+      "title": "Chord changes are too slow",
+      "group": "Chord changes",
       "symptom": "Your strumming stops while your fingers hunt for the next chord.",
       "why": "Your fingers are moving one at a time and you're looking for each spot. Speed comes from moving as a unit and from knowing which fingers don't need to move.",
       "steps": [
@@ -51,10 +67,14 @@
         "Change early: start moving on beat 4, not beat 1. Better to play the last beat open than to be late.",
         "Look at where the FIRST finger goes, not all of them. Let the others follow."
       ],
-      "related": ["change:*"]
+      "related": [
+        "change:*"
+      ]
     },
     {
-      "id": "g-c-change", "title": "The G to C change", "group": "Chord changes",
+      "id": "g-c-change",
+      "title": "The G to C change",
+      "group": "Chord changes",
       "symptom": "G and C both sound OK alone, but switching between them is a scramble.",
       "why": "It's the classic hard change: every finger moves, and the hand has to shift across the neck.",
       "steps": [
@@ -64,10 +84,16 @@
         "Drill just this pair for one minute a day. It's normal for this change to take 2 to 3 weeks.",
         "In songs, play the last beat before the change as open strings while your hand moves."
       ],
-      "related": ["change:C>G", "chord:G", "chord:C"]
+      "related": [
+        "change:C>G",
+        "chord:G",
+        "chord:C"
+      ]
     },
     {
-      "id": "f-chord", "title": "The F chord", "group": "Barre chords",
+      "id": "f-chord",
+      "title": "The F chord",
+      "group": "Barre chords",
       "symptom": "Full F won't ring: strings are dead, buzzing, or your hand gives up.",
       "why": "F asks your index finger to hold down all six strings at the 1st fret, where the string tension is highest. Nobody gets it first time. It's a strength-and-position skill that arrives over a few weeks.",
       "steps": [
@@ -78,10 +104,17 @@
         "Check strings one at a time (String by string mode). Usually just the 2nd or 3rd string is dead: nudge the barre up or down a millimetre to move the joint crease off it.",
         "Short daily attempts: 5 tries of 10 seconds, then rest. Squeezing for minutes only tires the hand."
       ],
-      "visual": "barre-roll", "related": ["chord:F", "chord:Fsmall", "chord:Fmaj7"]
+      "visual": "barre-roll",
+      "related": [
+        "chord:F",
+        "chord:Fsmall",
+        "chord:Fmaj7"
+      ]
     },
     {
-      "id": "barre-dead", "title": "Dead strings in barre chords", "group": "Barre chords",
+      "id": "barre-dead",
+      "title": "Dead strings in barre chords",
+      "group": "Barre chords",
       "symptom": "In Bm, F♯ or other barre chords, one or two strings thud.",
       "why": "Those strings are sitting in the creases of your index finger joints, or another finger is leaning on them.",
       "steps": [
@@ -90,10 +123,17 @@
         "Make sure only the strings that NEED the barre are pressed by it. In Bm, the index only needs to hold the 5th and 1st strings firmly.",
         "Keep the elbow close to your body: it naturally turns the finger onto its edge."
       ],
-      "visual": "barre-roll", "related": ["chord:Bm", "chord:Fsharp", "chord:F"]
+      "visual": "barre-roll",
+      "related": [
+        "chord:Bm",
+        "chord:Fsharp",
+        "chord:F"
+      ]
     },
     {
-      "id": "stiff-strumming", "title": "Strumming sounds stiff or uneven", "group": "Right hand",
+      "id": "stiff-strumming",
+      "title": "Strumming sounds stiff or uneven",
+      "group": "Right hand",
       "symptom": "Some strums are loud, some weak; the arm feels tense.",
       "why": "Strumming from the shoulder, gripping too tightly, or stopping the arm between strums.",
       "steps": [
@@ -103,10 +143,17 @@
         "Aim down-strums at the bass strings and up-strums at the top 3 or 4 strings only.",
         "Practise with a metronome at a slow, boring tempo. Evenness first, speed later."
       ],
-      "visual": "strum-arm", "related": ["skill:strum-down", "skill:strum-du", "skill:strum-patterns"]
+      "visual": "strum-arm",
+      "related": [
+        "skill:strum-down",
+        "skill:strum-du",
+        "skill:strum-patterns"
+      ]
     },
     {
-      "id": "losing-beat", "title": "Losing the beat or speeding up", "group": "Rhythm",
+      "id": "losing-beat",
+      "title": "Losing the beat or speeding up",
+      "group": "Rhythm",
       "symptom": "You drift ahead of the click, or lose your place after a change.",
       "why": "Your hand speeds up on easy parts and slows down on hard ones. Steady rhythm is a skill you train, not something you're born with.",
       "steps": [
@@ -116,10 +163,15 @@
         "If you're early, you're rushing the easy bit. Relax into the click: try to make it 'disappear' under your strum.",
         "Record a take and look at the song map: the dots show if you're consistently early or late."
       ],
-      "related": ["skill:counting", "song:*"]
+      "related": [
+        "skill:counting",
+        "song:*"
+      ]
     },
     {
-      "id": "stopping-at-changes", "title": "I stop every time the chord changes", "group": "Rhythm",
+      "id": "stopping-at-changes",
+      "title": "I stop every time the chord changes",
+      "group": "Rhythm",
       "symptom": "Your strumming pauses while your left hand catches up.",
       "why": "Your brain is prioritising the perfect chord over the beat. In music, the beat wins.",
       "steps": [
@@ -128,10 +180,15 @@
         "Slow the tempo down until you can keep going. The tempo ladder does this for you.",
         "Use the 'fix it' loop on the song map: it repeats just the bars you struggle with, slower, then speeds up."
       ],
-      "related": ["change:*", "song:*"]
+      "related": [
+        "change:*",
+        "song:*"
+      ]
     },
     {
-      "id": "upstrums", "title": "Up-strums sound thin or catch the strings", "group": "Right hand",
+      "id": "upstrums",
+      "title": "Up-strums sound thin or catch the strings",
+      "group": "Right hand",
       "symptom": "Up-strums snag, or only one string sounds.",
       "why": "Up-strums should be lighter and only hit the top few strings. Digging in too deep makes them catch.",
       "steps": [
@@ -140,10 +197,14 @@
         "Think 'down = strong, up = light'. That contrast is what makes strumming groove.",
         "With bare fingers on nylon, try the side of the thumb for up-strums."
       ],
-      "related": ["skill:strum-du"]
+      "related": [
+        "skill:strum-du"
+      ]
     },
     {
-      "id": "hand-ache", "title": "Hand, wrist or arm aches", "group": "Comfort",
+      "id": "hand-ache",
+      "title": "Hand, wrist or arm aches",
+      "group": "Comfort",
       "symptom": "An ache in the left hand, wrist or forearm after a while.",
       "why": "Too much squeezing, a bent wrist or a poor sitting position. Some muscle tiredness is normal at first; sharp or lasting pain is not.",
       "steps": [
@@ -153,10 +214,15 @@
         "Use only the pressure needed for a clean note.",
         "If pain is sharp, tingling, or lasts into the next day, rest for a few days and see a doctor or physio if it continues."
       ],
-      "visual": "wrist", "related": ["skill:posture"]
+      "visual": "wrist",
+      "related": [
+        "skill:posture"
+      ]
     },
     {
-      "id": "thumb-position", "title": "Where does my thumb go?", "group": "Left hand",
+      "id": "thumb-position",
+      "title": "Where does my thumb go?",
+      "group": "Left hand",
       "symptom": "Your thumb creeps over the top of the neck, or your fingers can't arch.",
       "why": "A thumb hooked over the top pulls the palm against the neck and flattens the fingers.",
       "steps": [
@@ -164,10 +230,16 @@
         "Think of a light pinch between thumb and fingers, not a grip.",
         "For big strummed chords some players hook the thumb over: fine later, but learn the classical position first. It makes everything else easier."
       ],
-      "visual": "thumb", "related": ["skill:posture", "chord:*"]
+      "visual": "thumb",
+      "related": [
+        "skill:posture",
+        "chord:*"
+      ]
     },
     {
-      "id": "stretch", "title": "My fingers can't reach", "group": "Left hand",
+      "id": "stretch",
+      "title": "My fingers can't reach",
+      "group": "Left hand",
       "symptom": "Wide chords like G feel impossible.",
       "why": "The stretch comes from the hand position, not from long fingers.",
       "steps": [
@@ -176,10 +248,15 @@
         "Place the finger that has the hardest stretch first, then fit the others around it.",
         "Use the 'one finger per fret' warm-up daily: it stretches gently over weeks."
       ],
-      "visual": "thumb", "related": ["chord:G"]
+      "visual": "thumb",
+      "related": [
+        "chord:G"
+      ]
     },
     {
-      "id": "looking", "title": "I have to look at my hands all the time", "group": "Chord changes",
+      "id": "looking",
+      "title": "I have to look at my hands all the time",
+      "group": "Chord changes",
       "symptom": "Your eyes are glued to the fretboard.",
       "why": "Totally normal at first. Your hand hasn't memorised the shapes yet.",
       "steps": [
@@ -187,10 +264,14 @@
         "Practise each chord shape with your eyes closed: place it, open your eyes, check it with Chord check.",
         "Use anchor and guide fingers (see chord changes): touch tells you where you are."
       ],
-      "related": ["change:*"]
+      "related": [
+        "change:*"
+      ]
     },
     {
-      "id": "tuning-drift", "title": "My guitar won't stay in tune", "group": "Guitar",
+      "id": "tuning-drift",
+      "title": "My guitar won't stay in tune",
+      "group": "Guitar",
       "symptom": "It's in tune, then a few minutes later it's flat again.",
       "why": "New nylon strings stretch a lot for the first week or two. Temperature changes also affect nylon.",
       "steps": [
@@ -199,10 +280,14 @@
         "Check tuning every practice session. It takes 30 seconds with the tuner.",
         "After about 2 weeks, the strings settle and stay in tune much longer."
       ],
-      "related": ["skill:tuning"]
+      "related": [
+        "skill:tuning"
+      ]
     },
     {
-      "id": "nails", "title": "Right-hand nails on a nylon guitar", "group": "Right hand",
+      "id": "nails",
+      "title": "Right-hand nails on a nylon guitar",
+      "group": "Right hand",
       "symptom": "Fingerpicking sounds clicky or dull.",
       "why": "Classical players pluck with a mix of flesh and nail. Length and shape matter.",
       "steps": [
@@ -211,10 +296,16 @@
         "Flamenco players keep them a little longer and stronger for rasgueado.",
         "Fretting-hand (left) nails should be short."
       ],
-      "visual": "nails", "related": ["skill:pima", "skill:rasgueado"]
+      "visual": "nails",
+      "related": [
+        "skill:pima",
+        "skill:rasgueado"
+      ]
     },
     {
-      "id": "fingerpicking-coordination", "title": "Fingerpicking feels uncoordinated", "group": "Right hand",
+      "id": "fingerpicking-coordination",
+      "title": "Fingerpicking feels uncoordinated",
+      "group": "Right hand",
       "symptom": "Fingers pluck the wrong strings or bump into each other.",
       "why": "Each finger needs its own 'home string'. Your brain is still mapping it.",
       "steps": [
@@ -224,10 +315,15 @@
         "Keep the hand still: the fingers move, not the wrist.",
         "Practise the pattern on open strings first, then add the chord."
       ],
-      "related": ["skill:pima", "skill:arpeggio"]
+      "related": [
+        "skill:pima",
+        "skill:arpeggio"
+      ]
     },
     {
-      "id": "wrong-strings", "title": "Strumming hits strings it shouldn't", "group": "Right hand",
+      "id": "wrong-strings",
+      "title": "Strumming hits strings it shouldn't",
+      "group": "Right hand",
       "symptom": "Chord check says an extra string sounded (like the low E in a D chord).",
       "why": "Your strum starts too high (nearer your face).",
       "steps": [
@@ -235,10 +331,18 @@
         "Start the strum from there. Your hand learns the distance after a few days.",
         "You can also lightly touch the unwanted string with the tip of your left thumb (for D) or a fretting finger to keep it quiet."
       ],
-      "related": ["chord:D", "chord:Dm", "chord:C", "chord:Am", "chord:A"]
+      "related": [
+        "chord:D",
+        "chord:Dm",
+        "chord:C",
+        "chord:Am",
+        "chord:A"
+      ]
     },
     {
-      "id": "weak-pinky", "title": "My little finger is weak", "group": "Left hand",
+      "id": "weak-pinky",
+      "title": "My little finger is weak",
+      "group": "Left hand",
       "symptom": "The little finger collapses or can't press hard enough.",
       "why": "It's rarely used in daily life. It strengthens quickly with use.",
       "steps": [
@@ -246,10 +350,14 @@
         "Press with the very tip and keep the first joint slightly curved, not locked straight.",
         "In shapes where it's optional, start without it and add it later."
       ],
-      "related": ["skill:warmup"]
+      "related": [
+        "skill:warmup"
+      ]
     },
     {
-      "id": "rasgueado-uneven", "title": "Rasgueado sounds uneven", "group": "Flamenco",
+      "id": "rasgueado-uneven",
+      "title": "Rasgueado sounds uneven",
+      "group": "Flamenco",
       "symptom": "Instead of a rolling 'brrrap', you hear clumps of strokes.",
       "why": "The fingers fire at different strengths and speeds, and the wrist moves too much.",
       "steps": [
@@ -258,10 +366,14 @@
         "Keep the wrist still; the movement comes from the finger joints.",
         "Little and often: rasgueado can tire nails and fingertips. Stop if a nail hurts."
       ],
-      "related": ["skill:rasgueado"]
+      "related": [
+        "skill:rasgueado"
+      ]
     },
     {
-      "id": "guitar-slips", "title": "The guitar slips while I play", "group": "Comfort",
+      "id": "guitar-slips",
+      "title": "The guitar slips while I play",
+      "group": "Comfort",
       "symptom": "The neck drops or the guitar slides off your leg.",
       "why": "Nylon guitars are slippery on smooth clothes, and without a footstool the angle is wrong.",
       "steps": [
@@ -269,10 +381,14 @@
         "A small non-slip cloth or a guitar support cushion on your leg helps a lot.",
         "Your right forearm rests on the top edge of the body and holds the guitar against you. The left hand should never hold the guitar up."
       ],
-      "related": ["skill:posture"]
+      "related": [
+        "skill:posture"
+      ]
     },
     {
-      "id": "plateau", "title": "I'm stuck and not improving", "group": "Practice",
+      "id": "plateau",
+      "title": "I'm stuck and not improving",
+      "group": "Practice",
       "symptom": "You practise but things feel the same.",
       "why": "Usually repeating what you can already do, or practising too fast.",
       "steps": [
@@ -282,7 +398,148 @@
         "Short daily sessions beat long weekly ones. Even 5 minutes counts.",
         "Look at the Progress graphs: improvement is often bigger than it feels."
       ],
-      "related": ["skill:*"]
+      "related": [
+        "skill:*"
+      ]
+    },
+    {
+      "id": "bends-out-of-tune",
+      "title": "Bends land out of tune",
+      "group": "Lead guitar",
+      "symptom": "A bent note ends up flat (not high enough) or sharp (too far), so it sounds sour against the backing.",
+      "why": "Your ear hasn't learned the target yet, and on nylon strings a bend needs more push than on steel, so it's easy to stop short. Bending with one finger on its own also makes the pitch wobble.",
+      "steps": [
+        "First play the target note fretted normally (two frets up for a whole-step bend, one fret for a half step). Sing or hum it.",
+        "Then bend up to that pitch slowly, listening. Stop the moment it matches.",
+        "Back the bending finger with the fingers behind it on the same string and hook your thumb over the neck: the push comes from turning the wrist, not from the finger alone.",
+        "Alternate: fretted target, bend, fretted target, bend. Five rounds, every practice.",
+        "Use the Bend check in the lesson: it tells you if you're short or over."
+      ],
+      "related": [
+        "skill:bends",
+        "skill:lead-vibrato"
+      ]
+    },
+    {
+      "id": "slurs-too-quiet",
+      "title": "Hammer-ons and pull-offs are too quiet",
+      "group": "Left hand",
+      "symptom": "The plucked note is loud but the hammered or pulled notes nearly vanish, or the app doesn't hear them.",
+      "why": "A hammer-on needs speed, not force, landing right behind the fret. A pull-off is a small pluck with the fretting finger: lifting straight off makes almost no sound.",
+      "steps": [
+        "Hammer from about 1 cm above the string, fast, with the fingertip landing just behind the fret.",
+        "For a pull-off, pull the finger slightly sideways (towards the floor) so it plucks the string as it leaves.",
+        "Keep the lower note's finger pressed down before you pull off, so the next note is already in place.",
+        "Aim for every note at the same volume: record yourself and listen back.",
+        "Start slowly (60 bpm, one note per click) and speed up only when the slurred notes are as loud as the plucked one."
+      ],
+      "related": [
+        "skill:slurs",
+        "skill:legato"
+      ]
+    },
+    {
+      "id": "lost-in-the-form",
+      "title": "Losing your place in a 12-bar blues or song form",
+      "group": "Rhythm",
+      "symptom": "You're soloing or strumming and suddenly don't know which bar you're in, or you change chord too early or late.",
+      "why": "Counting bars and making music at the same time takes practice. Most people lose count around bars 9 to 10 of a blues.",
+      "steps": [
+        "Strum the chords only and count bars out loud: \"one-2-3-4, two-2-3-4…\" up to twelve.",
+        "Learn the landmarks: the four chord arrives in bar 5, the five chord in bar 9, and the last two bars \"turn around\" back to the top.",
+        "Improvise using one note per bar at first, so your brain has room to count.",
+        "Play along with the song's play-along: the highlighted bar always shows where you are.",
+        "If you get lost, stop playing and listen for the next bar 1, then come back in."
+      ],
+      "related": [
+        "skill:twelve-bar",
+        "skill:improvising"
+      ]
+    },
+    {
+      "id": "golpe-problems",
+      "title": "Golpe (tap) flams or marks the guitar",
+      "group": "Flamenco",
+      "symptom": "The tap lands just before or after the strum instead of with it, or it leaves marks on the top.",
+      "why": "The golpe and the strum have to be one movement. On a classical guitar there is no tap plate (golpeador), so the top is unprotected.",
+      "steps": [
+        "Practise the tap alone, very lightly, with the ring finger's flesh (not the nail), on the area below the strings.",
+        "Then join it to a down-strum with the thumb or fingers: tap and strum together, like one clap.",
+        "Count slowly (60 bpm) and only add speed when it sounds like a single sound.",
+        "Protect the guitar: use a clear removable golpeador film, or keep taps very light.",
+        "If in doubt, tap your leg instead while learning the timing."
+      ],
+      "related": [
+        "skill:golpe"
+      ]
+    },
+    {
+      "id": "weak-alzapua",
+      "title": "Thumb up-stroke is weak (alzapúa)",
+      "group": "Flamenco",
+      "symptom": "In alzapúa the thumb down-strokes are strong but the up-stroke barely sounds.",
+      "why": "The up-stroke uses the back of the thumbnail and needs the wrist to turn slightly; most beginners only move the thumb joint.",
+      "steps": [
+        "Rest the side of your hand lightly and play just the thumb down and up on the 4th string, slowly.",
+        "For the up-stroke, lead with the thumbnail and turn the wrist a little, like turning a key.",
+        "Make the down and up strokes the same volume before adding the next note.",
+        "Practise triplets at 50 bpm: down (bass note), down (strum), up (strum).",
+        "Check your nail: a thumbnail that's too short or rough catches the strings."
+      ],
+      "related": [
+        "skill:alzapua"
+      ]
+    },
+    {
+      "id": "picado-crossing",
+      "title": "Picado falls apart when changing strings",
+      "group": "Flamenco",
+      "symptom": "Fast i-m runs sound even on one string but stumble or miss notes when moving to the next string.",
+      "why": "When the fingers cross to a new string in the 'wrong' order (reaching back instead of forward), the hand has to stretch and loses time.",
+      "steps": [
+        "Practise crossing strings slowly with rest strokes: i and m always alternate, never repeat a finger.",
+        "Plan which finger crosses: going to a lower (thicker) string, it's easiest when the finger nearer it (m) leads.",
+        "Play two notes per string scales at 60 bpm, then three notes per string.",
+        "Keep the hand still: only the fingers move. Watch it in a mirror.",
+        "Speed up 5 bpm only after two clean runs."
+      ],
+      "related": [
+        "skill:picado"
+      ]
+    },
+    {
+      "id": "uneven-tremolo",
+      "title": "Tremolo sounds uneven (a 'gallop')",
+      "group": "Right hand",
+      "symptom": "The repeated notes of p-a-m-i tremolo come out in lumps: some louder, some late, so it gallops instead of shimmering.",
+      "why": "Usually one finger (often a or m) is weaker or lands late, or the thumb note pushes the next finger out of time.",
+      "steps": [
+        "Slow right down (one note per click at 60 bpm) and listen for which finger is quieter or late.",
+        "Practise the weak finger alone on one string: a-a-a-a, then m-m-m-m, matching the volume of i.",
+        "Practise in different groupings (p-a-m-i, then accent a, then accent m, then accent i) so every finger learns to lead.",
+        "Keep the fingers close to the string: big lifts cost time.",
+        "Record yourself: an even tremolo sounds like a held, singing note. Speed up only when it does."
+      ],
+      "related": [
+        "skill:tremolo"
+      ]
+    },
+    {
+      "id": "squeaky-shifts",
+      "title": "Squeaks and gaps when shifting position",
+      "group": "Left hand",
+      "symptom": "Moving up or down the neck makes string squeaks, or there's a gap of silence before the new note.",
+      "why": "Squeaks come from fingers dragging on the wound bass strings under pressure. Gaps come from lifting off too early and looking for the new fret.",
+      "steps": [
+        "Release pressure before you move, but keep the finger touching the string lightly: glide, don't drag.",
+        "Lift the fingers just off the wound strings when you shift on the bass strings.",
+        "Look at (or feel for) the target fret before you move, and move the whole hand from the elbow, with the thumb travelling too.",
+        "Practise the shift alone: note before, glide, note after, ten times slowly.",
+        "Use a guide finger: a finger that stays on its string during the shift shows the way."
+      ],
+      "related": [
+        "skill:shifting"
+      ]
     }
   ]
 }

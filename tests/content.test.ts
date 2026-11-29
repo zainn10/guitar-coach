@@ -95,6 +95,11 @@ describe('pass marks live in one place', () => {
     const bad = LESSONS.flatMap(l => l.checks.flatMap(c => CENTRAL_FIELDS.filter(k => k in c).map(k => `${l.id}: ${k}`)));
     expect(bad).toEqual([]);
   });
+  it('strum checks with beats= have a pattern that divides into the beats', async () => {
+    const { LESSONS } = await import('../src/content');
+    const bad = LESSONS.flatMap(l => l.checks.filter(c => c.type === 'strum' && c.pattern.replace(/\s/g, '').length % (c.beats ?? 4) !== 0).map(() => l.id));
+    expect(bad).toEqual([]);
+  });
   it('every per-lesson exception names a real lesson', async () => {
     const { LESSONS, THRESHOLDS } = await import('../src/content');
     const ids = new Set(LESSONS.map(l => l.id));

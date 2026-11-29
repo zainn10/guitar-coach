@@ -5,7 +5,12 @@ import { useEffect, useRef, useState } from 'react';
 import { startLoop, Loop } from '../audio/scheduler';
 import { playChord, playClick, playChuck } from '../audio/sounds';
 import { chordById } from '../content';
-import { Skin, Nail, fingerPath } from './Art';
+import { Flesh, NailShape } from './art/Flesh';
+import { limbPath, nailPath } from './art/anatomy';
+import { RASG_FINGERS, RASG_BACK, RASG_ARM, RASG_THUMB, rasgFinger } from './art/fist';
+
+// all fingers curled except the index, which sticks out a little so its nail brushes the strings
+const STRUM_FINGERS = RASG_FINGERS.map(f => f.f === 'i' ? rasgFinger(f.x, f.len * 0.72, f.w, f.tilt, true) : rasgFinger(f.x, f.len, f.w, f.tilt, false));
 
 export function countLabels(slots: number, beatsPerBar = 4) {
   const per = slots / beatsPerBar;
@@ -67,19 +72,19 @@ export function StrumPattern({ pattern, bpm: initialBpm = 70, chords = ['G'], be
     <figure className="strum-pattern">
       {title && <figcaption>{title}</figcaption>}
       <div className="sp-wrap">
-        <svg className="sp-hand" viewBox="0 0 120 180" aria-hidden>
+        <svg className="sp-hand" viewBox="0 14 120 128" aria-hidden style={{ overflow: 'hidden' }}>
           {/* the guitar top under the strings, with the edge of the soundhole */}
           <rect x={0} y={44} width={120} height={92} rx={8} fill="var(--wood)" opacity={0.28} />
           {[0, 1, 2, 3, 4, 5].map(i => <line key={i} x1={0} x2={120} y1={56 + i * 14} y2={56 + i * 14} stroke={hitting ? 'var(--f1)' : 'var(--string)'} strokeWidth={2.8 - i * 0.35} className={hitting ? 'vibrate' : ''} />)}
           {/* a loose fist with the index fingernail leading, sweeping down (and back up) across the strings */}
-          <g style={{ transform: `translateY(${pos < 0 ? 10 : handDown ? 104 : 10}px)`, transition: `transform ${(60 / bpm / per) * 1000 * 0.9}ms ease-in-out` }}>
-            <Skin parts={[
-              { d: 'M34 8 C34 -2 44 -6 56 -6 L80 -5 C92 -4 96 4 95 14 L93 30 C92 38 86 42 78 42 L46 42 C38 42 34 36 34 28 Z' },
-              { d: fingerPath(26, 15), transform: 'translate(70 34) rotate(170)' },
-              { d: fingerPath(30, 17), transform: 'translate(36 18) rotate(-120)' },
-            ]} />
-            {[44, 56, 68, 80].map(x => <path key={x} d={`M${x - 5} 36 q5 4 10 0`} stroke="var(--skin-edge)" strokeWidth={1.2} fill="none" opacity={0.6} />)}
-            <Nail len={26} w={15} transform="translate(70 34) rotate(170)" />
+          <g style={{ transform: `translateY(${pos < 0 ? 4 : handDown ? 81 : 4}px)`, transition: `transform ${(60 / bpm / per) * 1000 * 0.9}ms ease-in-out` }}>
+            {/* a loose fist seen from the front, index fingernail leading */}
+            <g transform="translate(-12 -9) scale(0.4)">
+              <Flesh parts={[RASG_ARM, RASG_BACK, limbPath(RASG_THUMB, { startCap: 'round' }), ...STRUM_FINGERS.map(sk => limbPath(sk, { startCap: 'round' }))]} outline={3.2}>
+                <NailShape d={nailPath(STRUM_FINGERS[3], 0)} />
+                <NailShape d={nailPath(RASG_THUMB, 0)} />
+              </Flesh>
+            </g>
           </g>
         </svg>
         <div className="sp-grid" style={{ gridTemplateColumns: `repeat(${slots.length}, minmax(0, 1fr))` }}>

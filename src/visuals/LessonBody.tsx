@@ -5,11 +5,12 @@
 //   ::strum D-DU-UDU bpm=70 chords=G,C            ::pick p-i-m-a chord=Am bpm=60
 //   ::rasgueado four chord=E                      ::hand left | right | both
 //   ::mistake finger-flat  ::trouble buzzing      ::scale am-pentatonic
-//   ::fretboard 6:0,6:1,6:3 names from=0 to=5     ::guitar   ::posture   ::bend
+//   ::fretboard 6:0,6:1,6:3 names from=0 to=5     ::guitar   ::posture   ::bend   (marks s:f[:label][:r], root=A marks every A in orange)
 //   ::tip ...   ::flamenco ...   ::warn ...       ::listen Em | notes=40,45
 //   ::metronome bpm=60     ::song tom-dooley      ::tab ... ::end
 //   ::staff time=4/4 key=G bpm=60 title=X ... ::end (notation)   ::compas beats=12 accents=3,6,8,10,12
 import { Fragment, ReactNode } from 'react';
+import { NOTE_NAMES, OPEN_STRING_MIDI } from '../audio/notes';
 import { StaffView } from './Staff';
 import { Compas } from './Compas';
 import { chordById } from '../content';
@@ -68,7 +69,13 @@ function Directive({ name, args, block }: { name: string; args: string; block?: 
       case 'trouble': return <div className="lesson-visual">{rest.map(id => <TroubleLink key={id} id={id} />)}</div>;
       case 'scale': return <div className="lesson-visual"><ScaleBox id={rest[0]} /></div>;
       case 'fretboard': {
-        const marks = rest.filter(r => /^\d:\d+/.test(r)).map(r => { const [s, f, label] = r.split(':'); return { string: +s, fret: +f, label }; });
+        // marks "string:fret[:label][:r]"; ":r" or root=A (any note name) shows root notes in orange
+        const rootPc = o.root ? NOTE_NAMES.indexOf(o.root.replace('b', '').toUpperCase()) + (o.root.endsWith('b') && o.root.length > 1 ? -1 : 0) : -1;
+        const marks = rest.filter(r => /^\d:\d+/.test(r)).map(r => {
+          const [s, f, label, flag] = r.split(':');
+          const pc = ((OPEN_STRING_MIDI[+s] + +f) % 12 + 12) % 12;
+          return { string: +s, fret: +f, label: label === 'r' ? undefined : label, root: flag === 'r' || label === 'r' || (rootPc >= 0 && pc === (rootPc + 12) % 12) };
+        });
         return <div className="lesson-visual"><Fretboard from={+(o.from ?? 0)} to={+(o.to ?? 5)} marks={marks} showNames={rest.includes('names')} /></div>;
       }
       case 'guitar': return <div className="lesson-visual"><GuitarParts /></div>;

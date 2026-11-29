@@ -19,7 +19,7 @@ export type Check =
   | { type: 'strum'; title?: string; strict?: boolean; pattern: string; bpm: number; bars?: number; chords?: string[]; accuracy?: number; beats?: number }
   | { type: 'song'; title?: string; strict?: boolean; song: string; bpm?: number; minGreen?: number }
   | { type: 'notes'; title?: string; notes: { string: number; fret: number }[]; label?: string }
-  | { type: 'pick'; title?: string; strict?: boolean; chord: string; pattern: string; bpm: number; bars?: number; accuracy?: number }
+  | { type: 'pick'; title?: string; strict?: boolean; chord: string; pattern: string; bpm: number; bars?: number; accuracy?: number; per?: number }
   | { type: 'bend'; title?: string; string: number; fret: number; semitones: number; times?: number };
 
 export interface Lesson {

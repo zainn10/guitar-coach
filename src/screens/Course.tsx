@@ -1,4 +1,4 @@
-import { STAGES, PATHS, lessonById, chordById } from '../content';
+import { STAGES, lessonById, chordById } from '../content';
 import { lessonStatus, stageProgress, lessonAfter, stageOpen, stageRequires } from '../engine/course';
 import { LessonBody } from '../visuals/LessonBody';
 import { ChordDiagram, chordText } from '../visuals/ChordDiagram';
@@ -78,22 +78,6 @@ export function Course() {
           </section>
         );
       })}
-    </div>
-  );
-}
-
-export function PathChooser({ enabled }: { enabled: boolean }) {
-  const d = useStore();
-  return (
-    <div className="path-grid">
-      {PATHS.map(p => (
-        <div key={p.id} className={`path-card ${d.path === p.id ? 'on' : ''}`}>
-          <h3>{p.title}</h3>
-          <p className="small">{p.summary}</p>
-          <ul className="small">{p.next.map(n => <li key={n}>{n}</li>)}</ul>
-          <button className="btn" disabled={!enabled} onClick={() => store.update(x => ({ ...x, path: p.id }))}>{d.path === p.id ? 'Your path ✓' : enabled ? 'Choose this path' : 'Unlocks after Stage 6'}</button>
-        </div>
-      ))}
     </div>
   );
 }
