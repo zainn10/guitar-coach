@@ -6,3 +6,6 @@
 .photo-credit { font-size: .72rem; color: var(--muted); margin: 4px 0 0; }
 .photo-credit a { color: inherit; }
 .illus .photo-figure svg { max-width: none; margin: 0; }
+.mk-panel.bad { --mk-halo: var(--bad-bg); }
+.mk-panel.ok { --mk-halo: var(--ok-bg); }
+.mk-panel .mk-art { margin-top: 22px; }

@@ -18,7 +18,6 @@ function HandDrawing({ mirror, labels, colors, highlight }: { mirror: boolean; l
     <svg viewBox="0 -14 250 318" aria-hidden>
       <g transform={mirror ? 'translate(250 0) scale(-1 1)' : undefined}>
         <Flesh parts={MODEL.parts}>
-          <Lines d={MODEL.tendons.join(' ')} opacity={0.12} w={1.5} />
           <Lines d={MODEL.knuckles.join(' ')} opacity={0.6} w={1.4} />
           <Lines d={MODEL.creases.join(' ')} opacity={0.5} w={1.1} />
           {MODEL.nails.map((d, i) => <NailShape key={i} d={d} />)}

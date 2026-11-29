@@ -116,11 +116,14 @@ E|----|
 
 - **Bending flat** (not far enough). The most common problem by far. Always check the target note first.
 - **Bending with one finger.** Use two or three fingers together; one finger alone is weak and wobbly.
+
+::mistake bend-one-finger
+
 - **The note dies during the bend.** You're easing off the pressure. Keep pushing down into the fret as you push sideways.
 - **Vibrato too fast and nervous.** Slow down with the metronome, then speed up gradually.
 - **Vibrato that goes flat.** Rock vibrato only goes *up* from the note and back.
 
-::trouble sore-fingertips hand-ache
+::trouble bends-out-of-tune sore-fingertips hand-ache
 
 ## Your mastery check
 

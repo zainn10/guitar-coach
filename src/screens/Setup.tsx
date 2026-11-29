@@ -8,6 +8,7 @@ import { isLocalApp } from '../where';
 import { syncFromFolder, savePhoneBackup, MAC_FILE, PHONE_FILE } from '../storage/sync';
 import { Card, LevelMeter, MicGate, startMic, stopMic, useEngineState, useStore, micErrorText, StopListening } from '../ui';
 import { useStrums } from '../audio/useStrums';
+import { PHOTO_CREDITS } from '../visuals/Photo';
 import type { Sensitivity } from '../audio/onset';
 
 export function Setup() {
@@ -102,6 +103,10 @@ export function Setup() {
           <li><strong>Later, with limits:</strong> fast rasgueado can be checked for chord and timing only, not each finger.</li>
           <li>A quiet room helps a lot. Keep the laptop about an arm's length from the guitar's sound hole.</li>
         </ul>
+      </Card>
+      <Card title="Picture credits">
+        <p className="small muted">Photos from Wikimedia Commons, used under their free licences, with labels added. All other pictures were drawn for this app.</p>
+        <ul className="small">{PHOTO_CREDITS.map(c => <li key={c.source}>"{c.title}" by {c.author}, <a href={c.licenceUrl} target="_blank" rel="noopener noreferrer">{c.licence}</a>, <a href={c.source} target="_blank" rel="noopener noreferrer">source</a></li>)}</ul>
       </Card>
         </div>
       </details>

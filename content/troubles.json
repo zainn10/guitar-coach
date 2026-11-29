@@ -418,7 +418,8 @@
       "related": [
         "skill:bends",
         "skill:lead-vibrato"
-      ]
+      ],
+      "visual": "bend-one-finger"
     },
     {
       "id": "slurs-too-quiet",
