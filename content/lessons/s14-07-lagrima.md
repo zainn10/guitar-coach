@@ -156,6 +156,6 @@ Bar 13 (Dm feeling in the minor half, D in the bass) is fingered like bar 5. In 
 - **Both halves sound the same.** Exaggerate the contrast in tone and volume.
 - **Rubato turns into stopping.** Lingering is fine; losing the pulse isn't. Practise with the metronome first, then without.
 
-::trouble hand-ache
+::trouble squeaky-shifts hand-ache
 
 Next: a mazurka in the style of Tárrega's *Adelita*, with slides and dancing rhythms.

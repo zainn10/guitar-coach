@@ -24,14 +24,20 @@ checks:
       - q: "In an 'oom-pah-pah' waltz, what does the thumb play on beat 1?"
         options: ["A muted chuck", "The chord's bass note", "The top string"]
         answer: 1
-  - type: song
-    title: "Waltz: bass on 1, strums on 2 and 3"
-    song: w2-evening-waltz
+  - type: strum
+    title: "Waltz (3/4): bass on 1, light strums on 2 and 3"
+    pattern: D-D-D-
+    beats: 3
     bpm: 80
-  - type: song
-    title: "6/8: two big beats in every bar"
-    song: w2-sway-in-six
+    bars: 8
+    chords: [Am, Dm, E, Am]
+  - type: strum
+    title: "6/8 sway: strum on 1, 3, 4 and 6"
+    pattern: D---D-D---D-
+    beats: 6
     bpm: 100
+    bars: 8
+    chords: [Em, C, G, D]
 ---
 ## Why this matters
 
@@ -77,7 +83,7 @@ Six plucks per bar, one on every half-beat: "**1** & 2 & 3 &".
 
 ## 6/8: two groups of three
 
-The click in these pictures sounds on **every** count, with the loudest one on 1. You supply the second accent on 4.
+The click in these pictures sounds on **every** count, with accents on 1 and 4. In the play-along and the check below, only count 1 is accented, so the lean on 4 is yours to supply.
 
 ### Every count
 
@@ -87,7 +93,7 @@ Down on all six counts, leaning on 1 and 4. Your hand goes down on each count an
 
 ### The sway
 
-Strum on 1, 3, 4 and 6: "**ONE** (two) three **FOUR** (five) six". This is the pattern in the play-along below.
+Strum on 1, 3, 4 and 6: "**ONE** (two) three **FOUR** (five) six". This is the pattern in the play-along and in the check.
 
 ::strum D---D-D---D- bpm=100 chords=Em,C beats=6 title=The_sway_(6/8)
 
@@ -123,7 +129,9 @@ The thumb marks both big beats: bass on 1 and on 4, fingers in between.
 
 ## Your check
 
-A quick quiz, then two play-alongs: *Evening Waltz* (3/4, bass and two strums) and *Sway in Six* (6/8). In *Sway in Six* the tempo counts eighth notes, so the click is on every count and the bar has six of them.
+A quick quiz, then two short takes against the click: the oom-pah-pah in 3/4 (Am, Dm, E, Am, bass on 1) and the sway in 6/8 (Em, C, G, D). In 6/8 the tempo counts eighth notes, so the click is on every count and the bar has six of them. The app times every bass note and strum; the oom-pah-pah's single bass note counts just like a strum.
+
+To practise with real songs, use the two play-alongs: *Evening Waltz* (3/4) and *Sway in Six* (6/8).
 
 ::song w2-evening-waltz
 

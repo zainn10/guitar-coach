@@ -18,9 +18,13 @@ checks:
     bpm: 66
     chords: [Am, F]
     strict: true
-  - type: song
-    title: "3. 6/8: Sway in Six at full tempo"
-    song: w2-sway-in-six
+  - type: strum
+    title: "3. 6/8 at full tempo: the sway (1, 3, 4, 6)"
+    pattern: D---D-D---D-
+    beats: 6
+    bpm: 120
+    bars: 8
+    chords: [Em, C, G, D]
     strict: true
   - type: song
     title: "4. Swing: Shuffle Twelve"
@@ -56,7 +60,9 @@ The gallop with chucks on 2 and 4, from lesson 3. Chucks short and dry; the full
 
 ## 3. 6/8 at full tempo
 
-*Sway in Six* at its target tempo: count six, feel two.
+The sway from the 6/8 lesson at *Sway in Six*'s full tempo (120 eighth notes a minute): count six, feel two. Warm up with the play-along first.
+
+::strum D---D-D---D- bpm=120 chords=Em,C,G,D beats=6 title=The_sway_at_full_tempo
 
 ::song w2-sway-in-six
 

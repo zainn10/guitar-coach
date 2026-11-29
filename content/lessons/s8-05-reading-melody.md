@@ -22,7 +22,7 @@ checks:
       - { string: 2, fret: 3 }
       - { string: 1, fret: 0 }
   - type: notes
-    label: "Read 'Harbour Song' from the staff and play it:"
+    label: "Read the first phrase of 'Harbour Song' (bars 1-4) from the staff and play it:"
     notes:
       - { string: 5, fret: 0 }
       - { string: 5, fret: 3 }
@@ -33,19 +33,10 @@ checks:
       - { string: 4, fret: 2 }
       - { string: 4, fret: 0 }
       - { string: 4, fret: 2 }
-      - { string: 3, fret: 2 }
-      - { string: 2, fret: 0 }
-      - { string: 2, fret: 1 }
-      - { string: 2, fret: 0 }
-      - { string: 3, fret: 2 }
-      - { string: 3, fret: 0 }
-      - { string: 3, fret: 2 }
-      - { string: 4, fret: 2 }
-      - { string: 5, fret: 0 }
   - type: self
     title: "Reading in time"
     items:
-      - "Played 'Morning Air' and 'Harbour Song' along with the metronome at 60, counting, without stopping, and the long notes and the rest lasted their full length."
+      - "Played 'Morning Air' and all eight bars of 'Harbour Song' along with the metronome at 60, counting, without stopping, and the long notes and the rest lasted their full length."
       - "Sight-read 'Evening Path' (never practised before) at 50 bpm: no more than two wrong notes and no stops."
 ---
 ## Why this matters
@@ -121,4 +112,4 @@ Don't practise this one. Do the 30-second scan, set the metronome to 50, and pla
 
 ## Your check
 
-Play both melodies from the staff: the microphone checks every pitch in order. Then the self-check for playing them in time, plus an honest sight-read of Melody 3.
+Play Morning Air and the first phrase of Harbour Song (bars 1-4, the "question", with the ledger-line notes) from the staff: the microphone checks every pitch in order. Then the self-check for playing them in time, plus an honest sight-read of Melody 3.
