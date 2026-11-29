@@ -24,6 +24,12 @@ checks:
         options: ["Stop and start again from 1", "Keep the pulse going and come back in on the next accent you are sure of", "Speed up to catch up"]
         answer: 1
         explain: "Flamenco never stops for a mistake. Keep the beat and rejoin on a strong accent."
+  - type: strum
+    title: "The accents on the guitar: one firm E strum on 3, 6, 8, 10 and 12, nothing on the other beats"
+    pattern: "--D--D-D-D-D"
+    beats: 12
+    bpm: 70
+    chords: [E]
   - type: self
     items:
       - "With the compás clock at 60 bpm, I counted 1 to 12 aloud for four full cycles without losing my place."
@@ -72,6 +78,10 @@ So the cycle is **3 + 3 + 2 + 2 + 2**. Say it out loud with a stress on each acc
 - **Stopping when lost.** In flamenco you never stop. If you lose count, keep the foot tapping and come back in on the next accent you're sure of (10 or 12 are the easiest to find).
 
 ::tip Count in Spanish if you like: "uno, dos, TRES, cuatro, cinco, SEIS, siete, OCHO, nueve, DIEZ, once, DOCE". Many flamenco players do.
+
+## Your mastery check
+
+A short quiz, then the accents on the guitar: hold an E chord, count all twelve beats in your head (or in a whisper), and strum one firm down-stroke only on 3, 6, 8, 10 and 12. The microphone checks that each strum lands on its accent. The check counts in with one full cycle of clicks; come in on beat 3. Finally, a self-check for counting and clapping.
 
 ## What's next
 

@@ -84,7 +84,7 @@ Try them in context:
 
 ::chord E7s9
 
-**Fingering** (0-7-6-7-8-x): middle on the 5th string 7th fret, index on the 4th string 6th fret, ring on the 3rd string 7th fret, little on the 2nd string 8th fret. Let the open 6th string ring underneath, and mute the 1st string with the underside of the little finger.
+**Fingering** (0-7-6-7-8-x): middle on the 5th string 7th fret, index on the 4th string 6th fret, ring on the 3rd string 7th fret, little on the 2nd string 8th fret. Let the open 6th string ring underneath and keep the 1st string silent: let the tip of the little finger lean onto it, or simply strum with the thumb from the 6th string down to the 2nd and stop there.
 
 ::listen E7s9 label=E7♯9
 

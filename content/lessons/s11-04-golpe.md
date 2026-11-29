@@ -22,7 +22,7 @@ checks:
 
 You can already place the soleá accents with strong strums. Adding a golpe to each accent gives them weight and bite, and it's what lets the guitar sound like the dancer's feet. It also trains your hand to do two things at once, which you'll need for every palo from now on.
 
-::warn Protect your guitar first. Flamenco guitars have a clear plastic plate (a *golpeador*) under the strings. A classical guitar usually doesn't, and repeated golpes can mark or crack the soft top. Fit a removable clear golpeador film (sold for this purpose) below the soundhole before you practise golpes, or tap only very lightly until you do.
+::warn Protect your guitar first. Flamenco guitars have a clear plastic plate (a *golpeador*) under the strings. A classical guitar usually doesn't, and repeated golpes can mark or crack the soft top (cedar tops dent especially easily). Fit a removable clear golpeador film (sold for this purpose) below the soundhole before you practise golpes, or tap only very lightly until you do.
 
 ## Where and how to tap
 

@@ -77,10 +77,12 @@ On six strings (and five fingers!) we can't play every note, so we leave some ou
 
 ::chord Dm9 C9 G13 Emadd11
 
-- **Dm9** (D F C E): moveable, root under the middle finger on the 5th string. Mute the 6th string with the middle finger's tip and the 1st string with the underside of your fingers.
+- **Dm9** (D F C E): moveable, root under the middle finger on the 5th string. Mute the 6th string by letting the middle finger's tip touch it, and the 1st string with the tip of the little finger leaning onto it.
 - **C9** (C E B♭ D G): moveable, root on the 5th string. The ring finger lies flat across strings 3-1. Funky.
 - **G13** (G F B E): moveable, root on the 6th string. The index finger touches the 5th string to mute it.
 - **Em(add11)** (E B E G B A): an Em chord with the little finger adding A on the 1st string, 5th fret. The A rings above the chord like a bell.
+
+::tip Dm9 and G13 skip strings, and on a nylon-string guitar the easiest way to keep the x strings silent is not to touch them: pluck the four notes together, thumb on the bass and i-m-a on the three upper strings. Use this for the G13 check too.
 
 Hear the difference a single note makes:
 

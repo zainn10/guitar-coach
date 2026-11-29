@@ -3,7 +3,7 @@ id: s17-06-graduation
 title: "Advanced graduation"
 stage: 17
 minutes: 45
-summary: "The final check of the whole course: your goal pieces at tempo, advanced rhythm, the fretboard and harmony, theory, and a recorded performance from your own track."
+summary: "The final check of the whole course: your goal pieces at tempo, advanced rhythm, the fretboard and harmony, theory, and a recorded performance built on the track you've worked on most."
 skills: [skill:performing, skill:fretboard-map, skill:secondary-dominants, skill:songs]
 checks:
   - type: tuning
@@ -86,10 +86,9 @@ checks:
     title: "Your graduation performance"
     items:
       - "I recorded a performance of at least ten minutes as one unedited take (or played it for at least one listener and recorded it), with at least four pieces and no stops."
-      - "The programme includes at least one piece from my main track at its full tempo: a Tárrega piece or a classical study; or an improvised solo over changes that clearly targets chord tones; or two flamenco palos in correct compás with rasgueados, a remate and my own falseta."
+      - "The programme includes at least one piece at full tempo from the track I've worked on most (classical, lead or flamenco): a Tárrega piece or a classical study; or an improvised solo over changes that clearly targets chord tones; or two flamenco palos in correct compás with rasgueados, a remate and my own falseta."
       - "The programme includes my own solo guitar arrangement (Stage 17) and something I transcribed by ear."
       - "I listened back with the checklist from 'Recording and judging yourself' and wrote down three strengths and three things to work on next."
-      - "I wrote my practice plan for the next three months, with three measurable goals."
 ---
 ## You've reached the end of the course
 
@@ -102,7 +101,7 @@ From your first two-finger E minor to extended harmony, the whole fretboard and 
 3. **Rhythm**: a syncopated sixteenth-note groove (Stage 7) over Am - F - C - G, eight bars.
 4. **Fretboard and harmony**: arpeggios through a progression with a secondary dominant, in one area of the neck (Stages 12 and 13).
 5. **Theory**: a quiz drawing on the whole course.
-6. **Performance**: a recorded programme from your own track, including your own arrangement and a transcription (Stage 17).
+6. **Performance**: a recorded programme built on the track you've worked on most, including your own arrangement and a transcription (Stage 17).
 
 ## The rhythm check
 
@@ -110,7 +109,7 @@ The pattern is the "universal" strum from Stage 3, doubled up into sixteenths: c
 
 ::strum D-DU-UDUD-DU-UDU bpm=70 chords=Am,F,C,G title=Sixteenth_groove
 
-Keep the hand moving all the time, even on the gaps (miss the strings on purpose). Accent beats 2 and 4 slightly.
+Keep the hand moving all the time, even on the gaps (miss the strings on purpose). Beats 2 and 4 fall on those gaps: the missing strum is what makes the groove syncopated, so feel the beat there without playing it.
 
 ## The arpeggio check
 
@@ -134,7 +133,7 @@ Practise at **60 bpm**, two notes per click, looping without a gap; **+5 bpm aft
 
 ## The performance
 
-This is your concert. Choose the programme from your strongest material:
+This is your concert. Choose the track you've worked on most in Stages 14-16 (classical, lead or flamenco; if you've done more than one, pick the one you play best) and build the programme from your strongest material in it:
 
 - **Classical track**: Lágrima or Adelita, or a study, with your vibrato, shifts and tone.
 - **Lead track**: an improvised solo over a chord progression (the 12-bar blues, or your goal progression) that lands on chord tones as the chords change.

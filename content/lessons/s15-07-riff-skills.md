@@ -121,7 +121,7 @@ A|--------------|
 E|--------------|
 ::end
 
-Scoop 6 to 7 (D), C, E, then the long A at the 1st string 5th fret with delayed vibrato, then a fall-off from it (the 3 just shows where the fall ends; let the note fade as you slide).
+Scoop 6 to 7 (D), C, E, then the long A at the 1st string 5th fret with delayed vibrato, then a fall-off from it (`\` in the tab; the 3 just shows where the fall ends, so let the note fade as you slide rather than plucking it).
 
 ## Practice routine (about 25 minutes, split over days if you like)
 

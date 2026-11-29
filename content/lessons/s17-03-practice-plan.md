@@ -25,7 +25,7 @@ checks:
         answer: 1
   - type: self
     items:
-      - "I wrote a four-week plan with three measurable goals (what, how well, by when), one of them for my main track (classical, lead or flamenco)."
+      - "I wrote a four-week plan with three measurable goals (what, how well, by when), one of them for the track I've worked on most (classical, lead or flamenco)."
       - "I chose a session template for short days and one for longer days, and I know what goes in each slot."
       - "I kept a practice log for at least five sessions: date, minutes, what I practised, best clean tempo, and one note on what to do next time."
 ---
@@ -48,7 +48,7 @@ A useful goal says **what**, **how well** and **by when**:
 - *"Lágrima from memory at 60 bpm with no stops, by the end of next month."*
 - *"Soleá compás with golpe and one remate, four compases without losing count, in two weeks."*
 
-Pick **three goals for the next four weeks**: one for your main track, one for repertoire, one for musicianship (ear, reading, theory or arranging). Break each into **weekly targets** (for a tempo goal, +5 bpm a week is realistic).
+Pick **three goals for the next four weeks**: one for the track you've worked on most (classical, lead or flamenco), one for repertoire, one for musicianship (ear, reading, theory or arranging). Break each into **weekly targets** (for a tempo goal, +5 bpm a week is realistic).
 
 ## Session templates
 

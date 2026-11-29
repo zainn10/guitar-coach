@@ -73,7 +73,9 @@ On any three neighbouring strings you can stack C, E and G in three orders: root
 
 ### C major on the top three strings (3, 2, 1)
 
-::fretboard 3:0:5 2:1:R 1:0:3 3:5:R 2:5:3 1:3:5 3:9:3 2:8:5 1:8:R 3:12:5 2:13:R 1:12:3 from=0 to=13
+In these maps the roots are orange (**R**); **3** and **5** are the 3rd and 5th.
+
+::fretboard 3:0:5 2:1:R 1:0:3 3:5:R 2:5:3 1:3:5 3:9:3 2:8:5 1:8:R 3:12:5 2:13:R 1:12:3 from=0 to=13 root=C
 
 - Frets **0-1-0**: the top of your open C chord (G C E).
 - Frets **5-5-3**: root at the bottom (C E G). It's the top of the A-shape C.
@@ -82,19 +84,19 @@ On any three neighbouring strings you can stack C, E and G in three orders: root
 
 ### A minor on the top three strings
 
-::fretboard 3:2:R 2:1:♭3 1:0:5 3:5:♭3 2:5:5 1:5:R 3:9:5 2:10:R 1:8:♭3 from=0 to=10
+::fretboard 3:2:R 2:1:♭3 1:0:5 3:5:♭3 2:5:5 1:5:R 3:9:5 2:10:R 1:8:♭3 from=0 to=10 root=A
 
-Frets **2-1-0** (the top of open Am), **5-5-5** and **9-10-8**. (♭3 means "minor 3rd".) Compare each with the C major shape next to it: in every one, only the 3rd has moved, by one fret.
+Frets **2-1-0** (the top of open Am), **5-5-5** and **9-10-8**. (♭3 means "minor 3rd".) Compare them with **A major** on the same strings (**2-2-0**, **6-5-5**, **9-10-9**): in every shape only the 3rd has moved, down one fret (C♯ to C).
 
 ### The middle three strings (4, 3, 2)
 
 The shapes change here, because the B string is tuned one fret "lower" than the pattern (the same reason the octave shape stretched in lesson 1). Learn them as new shapes:
 
-::fretboard 4:2:3 3:0:5 2:1:R 4:5:5 3:5:R 2:5:3 4:10:R 3:9:3 2:8:5 from=0 to=10
+::fretboard 4:2:3 3:0:5 2:1:R 4:5:5 3:5:R 2:5:3 4:10:R 3:9:3 2:8:5 from=0 to=10 root=C
 
 C major: **2-0-1** (inside open C), **5-5-5**, **10-9-8**.
 
-::fretboard 4:2:5 3:2:R 2:1:♭3 4:7:R 3:5:♭3 2:5:5 4:10:♭3 3:9:5 2:10:R from=0 to=10
+::fretboard 4:2:5 3:2:R 2:1:♭3 4:7:R 3:5:♭3 2:5:5 4:10:♭3 3:9:5 2:10:R from=0 to=10 root=A
 
 A minor: **2-2-1** (inside open Am), **7-5-5**, **10-9-10**.
 

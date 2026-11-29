@@ -245,7 +245,7 @@
         3,
         4
       ],
-      "notes": "A G chord whose lowest note is its 3rd, B: the 'first inversion' of G. Perfect for bass lines that walk down from C to A minor."
+      "notes": "A G chord whose lowest note is its 3rd, B: the 'first inversion' of G. Let the index tip touch the 6th string to keep it silent. Perfect for bass lines that walk down from C to A minor."
     },
     {
       "id": "AmoverG",
@@ -333,7 +333,7 @@
         4,
         null
       ],
-      "notes": "D F C E: root, minor 3rd, minor 7th, 9th. Moveable: the root is under the middle finger on the 5th string. Mute the 6th and 1st strings."
+      "notes": "D F C E: root, minor 3rd, minor 7th, 9th. Moveable: the root is under the middle finger on the 5th string. Mute the 6th and 1st strings, or pluck just the four notes (p-i-m-a)."
     },
     {
       "id": "C9",
@@ -451,7 +451,7 @@
         3,
         null
       ],
-      "notes": "A E G D E: the 3rd (C♯) is replaced by the 4th (D). It wants to resolve to A7: just lift the ring finger and put a finger on the 2nd fret."
+      "notes": "A E G D E: the 3rd (C♯) is replaced by the 4th (D). It wants to resolve to A7: lift the ring finger and put a finger on the 2nd string, 2nd fret (C♯)."
     },
     {
       "id": "E7b9",
@@ -503,7 +503,7 @@
         4,
         null
       ],
-      "notes": "E E G♯ D G: E7 with a sharpened 9th (G) on top, clashing with the 3rd (G♯). The bluesy-rock 'gritty' chord. Mute the 1st string with the underside of the little finger."
+      "notes": "E E G♯ D G: E7 with a sharpened 9th (G) on top, clashing with the 3rd (G♯). The bluesy-rock 'gritty' chord. Keep the 1st string silent: the little finger's tip leans onto it, or strum with the thumb from the 6th string to the 2nd only."
     },
     {
       "id": "A7b9",

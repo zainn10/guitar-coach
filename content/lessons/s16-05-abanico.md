@@ -15,11 +15,17 @@ checks:
     pattern: DDUDDUDDUDDU
     bpm: 60
     chords: [E, Fsolea]
+  - type: strum
+    title: "Abanico in soleá: triplets on 1-2 into 3, and on 4-5 into 6, then single strums on 8, 10 and 12"
+    pattern: "DDUDDUD--DDUDDUD-----D-----D-----D--"
+    beats: 12
+    bpm: 70
+    chords: [E]
   - type: self
     items:
       - "I recorded 30 seconds of continuous abanico at 70 bpm (three strokes per click): listening back, the three strokes were equal in loudness and spacing, with no gap at the end of each turn."
       - "The abanico movement came from turning the forearm (like a door handle), not from flicking the fingers or bending the wrist."
-      - "I played one soleá cycle at 90 bpm using abanico triplets to fill beats 1 to 3 and 4 to 6, landing on the accents 3 and 6."
+      - "I played two soleá cycles at 90 bpm using abanico triplets into 3 and 6, with the triplets lighter than the accents."
 ---
 ::flamenco In Stage 11 you built a continuous four-finger rasgueado. Flamenco also uses rolls of **three** strokes, and the most beautiful of them is the **abanico** (fan): a rolling triplet made by turning the forearm, which can run for as long as you like without tiring.
 
@@ -64,6 +70,8 @@ In soleá, try abanicos to fill beats leading into an accent: a triplet on 1, 2 
 
 ::compas beats=12 accents=3,6,8,10,12 start=1 bpm=90 title=Soleá:_triplet_rolls_into_3_and_6
 
+::strum DDUDDUD--DDUDDUD-----D-----D-----D-- bpm=70 beats=12 chords=E title=Abanico_triplets_into_3_and_6,_strums_on_8,_10,_12
+
 ## Practice routine (about 15 minutes)
 
 1. **a-m-i continuous** (4 minutes): 50 to 70 bpm.
@@ -82,4 +90,4 @@ In soleá, try abanicos to fill beats leading into an accent: a triplet on 1, 2 
 
 ## The checks
 
-The mic checks that the strokes land evenly in time: a-m-i triplets on E, then abanico triplets changing between E and Fsolea every bar, both at 60 bpm. Quiet up-strokes are forgiven. Evenness of volume is your job, so the self-check asks you to record and listen back.
+The mic checks that the strokes land evenly in time: a-m-i triplets on E, then abanico triplets changing between E and Fsolea every bar, both at 60 bpm, and finally abanicos inside a soleá cycle at 70 bpm (one compás per bar, three boxes per beat). Quiet up-strokes are forgiven. Evenness of volume is your job, so the self-check asks you to record and listen back.

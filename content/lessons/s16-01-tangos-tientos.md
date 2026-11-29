@@ -58,7 +58,7 @@ Tientos is tangos's older, darker sibling: the same 4-beat cycle, but **much slo
 
 ::compas beats=4 accents=1,3 start=1 bpm=60 title=Tientos:_slow_and_heavy
 
-A simple tientos bar, each beat split into three ("1-trip-let"):
+A simple practice bar for tientos, each beat split into three ("1-trip-let"). It leans on 1 and 3 so the rasgueado rolls are easy to place; as you listen to real tientos you'll hear many variations, and the phrases still run in the same 4-beat cycles as tangos.
 
 - **1**: three-stroke rasgueado a-m-i, the three strokes filling the beat.
 - **2**: down on the beat, up on the last third ("2 . let").

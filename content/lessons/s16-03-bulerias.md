@@ -30,6 +30,13 @@ checks:
   - type: song
     song: w5-bulerias-compas
     bpm: 140
+  - type: strum
+    title: "Compás with a remate, counted from 12 (the first click of each bar is 12): 12, 3, 6, then 8, 9-and, a hard 10, silence on 11"
+    pattern: "D-----D-----D---D-DUD---"
+    start: 12
+    beats: 12
+    bpm: 120
+    chords: [A]
   - type: self
     items:
       - "I played the remate (rasgueado on 8, strum on 9, hard A with golpe on 10, silence on 11) four times in a row inside the compás at 120 bpm, landing on 10 every time."
@@ -91,12 +98,20 @@ A **remate** is a closing figure that "ties off" a phrase, landing hard on **10*
 
 Practise it as a loop: "12 ... 7, REMATE, (silence), 12". The silence on 11 is part of the music: make it as precise as the strokes.
 
+Here is a whole compás with the remate at the end, as eighth notes (two boxes per beat). The count starts on **12** (12, 1, 2, 3 … 11), as the boxes show. The rasgueado on 8 is shown as a single strum: start it just before, so its last stroke lands on 8.
+
+::strum D-----D-----D---D-DUD--- bpm=120 beats=12 chords=A start=12 title=Compás_with_a_remate_(from_12)
+
 ## Practice routine (about 15 minutes)
 
 1. **Count from 12** (2 minutes): palmas on the accents, starting the count on 12, clock at 120 bpm.
 2. **A to B♭ changes** (3 minutes): the change drill.
 3. **Accents only** (4 minutes): the play-along from its starting tempo, +5 bpm after two clean takes.
 4. **Remates** (6 minutes): basic rhythm for two cycles, then a remate in the third. Clock at 100, then 120 bpm. Real bulerías goes past 200 bpm; that comes with months of playing, not today.
+
+## The checks
+
+A quiz on the count, the A to B♭ change drill, the accents-only play-along, and the remate itself: one compás per bar on A, counted from 12, with the mic checking 12, 3, 6, 8, the 9-and up-strum and the hard 10. Quiet up-strums are forgiven. The self-check covers the silence on 11, which only your ears can judge.
 
 ## Common mistakes
 

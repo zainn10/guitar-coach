@@ -100,7 +100,7 @@ Take **C - Am - F - G** (open chords, the hand jumping every bar). Rewrite it wi
 ## Common mistakes
 
 - **Leaping when you don't need to.** Before each change, look for the shared note first.
-- **Shells with ringing open strings.** The whole point is three clear voices. If the open D or A string rings, the bass is wrong.
+- **Shells with ringing open strings.** The whole point is three clear voices. If an open string rings below the root (the open 6th or 5th string), the bass is wrong.
 - **Burying the moving line.** In a line cliché or a guide-tone chain, the moving voice is the melody of the harmony. Let it be heard.
 
 ::trouble muted-strings

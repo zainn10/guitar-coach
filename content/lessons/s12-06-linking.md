@@ -8,7 +8,7 @@ skills: [skill:pentatonic, skill:fretboard-map]
 checks:
   - type: notes
     title: "The pentatonic highway"
-    label: "A minor pentatonic from the 6th string, 5th fret, up to the 1st string, 12th fret, through boxes 1, 2 and 3 (for the check, pluck the note after each slide too):"
+    label: "A minor pentatonic from the 6th string, 5th fret, up to the 1st string, 12th fret, through boxes 1, 2 and 3, with the two slides (see the tab):"
     notes:
       - { string: 6, fret: 5 }
       - { string: 6, fret: 8 }
@@ -52,17 +52,17 @@ Good players use both and switch between them constantly.
 
 ## The boxes you need
 
-You know box 1 of A minor pentatonic from Stage 5 (if you've done the Lead track you know all five boxes; this lesson works either way). Here it is with its two upper neighbours. The notes are always the same five: **A C D E G**.
+You know box 1 of A minor pentatonic from Stage 5 (if you've done the Lead track you know all five boxes; this lesson works either way). Here it is with its two upper neighbours. The notes are always the same five: **A C D E G**; the A's (the roots) are orange.
 
 ::scale am-pentatonic
 
 **Box 2** (7th to 10th fret). Its lowest notes are box 1's highest notes:
 
-::fretboard 6:8 6:10 5:7 5:10 4:7 4:10 3:7 3:9 2:8 2:10 1:8 1:10 names from=6 to=11
+::fretboard 6:8 6:10 5:7 5:10 4:7 4:10 3:7 3:9 2:8 2:10 1:8 1:10 names from=6 to=11 root=A
 
 **Box 3** (9th to 13th fret):
 
-::fretboard 6:10 6:12 5:10 5:12 4:10 4:12 3:9 3:12 2:10 2:13 1:10 1:12 names from=8 to=13
+::fretboard 6:10 6:12 5:10 5:12 4:10 4:12 3:9 3:12 2:10 2:13 1:10 1:12 names from=8 to=13 root=A
 
 Notice how each box **shares notes** with the next: box 1's 7th/8th-fret notes are box 2's lower notes; box 2's 10th-fret notes are box 3's lower notes. Those shared notes are the doors between rooms.
 
@@ -70,7 +70,7 @@ Notice how each box **shares notes** with the next: box 1's 7th/8th-fret notes a
 
 Play A minor pentatonic up the 1st string alone: open E, then frets **3, 5, 8, 10, 12**. Use one finger and slide between notes, then try it with index and ring.
 
-::fretboard 1:0 1:3 1:5 1:8 1:10 1:12 names from=0 to=12
+::fretboard 1:0 1:3 1:5 1:8 1:10 1:12 names from=0 to=12 root=A
 
 This shows the scale as a line of gaps: 3 frets, 2, 3, 2, 2 (and then it repeats). Try the same on the 2nd string (frets 1, 3, 5, 8, 10, 13) and the 3rd string (0, 2, 5, 7, 9, 12).
 
@@ -102,7 +102,7 @@ E|--------------------|------------8-5-|
 
 On the way down, the shift happens on the 3rd string (12 to 9 with the ring finger leading) and the 4th string (10 to 7).
 
-::tip The microphone check needs to hear every note, so for the check pluck the note you slide to as well. In music, use real slides: they sound smoother and more vocal.
+::tip The microphone follows the pitch through a slide, so play real slides in the check too: pluck once and let the slide sound the next note. If the slide arrives short of the fret, the check shows a "?" there.
 
 ## Practice routine (15 minutes)
 

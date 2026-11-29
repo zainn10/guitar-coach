@@ -52,9 +52,9 @@ Take a barre chord you know. Keep the hand where it is, and look for **every** r
 
 ## Shape 1: major, E shape (root on the 6th string)
 
-A major, around the A barre chord at the 5th fret. **R** = A, **3** = C♯, **5** = E.
+A major, around the A barre chord at the 5th fret. **R** (orange) = A, the root; **3** = C♯, **5** = E.
 
-::fretboard 6:5:R 5:4:3 5:7:5 4:7:R 3:6:3 2:5:5 1:5:R from=3 to=8
+::fretboard 6:5:R 5:4:3 5:7:5 4:7:R 3:6:3 2:5:5 1:5:R from=3 to=8 root=A
 
 ::tab bpm=70 per=2 title=A_major_arpeggio_up_and_down
 e|-------------5-|-------------|
@@ -71,7 +71,7 @@ E|-5-------------|-----------5-|
 
 A minor, around the Am barre (E-minor shape) at the 5th fret. **♭3** = C, the minor 3rd.
 
-::fretboard 6:5:R 6:8:♭3 5:7:5 4:7:R 3:5:♭3 2:5:5 1:5:R 1:8:♭3 from=4 to=9
+::fretboard 6:5:R 6:8:♭3 5:7:5 4:7:R 3:5:♭3 2:5:5 1:5:R 1:8:♭3 from=4 to=9 root=A
 
 **Fingering (5th position)**: index on every 5th-fret note, ring on the 7th, little on the 8th. This one sits beautifully under the hand, and every one of its notes is in the A minor pentatonic box you learned in Stage 5. That's no accident: the pentatonic *contains* the minor arpeggio.
 
@@ -79,7 +79,7 @@ A minor, around the Am barre (E-minor shape) at the 5th fret. **♭3** = C, the 
 
 C major around the A-shape C at the 3rd fret. The low G on the 6th string is a bonus 5th below the root.
 
-::fretboard 6:3:5 5:3:R 4:2:3 4:5:5 3:5:R 2:5:3 1:3:5 from=1 to=6
+::fretboard 6:3:5 5:3:R 4:2:3 4:5:5 3:5:R 2:5:3 1:3:5 from=1 to=6 root=C
 
 **Fingering (2nd position)**: index on the 2nd-fret note, middle on all the 3rd-fret notes, and the little finger for the three 5th-fret notes, rolling from string to string.
 
@@ -87,7 +87,7 @@ C major around the A-shape C at the 3rd fret. The low G on the 6th string is a b
 
 D minor around the A-minor-shape Dm at the 5th fret.
 
-::fretboard 6:5:5 5:5:R 5:8:♭3 4:7:5 3:7:R 2:6:♭3 1:5:5 from=4 to=9
+::fretboard 6:5:5 5:5:R 5:8:♭3 4:7:5 3:7:R 2:6:♭3 1:5:5 from=4 to=9 root=D
 
 **Fingering (5th position)**: index for the 5th fret, middle for the 6th, ring for the 7th (rolled across strings 4 and 3), little for the 8th.
 

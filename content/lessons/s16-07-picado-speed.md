@@ -79,7 +79,7 @@ When you return to even notes, they'll feel easier.
 
 ## Tool 3: string crossings
 
-Picado's hardest moments are string changes. **Outside** crossing (the finger on the higher string is the next one to play) and **inside** crossing feel different, and you need both:
+Picado's hardest moments are string changes. Depending on which finger plays the lower string, the fingers either move apart naturally as you cross or have to pass each other, and the two feel very different. You need both:
 
 ::tab bpm=70 per=4 title=Crossing_exercise_(original):_2nd_and_1st_strings
 e|-----0-----0-----1-----1-----3-----3-----1-----0--|

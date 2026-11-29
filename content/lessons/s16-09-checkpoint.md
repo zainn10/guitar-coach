@@ -33,6 +33,14 @@ checks:
     song: w5-bulerias-compas
     bpm: 150
     strict: true
+  - type: strum
+    strict: true
+    title: "Bulerías compás with a remate, counted from 12 (as in the bulerías lesson)"
+    pattern: "D-----D-----D---D-DUD---"
+    start: 12
+    beats: 12
+    bpm: 140
+    chords: [A]
   - type: self
     items:
       - "I recorded one minute of alegrías in A at 140 bpm or faster: filled-in compás with E7 from 3 and A on 10, rasgueados finishing on the accents, golpes with the strums, and a remate closing the last cycle."
@@ -50,7 +58,7 @@ Everything in the two flamenco stages leads here. If you can hold alegrías and 
 
 1. **Knowledge**: a short quiz across all the palos.
 2. **Alegrías** in A: the accents-only play-along at 140 bpm.
-3. **Bulerías** por medio: the play-along at 150 bpm, counted from 12 (the first click of each bar is 12).
+3. **Bulerías** por medio: the play-along at 150 bpm, counted from 12 (the first click of each bar is 12), and the compás-with-remate check from lesson 3 at 140 bpm.
 4. **Three recordings** you judge honestly: alegrías, bulerías with remates, and your own falseta in compás.
 
 ::compas beats=12 accents=3,6,8,10,12 start=1 bpm=140 title=Alegrías

@@ -78,9 +78,9 @@ The practical way to remember them is to compare each with a scale you already k
 
 **Dorian = natural minor with a raised 6th.** A natural minor is A B C D E F G; A Dorian is A B C D E **F♯** G. Minor, but less sad: soulful, funky, a little hopeful. Think of jazzy folk, funk grooves and many Celtic tunes.
 
-::fretboard 6:5:R 6:7:2 6:8:♭3 5:5:4 5:7:5 4:4:6 4:5:♭7 4:7:R 3:4:2 3:5:♭3 3:7:4 2:5:5 2:7:6 2:8:♭7 1:5:R 1:7:2 1:8:♭3 from=3 to=9
+::fretboard 6:5:R 6:7:2 6:8:♭3 5:5:4 5:7:5 4:4:6 4:5:♭7 4:7:R 3:4:2 3:5:♭3 3:7:4 2:5:5 2:7:6 2:8:♭7 1:5:R 1:7:2 1:8:♭3 from=3 to=9 root=A
 
-It's your A minor pentatonic box 1 (5th position) plus **B** (the 2) and **F♯** (the 6). The F♯ is the Dorian note: lean on it.
+The orange dots are the root, A. It's your A minor pentatonic box 1 (5th position) plus **B** (the 2) and **F♯** (the 6). The F♯ is the Dorian note: lean on it.
 
 **The progression that calls for it**: a minor chord going to the **major IV**: **Am - D** (the D chord contains F♯), or Dm - G in D Dorian.
 
@@ -90,7 +90,7 @@ It's your A minor pentatonic box 1 (5th position) plus **B** (the 2) and **F♯*
 
 **Mixolydian = major scale with a flattened 7th.** A major is A B C♯ D E F♯ G♯; A Mixolydian is A B C♯ D E F♯ **G**. Bright but relaxed and earthy: classic rock, folk, blues-rock and a lot of Celtic music.
 
-::fretboard 6:5:R 6:7:2 5:4:3 5:5:4 5:7:5 4:4:6 4:5:♭7 4:7:R 3:4:2 3:6:3 3:7:4 2:5:5 2:7:6 2:8:♭7 1:5:R 1:7:2 from=3 to=9
+::fretboard 6:5:R 6:7:2 5:4:3 5:5:4 5:7:5 4:4:6 4:5:♭7 4:7:R 3:4:2 3:6:3 3:7:4 2:5:5 2:7:6 2:8:♭7 1:5:R 1:7:2 from=3 to=9 root=A
 
 Compare it with the Dorian picture: only the **3rds** differ (C♯ instead of C). Mixolydian is major, Dorian is minor, and both have the same ♭7.
 
@@ -104,7 +104,7 @@ You met **E Phrygian** in Stage 6: the A minor notes with E as home, with that d
 
 ::scale e-phrygian
 
-::fretboard 6:0:R 6:1:♭2 6:4:3 5:0:4 5:2:5 5:3:♭6 4:0:♭7 4:2:R 4:3:♭2 3:1:3 3:2:4 2:0:5 2:1:♭6 2:3:♭7 1:0:R from=0 to=5
+::fretboard 6:0:R 6:1:♭2 6:4:3 5:0:4 5:2:5 5:3:♭6 4:0:♭7 4:2:R 4:3:♭2 3:1:3 3:2:4 2:0:5 2:1:♭6 2:3:♭7 1:0:R from=0 to=5 root=E
 
 **The progressions that call for it**: the **Andalusian cadence** Am - G - F - E (play Phrygian dominant over the E chord, and A minor or E Phrygian over the others), and the flamenco vamp **E - F - E**, or E7♭9 from lesson 2 (its notes all belong to this scale).
 

@@ -50,9 +50,9 @@ Right now you probably know one or two places to play each chord. Guitarists who
 
 You've done this before without the name. The F barre chord is an **open E shape** with your index finger replacing the nut (Stage 5). B♭ and B are **A shapes** moved up. CAGED just says: the **C, G and D shapes** can be moved too, and the five shapes link up in the order **C-A-G-E-D**, round and round.
 
-Here is every C, E and G (the notes of a C major chord) from the nut to the 13th fret. **R** = root (C), **3** = the 3rd (E), **5** = the 5th (G). Tap any dot to hear it.
+Here is every C, E and G (the notes of a C major chord) from the nut to the 13th fret. **R** (orange) = root (C), **3** = the 3rd (E), **5** = the 5th (G). Tap any dot to hear it.
 
-::fretboard 6:0:3 6:3:5 6:8:R 6:12:3 5:3:R 5:7:3 5:10:5 4:2:3 4:5:5 4:10:R 3:0:5 3:5:R 3:9:3 3:12:5 2:1:R 2:5:3 2:8:5 2:13:R 1:0:3 1:3:5 1:8:R 1:12:3 from=0 to=13
+::fretboard 6:0:3 6:3:5 6:8:R 6:12:3 5:3:R 5:7:3 5:10:5 4:2:3 4:5:5 4:10:R 3:0:5 3:5:R 3:9:3 3:12:5 2:1:R 2:5:3 2:8:5 2:13:R 1:0:3 1:3:5 1:8:R 1:12:3 from=0 to=13 root=C
 
 That whole picture is just "C major". Each CAGED shape is one window onto it.
 

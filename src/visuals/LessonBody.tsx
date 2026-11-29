@@ -61,7 +61,7 @@ function Directive({ name, args, block }: { name: string; args: string; block?: 
         return <div className="lesson-visual chord-row">{rest.map(id => <ChordDiagram key={id} chord={chordById(id)} view={settings.diagramView} width={rest.length > 2 ? 170 : 220} />)}<FingerLegend /></div>;
       case 'build': return <div className="lesson-visual"><BuildChord chord={chordById(rest[0])} /></div>;
       case 'change': return <div className="lesson-visual center"><ChordChange from={chordById(rest[0])} to={chordById(rest[1])} /></div>;
-      case 'strum': return <div className="lesson-visual"><StrumPattern pattern={rest[0]} bpm={+(o.bpm ?? 70)} chords={(o.chords ?? 'G').split(',')} beatsPerBar={+(o.beats ?? 4)} title={o.title?.replace(/_/g, ' ')} /></div>;
+      case 'strum': return <div className="lesson-visual"><StrumPattern pattern={rest[0]} bpm={+(o.bpm ?? 70)} chords={(o.chords ?? 'G').split(',')} beatsPerBar={+(o.beats ?? 4)} start={+(o.start ?? 1)} title={o.title?.replace(/_/g, ' ')} /></div>;
       case 'pick': return <div className="lesson-visual"><PickingPattern pattern={rest.join(' ')} chord={o.chord ?? 'Am'} bpm={+(o.bpm ?? 60)} notesPerBeat={+(o.per ?? 2)} /></div>;
       case 'rasgueado': return <div className="lesson-visual center"><Rasgueado kind={(rest[0] as 'four') ?? 'four'} chord={o.chord ?? 'E'} /></div>;
       case 'hand': return <div className="lesson-visual hand-pair">{rest[0] !== 'right' && <LeftHand />}{rest[0] !== 'left' && <RightHand />}</div>;

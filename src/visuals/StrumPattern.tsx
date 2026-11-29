@@ -12,10 +12,10 @@ import { RASG_FINGERS, RASG_BACK, RASG_ARM, RASG_THUMB, rasgFinger } from './art
 // all fingers curled except the index, which sticks out a little so its nail brushes the strings
 const STRUM_FINGERS = RASG_FINGERS.map(f => f.f === 'i' ? rasgFinger(f.x, f.len * 0.72, f.w, f.tilt, true) : rasgFinger(f.x, f.len, f.w, f.tilt, false));
 
-export function countLabels(slots: number, beatsPerBar = 4) {
+export function countLabels(slots: number, beatsPerBar = 4, start = 1) {
   const per = slots / beatsPerBar;
   return Array.from({ length: slots }, (_, i) => {
-    const b = Math.floor(i / per) + 1;
+    const b = ((Math.floor(i / per) + start - 1) % beatsPerBar) + 1;
     const sub = i % per;
     if (sub === 0) return String(b);
     if (per === 2) return '&';
@@ -24,9 +24,9 @@ export function countLabels(slots: number, beatsPerBar = 4) {
   });
 }
 
-export function StrumPattern({ pattern, bpm: initialBpm = 70, chords = ['G'], beatsPerBar = 4, title }: { pattern: string; bpm?: number; chords?: string[]; beatsPerBar?: number; title?: string }) {
+export function StrumPattern({ pattern, bpm: initialBpm = 70, chords = ['G'], beatsPerBar = 4, start: startBeat = 1, title }: { pattern: string; bpm?: number; chords?: string[]; beatsPerBar?: number; start?: number; title?: string }) {
   const slots = pattern.replace(/\s/g, '').split('');
-  const labels = countLabels(slots.length, beatsPerBar);
+  const labels = countLabels(slots.length, beatsPerBar, startBeat);
   const [bpm, setBpm] = useState(initialBpm);
   const [cur, setCur] = useState(-1);
   const [running, setRunning] = useState(false);
