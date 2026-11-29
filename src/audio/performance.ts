@@ -209,3 +209,17 @@ export function analyseTake(opts: {
         : `${greenCount} of ${bars.length} bars solid. Tap a bar to see what happened.`;
   return { bars, trouble, greenCount, meanAbsOffsetMs: offs.length ? offs.reduce((a, b) => a + b, 0) / offs.length : null, headline };
 }
+
+/**
+ * If every strum in a take was off by about the same amount, that's almost certainly the
+ * microphone's delay rather than the player. Returns that amount in ms (+ = late), or null if the
+ * timing varied (that's the player, and it's what the bar colours are for).
+ */
+export function consistentOffset(bars: BarResult[]): number | null {
+  const offs = bars.map(b => b.offsetMs).filter((x): x is number => x !== null);
+  if (offs.length < 4) return null;
+  const med = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+  const m = med(offs);
+  const spread = med(offs.map(o => Math.abs(o - m)));
+  return Math.abs(m) >= 60 && spread <= 45 ? Math.round(m) : null;
+}

@@ -256,7 +256,7 @@ export const store = {
 
 /** The delay (ms) used to line up what the mic hears with the metronome. */
 export function effectiveLatency(s: Settings): { ms: number; source: string } {
-  if (s.strumMs != null) return { ms: s.strumMs, source: 'strum-along test' };
+  if (s.strumMs != null) return { ms: s.strumMs, source: 'measured from your strumming' };
   if (s.loopbackMs != null && !s.headphones) return { ms: s.loopbackMs, source: 'speaker test' };
   return { ms: 60, source: 'a rough guess (run a calibration test)' };
 }

@@ -13,3 +13,15 @@ describe('live bar verdicts', () => {
     expect(barVerdict(bar({ status: 'red', onsetFrame: null, offsetMs: null })).detail).toMatch(/No strum heard/);
   });
 });
+
+import { consistentOffset } from '../src/audio/performance';
+describe('microphone delay hint', () => {
+  const bars = (offs: (number | null)[]) => offs.map((o, i) => ({ bar: i + 1, chord: 'E', prevChord: null, expectedFrame: 0, onsetFrame: o === null ? null : 1, offsetMs: o, chordResult: null, extraStrums: 0, status: 'amber' as const, messages: [] }));
+  it('spots strums all late by the same amount (delay), not uneven playing', () => {
+    expect(consistentOffset(bars([140, 150, 135, 160, 145, 138]))).toBe(145);
+    expect(consistentOffset(bars([-90, -85, -100, -95]))).toBe(-90);
+    expect(consistentOffset(bars([20, -30, 10, 40, -15]))).toBeNull();        // on time
+    expect(consistentOffset(bars([150, -40, 300, 20, 90, -120]))).toBeNull(); // uneven: that's the player
+    expect(consistentOffset(bars([150, 150, null]))).toBeNull();              // too little to go on
+  });
+});

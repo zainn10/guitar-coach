@@ -9,6 +9,8 @@ import { SongMap, SongMapKey } from './SongMap';
 import { chordById } from '../content';
 import { STRING_SHORT } from '../audio/notes';
 import { useStore } from '../ui';
+import { consistentOffset } from '../audio/performance';
+import { store, effectiveLatency } from '../storage/store';
 import type { Take } from '../checks/TakeRunner';
 import { TroubleLink } from '../screens/Help';
 
@@ -61,6 +63,7 @@ export function TakeView({ take, onFixIt, showSave = true }: { take: Take; onFix
   return (
     <div className="take-view">
       <p className="headline">{result.headline}</p>
+      <DelayHint take={take} />
       <SongMap bars={result.bars} beatMs={beatMs} selected={sel === undefined ? undefined : result.bars[sel]?.bar} onSelect={b => setSel(result.bars.findIndex(x => x.bar === b))} />
       <SongMapKey />
       {range && onFixIt && (
@@ -108,6 +111,26 @@ export function TakeView({ take, onFixIt, showSave = true }: { take: Take; onFix
         </div>
       )}
       {showSave && <button className="btn link" onClick={() => saveRecording(encodeWav(take.signal, take.sr), `take-${take.song.id}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.wav`)}>Save this take as a sound file</button>}
+    </div>
+  );
+}
+
+/** "All your strums were late by the same amount": offer to correct the microphone delay. */
+function DelayHint({ take }: { take: Take }) {
+  const { settings } = useStore();
+  const [applied, setApplied] = useState<number | null>(null);
+  const off = consistentOffset(take.result.bars);
+  if (off === null && applied === null) return null;
+  if (applied !== null) return <p className="note ok">Done: the app now allows {applied} ms for your microphone. Press <strong>Try again</strong> (or Play again) and your timing will be judged with it.</p>;
+  const now = effectiveLatency(settings).ms;
+  const next = Math.min(600, Math.max(0, now + (off ?? 0)));
+  return (
+    <div className="note warn delay-hint">
+      <p><strong>Your strums were all about {Math.abs(off!)} ms {off! > 0 ? 'late' : 'early'}, by almost exactly the same amount.</strong> That's usually the delay in your computer's microphone, not your playing.</p>
+      <div className="row wrap">
+        <button className="btn primary" onClick={() => { store.setSettings({ strumMs: next }); setApplied(next); }}>Correct it (allow {next} ms)</button>
+        <a className="btn" href="#settings">Or run the 10-second test in Settings</a>
+      </div>
     </div>
   );
 }
