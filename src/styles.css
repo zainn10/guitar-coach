@@ -639,3 +639,14 @@ kbd { font: inherit; font-size: 11px; padding: 1px 5px; border: 1px solid var(--
 .tuner-held { opacity: .55; transition: opacity .4s; }
 .fixed-w-demo { min-width: 15.5em; justify-content: center; }
 .guide-toggle { display: block; margin-top: 8px; }
+
+/* Chord library tiles: the diagram always fits its tile, centred, and all diagrams line up */
+.chord-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
+.chord-tile { grid-template-columns: minmax(0, 1fr); align-content: start; }
+.chord-tile .chord-diagram { width: 100% !important; max-width: 220px; justify-self: center; }
+.chord-tile .chord-diagram figcaption { min-height: 2.7em; align-items: baseline; align-content: flex-start; flex-wrap: wrap; row-gap: 0; }
+.chord-tile .chord-diagram .chord-name { font-size: .85rem; line-height: 1.25; }
+.chord-tile > .small { justify-self: center; }
+/* Player's view diagrams are wide and short: give them wider tiles */
+.chord-grid.view-player { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.chord-grid.view-player .chord-tile .chord-diagram { max-width: 340px; }

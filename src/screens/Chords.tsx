@@ -33,7 +33,7 @@ export function Chords({ sub }: { sub?: string }) {
         </div>
       </header>
       <FingerLegend />
-      <div className="chord-grid">
+      <div className={`chord-grid view-${settings.diagramView}`}>
         {[...taught].sort((a, b) => rank(a.id) - rank(b.id)).map(c => {
           const open = soFar.includes(c.id);
           const lesson = LESSONS.find(l => l.chords.includes(c.id));
