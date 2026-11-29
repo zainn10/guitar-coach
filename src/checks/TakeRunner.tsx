@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { engine } from '../audio/engine';
 import { scheduleClicks } from '../audio/metronome';
+import { scheduleStrums } from '../audio/sounds';
 import { analyseTake, Song, TakeResult, barStrums, BarResult } from '../audio/performance';
 import { useStrums } from '../audio/useStrums';
 import { ChordDiagram } from '../visuals/ChordDiagram';
 import { CHORDS, chordById, THRESHOLDS } from '../content';
-import { effectiveLatency } from '../storage/store';
+import { effectiveLatency, store } from '../storage/store';
 import { useStore, startMic, stopMic, micErrorText, MicIcon } from '../ui';
 
 export interface Take { signal: Float32Array; sr: number; downbeats: number[]; result: TakeResult; bpm: number; song: Song }
@@ -30,7 +31,9 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
   onResult: (take: Take) => void; onStart?: () => void; startLabel?: string; compact?: boolean;
 }) {
   const { settings } = useStore();
-  const [phase, setPhase] = useState<'idle' | 'running' | 'analysing'>('idle');
+  const [phase, setPhase] = useState<'idle' | 'running' | 'analysing' | 'demo'>('idle');
+  const stopDemo = useRef<() => void>(() => {});
+  const stopGuide = useRef<() => void>(() => {});
   const [pos, setPos] = useState<{ bar: number; beat: number } | null>(null);
   const [flash, setFlash] = useState(0);
   const [err, setErr] = useState<string | null>(null);
@@ -44,10 +47,36 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
   const sequence: number[] = [];
   for (let l = 0; l < loops; l++) for (let b = b0; b <= b1; b++) sequence.push(b - 1);
   useStrums(() => setFlash(f => f + 1), phase === 'running');
-  useEffect(() => () => cancel.current(), []);
+  useEffect(() => () => { cancel.current(); stopDemo.current(); stopGuide.current(); }, []);
+
+  /** The strums of the bars in `seq`, as times: bar k starts at `firstBar + k * barDur`. */
+  const strumTimes = (seq: number[], firstBar: number, beatDur: number) => {
+    const barDur = beatDur * song.beatsPerBar;
+    return seq.flatMap((bi, k) => barStrums(song, bi).strums.map(st => ({ at: firstBar + k * barDur + st.beat * beatDur, chord: chordById(st.chord), dir: st.dir === 'U' ? 'up' as const : 'down' as const })));
+  };
+
+  // "Hear how it should sound": count-in, then the first few bars played properly, with the click.
+  const demo = async () => {
+    if (phase === 'demo') { stopDemo.current(); return; }
+    const ctx = await engine.ensureContext();
+    const beatDur = 60 / bpm, bpb = song.beatsPerBar, barDur = beatDur * bpb;
+    const seq = sequence.slice(0, 8);
+    const t0 = ctx.currentTime + 0.4;
+    const clicks = scheduleClicks(ctx, t0, (song.countInBars + seq.length) * bpb, beatDur, bpb, settings.headphones ? 0.5 : 0.35);
+    const stopStrums = await scheduleStrums(strumTimes(seq, t0 + song.countInBars * barDur, beatDur));
+    setPhase('demo');
+    const timer = setInterval(() => {
+      const b = Math.floor((ctx.currentTime - t0) / beatDur);
+      if (b < 0) return setPos({ bar: -1, beat: -1 });
+      if (b >= (song.countInBars + seq.length) * bpb + 2) { stopDemo.current(); return; }
+      setPos({ bar: Math.floor(b / bpb) - song.countInBars, beat: b % bpb });
+    }, 25);
+    stopDemo.current = () => { clicks.cancel(); stopStrums(); clearInterval(timer); setPos(null); setPhase('idle'); stopDemo.current = () => {}; };
+  };
 
   const start = async () => {
     setErr(null); setLive({}); setLastLive(null);
+    stopDemo.current();
     onStart?.();
     try { await startMic(); } catch (e) { setErr(micErrorText(e)); return; }
     const ctx = engine.ctx!;
@@ -60,6 +89,8 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
     const t0 = ctx.currentTime + 0.6;
     const clicks = scheduleClicks(ctx, t0, totalBeats, beatDur, bpb, settings.headphones ? 0.5 : 0.35);
     const end = t0 + totalBeats * beatDur;
+    // faint guide guitar (headphones only: through speakers the mic would hear it as your playing)
+    if (settings.guideGuitar && settings.headphones) scheduleStrums(strumTimes(sequence, t0 + song.countInBars * barDur, beatDur), 0.14).then(s => { stopGuide.current = s; });
     setPhase('running');
     let stopped = false;
     const L0 = Math.round((lat.ms / 1000) * sr);
@@ -87,7 +118,7 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
         }
       }
     }, 25);
-    cancel.current = () => { stopped = true; clicks.cancel(); clearInterval(timer); stopMic(); setPos(null); setPhase('idle'); };
+    cancel.current = () => { stopped = true; clicks.cancel(); stopGuide.current(); clearInterval(timer); stopMic(); setPos(null); setPhase('idle'); };
     const L = Math.round((lat.ms / 1000) * sr);
     const recFrom = Math.round(t0 * sr) - Math.round(0.3 * sr);
     const recTo = Math.round(end * sr) + L + Math.round(0.3 * sr);
@@ -110,7 +141,8 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
     onResult({ signal, sr, downbeats, result, bpm, song: played });
   };
 
-  const running = phase === 'running';
+  const running = phase === 'running' || phase === 'demo';
+  const demoing = phase === 'demo';
   const k = pos && pos.bar >= 0 ? Math.min(pos.bar, sequence.length - 1) : 0;
   const counting = running && (!pos || pos.bar < 0);
   const curBar = sequence[k];
@@ -130,7 +162,7 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
       {(running || phase === 'idle') && (
         <div className="stage">
           <div className="stage-main">
-            <p className="stage-label">{counting ? 'Get ready' : running ? 'Now' : 'First chord'}</p>
+            <p className="stage-label">{demoing ? (counting ? 'Example: count-in' : 'Example: listen') : counting ? 'Get ready' : running ? 'Now' : 'First chord'}</p>
             <ChordDiagram chord={chordById(curChord)} view={settings.diagramView} width={compact ? 190 : 230} />
           </div>
           <div className="stage-side">
@@ -142,7 +174,7 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
             </div>
             {song.pattern && <p className="pattern-line" aria-label="Strumming pattern">{song.pattern.split('').map((c, i) => <span key={i} className={c === '-' ? 'ghost' : ''}>{c === 'D' ? '↓' : c === 'U' ? '↑' : '·'}</span>)}</p>}
             <p className="small muted">{counting ? `Count-in: ${song.countInBars} bar of clicks, then start.` : running ? 'Keep going, even if a chord is not ready.' : `${sequence.length} bars at ${bpm} bpm`}</p>
-            <div className={`heard ${flash ? 'f' + (flash % 2) : ''}`} aria-hidden>{running ? 'heard' : ''}</div>
+            <div className={`heard ${flash ? 'f' + (flash % 2) : ''}`} aria-hidden>{running && !demoing ? 'heard' : ''}</div>
             {/* the verdict for the bar you just played; fixed height so nothing jumps */}
             <div className="live-verdict" aria-live="polite">
               {running && lastLive !== null && live[lastLive] && (() => {
@@ -150,16 +182,23 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
                 return <><span className={`lv-word s-${live[lastLive].status}`}>Bar {sequence[lastLive] + 1}: {v.word}</span><span className="lv-detail small">{v.detail}</span></>;
               })()}
             </div>
-            {next && running && !counting && <div className="next"><p className="stage-label">Next</p><ChordDiagram chord={chordById(next)} view={settings.diagramView} width={130} /></div>}
+            {next && running && !counting && !demoing && <div className="next"><p className="stage-label">Next</p><ChordDiagram chord={chordById(next)} view={settings.diagramView} width={130} /></div>}
           </div>
         </div>
       )}
       <div className="row wrap">
-        {!running
-          ? <button className="btn primary big" onClick={start} disabled={phase === 'analysing'}>{phase === 'analysing' ? 'Checking…' : startLabel}</button>
-          : <button className="btn big stop" onClick={() => cancel.current()}>Stop (mic off)</button>}
-        <span className="small muted"><MicIcon on={running} /> {running ? 'Microphone on for this take.' : 'Mic switches on for the take only.'}</span>
+        {phase === 'running'
+          ? <button className="btn big stop" onClick={() => cancel.current()}>Stop (mic off)</button>
+          : <button className="btn primary big" onClick={start} disabled={phase === 'analysing'}>{phase === 'analysing' ? 'Checking…' : startLabel}</button>}
+        {phase !== 'running' && <button className="btn big fixed-w-demo" onClick={demo} disabled={phase === 'analysing'}>{demoing ? '■ Stop example' : '▶ Hear how it should sound'}</button>}
+        <span className="small muted"><MicIcon on={phase === 'running'} /> {phase === 'running' ? 'Microphone on for this take.' : 'Mic switches on for the take only.'}</span>
       </div>
+      {phase !== 'running' && (
+        <label className={`small guide-toggle ${settings.headphones ? '' : 'muted'}`}>
+          <input type="checkbox" checked={!!settings.guideGuitar && settings.headphones} disabled={!settings.headphones} onChange={e => store.setSettings({ guideGuitar: e.target.checked })} />
+          {' '}Faint guide guitar while I play{settings.headphones ? ' (so you can join in at the same pace)' : ': needs headphones, or the microphone would hear it as your playing. Switch to headphones in Settings.'}
+        </label>
+      )}
       {err && <p className="error" role="alert">{err}</p>}
     </div>
   );

@@ -55,3 +55,46 @@ export async function playChuck(when: number, gain = 0.25) {
 
 /** Stop helper: cancels a list of scheduled sources. */
 export const stopAll = (srcs: (AudioBufferSourceNode | undefined)[]) => srcs.forEach(s => { try { s?.stop(); } catch { /* done */ } });
+
+// Ready-made strums, rendered once per chord and direction (rendering is slow, playing is cheap).
+const strumCache = new Map<string, AudioBuffer>();
+async function strumBuffer(chord: ChordShape, dir: 'down' | 'up'): Promise<AudioBuffer> {
+  const c = await ctx();
+  const key = `${chord.id}|${dir}|${c.sampleRate}`;
+  let b = strumCache.get(key);
+  if (!b) {
+    const sr = c.sampleRate;
+    const buf = new Float32Array(Math.round(sr * 2.2));
+    addStrum(buf, sr, 0, chord, { gain: dir === 'down' ? 0.3 : 0.17, direction: dir, spreadMs: dir === 'down' ? 18 : 8 });
+    b = c.createBuffer(1, buf.length, sr);
+    b.copyToChannel(buf, 0);
+    strumCache.set(key, b);
+  }
+  return b;
+}
+
+/**
+ * Schedule a guitar playing the given strums (times in AudioContext seconds) at `volume`.
+ * Each new strum cuts the previous one short, as a real hand would. Returns a cancel function.
+ */
+export async function scheduleStrums(strums: { at: number; chord: ChordShape; dir: 'down' | 'up' }[], volume = 1): Promise<() => void> {
+  const c = await ctx();
+  const out = c.createGain();
+  out.gain.value = volume;
+  out.connect(c.destination);
+  const srcs: AudioBufferSourceNode[] = [];
+  const sorted = [...strums].sort((a, b) => a.at - b.at);
+  for (let i = 0; i < sorted.length; i++) {
+    const s = sorted[i];
+    const src = c.createBufferSource();
+    src.buffer = await strumBuffer(s.chord, s.dir);
+    const g = c.createGain();
+    src.connect(g); g.connect(out);
+    const start = Math.max(s.at, c.currentTime + 0.01);
+    src.start(start);
+    const next = sorted[i + 1];
+    if (next) { g.gain.setValueAtTime(1, next.at); g.gain.linearRampToValueAtTime(0, next.at + 0.06); src.stop(next.at + 0.08); }
+    srcs.push(src);
+  }
+  return () => { stopAll(srcs); try { out.disconnect(); } catch { /* gone */ } };
+}

@@ -637,3 +637,5 @@ kbd { font: inherit; font-size: 11px; padding: 1px 5px; border: 1px solid var(--
 .fp-dot.sel { border-color: var(--fg); transform: scale(1.12); }
 .fp-summary { margin: 0 0 10px; padding-left: 1.2em; }
 .tuner-held { opacity: .55; transition: opacity .4s; }
+.fixed-w-demo { min-width: 15.5em; justify-content: center; }
+.guide-toggle { display: block; margin-top: 8px; }

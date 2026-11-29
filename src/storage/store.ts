@@ -19,6 +19,8 @@ export interface Settings {
   /** Read-aloud speed (1 = normal) and chosen voice. */
   speechRate?: number;
   speechVoice?: string;
+  /** Play-alongs: a faint guide guitar plays along during the take (headphones only). */
+  guideGuitar?: boolean;
 }
 
 export interface ChordAttempt { t: number; verdict: ChordVerdict; issues: string[] }
