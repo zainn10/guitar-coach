@@ -1,12 +1,13 @@
 ---
 name: ui-ux-polish
-description: Design rules and polish techniques for making an app or web page look deliberate and premium instead of flat and generic. Use whenever designing, redesigning, reviewing or polishing any user interface (web app, mobile web, dashboard, landing page, component), when the user says a screen "looks flat", "looks generic", "looks cheap", asks for a UI/UX pass, a redesign, a design review, or "make it look better". Covers three composition rules (layers/depth, one tappable accent colour, extreme size contrast), ten CSS polish techniques (concentric radius, alpha borders, OKLCH palettes and gradients, matched icon weight, masked scroll edges, blurred icon swaps, dark-mode depth, dynamic viewport units, multiply blending), and a verification routine (screenshots in both themes and widths, hover-contrast sweep).
+description: Design rules and polish techniques for making an app or web page look deliberate and premium instead of flat and generic. Use whenever designing, redesigning, reviewing or polishing any user interface (web app, mobile web, dashboard, landing page, component), when the user says a screen "looks flat", "looks generic", "looks cheap", asks for a UI/UX pass, a redesign, a design review, or "make it look better". Also use it for animation, transitions, micro-interactions and "make it feel alive/smoother" requests. Covers three composition rules (layers/depth, one tappable accent colour, extreme size contrast), ten CSS polish techniques (concentric radius, alpha borders, OKLCH palettes and gradients, matched icon weight, masked scroll edges, blurred icon swaps, dark-mode depth, dynamic viewport units, multiply blending), 19 principles of UX and motion (exaggeration, origin awareness, staggering, squash and stretch, rubber banding, Doherty threshold, anticipation, Fitts's law, easing, Hick's law, follow-through, arcs, Von Restorff, timing, interruptible motion, secondary action, solid drawing, frequency of use, peak-end rule), and a verification routine (screenshots in both themes and widths, hover-contrast sweep).
 ---
 
 # UI/UX polish
 
-Two parts: **three composition rules** (how a screen is arranged) and **ten polish techniques** (CSS
-details that separate "fine" from "crafted"). Then **verify** everything in real screenshots.
+Three parts: **three composition rules** (how a screen is arranged), **ten polish techniques** (CSS
+details that separate "fine" from "crafted") and **19 UX and motion principles** (how things move and
+respond). Then **verify** everything in real screenshots.
 
 Before changing anything, look: screenshot every page (light + dark, desktop ~1280 px + phone ~390 px)
 so you have a "before" to compare against. Never judge a design from the code alone.
@@ -82,6 +83,70 @@ A screen feels flat when everything sits on one plane (a stack of equal white ca
     in **light mode only**, so the white melts into the card. Never in dark mode (the image would go
     black); there, frame the image on a light mat instead.
 
+## Part 2b: 19 principles of UX and motion
+
+Motion should explain what happened, never decorate. Every animation must respect
+`@media (prefers-reduced-motion: reduce)` (switch to an instant change or a plain fade), must never shift
+the layout or move a control the user is about to press, and must never block input.
+
+**Shared motion tokens** (define once, reuse everywhere):
+```css
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);       /* things arriving: fast start, gentle stop */
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);    /* things moving across the screen */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1); /* small overshoot: follow-through */
+  --t-micro: 120ms;  /* press feedback, hovers */
+  --t-short: 200ms;  /* toggles, small reveals */
+  --t-medium: 320ms; /* panels, cards expanding */
+  --t-long: 500ms;   /* page-level or celebratory moments only */
+}
+```
+
+1. **Exaggeration.** Feedback must be big enough to notice: a wrong answer shakes, success pops. Keep it
+   short (≤ 400 ms) and proportional; never exaggerate an *uncertain* result (show it calmly).
+2. **Origin awareness.** Things grow out of what was tapped (set `transform-origin` to the trigger, or use
+   the View Transitions API / FLIP from the trigger's rect). Menus open from their button, details expand
+   from their header.
+3. **Staggering.** When a list or grid appears, items arrive one after another with a small delay
+   (30–50 ms each, cap the total at ~300 ms; `animation-delay: calc(var(--i) * 40ms)`). Only on first
+   appearance, not on every re-render.
+4. **Squash and stretch.** Pressed things give a little (`:active { transform: scale(.97) }`, toggles
+   stretch slightly while sliding). Transform only, so layout never moves.
+5. **Rubber banding.** Dragging or scrolling past a limit resists and springs back (native
+   `overscroll-behavior` where possible; custom drags: move at ~⅓ speed past the edge, spring back).
+6. **Doherty threshold.** Respond within 400 ms. Acknowledge every action immediately (pressed state,
+   "Listening…", a skeleton/placeholder), even if the result takes longer. Use optimistic UI where safe.
+7. **Anticipation.** A brief wind-up tells users what's about to happen: a count-in before a timed take, a
+   button that dips before launching, a card that lifts before it moves.
+8. **Fitts's law.** Frequent and important targets are big and close to where the hand or cursor already
+   is (≥ 44 px on touch; primary action at the bottom on phones). Dangerous actions are smaller and away
+   from common ones.
+9. **Slow in, slow out.** Nothing starts or stops instantly: use easing (`--ease-out` for arriving,
+   `--ease-in-out` for moving). Never `linear` for UI movement (fine for progress and rotations).
+10. **Hick's law.** More choices = slower decisions. Show the one recommended action prominently; tuck
+    the rest away (progressive disclosure, "more options").
+11. **Follow-through.** Things settle instead of stopping dead: a tiny overshoot on success ticks, badges
+    and toggles (`--ease-spring`).
+12. **Arcs.** Things travelling across the screen move along a curve, not a straight line (animate x and y
+    with different easings, or `offset-path`).
+13. **Von Restorff effect.** The item that differs is the one remembered: make the recommended plan, the
+    next step or the key number visually distinct, and only one per view.
+14. **Timing.** Duration matches distance and importance: micro 100–150 ms, small 200 ms, panels ~300 ms,
+    celebrations ≤ 500–800 ms. Exits are faster than entrances.
+15. **Interruptible motion.** Users can change their mind mid-animation: use CSS transitions (they
+    reverse from where they are) rather than fire-and-forget keyframes for state toggles; never lock input
+    while something animates.
+16. **Secondary action.** A small supporting motion reinforces the main one: an icon that reacts to sound
+    level while recording, a count that ticks up while a bar fills. Subtle and never distracting.
+17. **Solid drawing.** Give flat UI some physical depth: a hero card tilts a few degrees toward the cursor
+    (`perspective` + `rotateX/rotateY`, max ~6°, only on `(hover: hover) and (pointer: fine)`), with light
+    and shadow consistent with the layers rule.
+18. **Frequency of use.** Order navigation and actions by how often they're used; the most frequent are
+    one tap away and in the same place every time. Rare settings live deeper.
+19. **Peak-end rule.** People remember the best moment and the ending. Make achievements feel like an
+    achievement (a short celebration: confetti burst, a tick with follow-through, a summary of what was
+    done) and end sessions on a positive note. Keep it brief and skippable.
+
 ## Part 3: guardrails (don't break the app while polishing)
 
 - **Restyle, don't re-engineer.** A visual pass shouldn't change behaviour, content or data logic.
@@ -102,13 +167,15 @@ A screen feels flat when everything sits on one plane (a stack of equal white ca
 1. Build and screenshot every page: light + dark × desktop + phone, plus key states (empty/first run,
    loading, an open dialog or check, error/success results). Playwright works well
    (`chromium.launch()`, `colorScheme: 'dark'`, viewport per width; seed localStorage for realistic data).
-2. Look at each screenshot critically against the three rules: one huge thing? accent only on
+2. For motion: record or step through key interactions (Playwright `page.clock`, or screenshots at
+   several moments), check reduced-motion mode, and confirm nothing moves the layout.
+3. Look at each screenshot critically against the three rules: one huge thing? accent only on
    tappables? depth where it matters? Iterate until it's clean.
-3. Run the hover-contrast sweep (`scripts/hover-contrast.cjs` in this skill): it hovers every visible
+4. Run the hover-contrast sweep (`scripts/hover-contrast.cjs` in this skill): it hovers every visible
    button/link on each page in both themes and flags any whose text contrast drops below 3:1 (this
    catches the specificity trap above). Usage:
    `node .claude/skills/ui-ux-polish/scripts/hover-contrast.cjs <url-or-file-base> page1 page2 …`
-4. Check for overflow at phone width (`document.documentElement.scrollWidth > innerWidth`).
-5. Run the project's type-check and tests. A redesign must leave them all passing.
-6. Report: what changed per page, the accent and type scale chosen, which techniques were applied
+5. Check for overflow at phone width (`document.documentElement.scrollWidth > innerWidth`).
+6. Run the project's type-check and tests. A redesign must leave them all passing.
+7. Report: what changed per page, the accent and type scale chosen, which techniques were applied
    where, anything skipped and why, and the before/after screenshot paths.
