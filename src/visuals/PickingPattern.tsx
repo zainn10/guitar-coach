@@ -1,4 +1,5 @@
 // Fingerpicking pattern (p-i-m-a): which finger plucks which string, in order, animated with sound.
+import { Swap } from '../ui';
 import { useEffect, useRef, useState } from 'react';
 import { startLoop, Loop } from '../audio/scheduler';
 import { playNote } from '../audio/sounds';
@@ -69,7 +70,7 @@ export function PickingPattern({ pattern, chord = 'Am', bpm: initialBpm = 60, no
         </svg>
       </div>
       <div className="row wrap center-row">
-        {running ? <button className="btn primary small" onClick={stop}>■ Stop</button> : <button className="btn primary small" onClick={start}>▶ Play ({chord})</button>}
+        <button className="btn primary small" onClick={running ? stop : start}><Swap on={running} a="■ Stop" b={`▶ Play (${chord})`} /></button>
         <label className="small">Tempo <input type="range" min={30} max={140} value={bpm} onChange={e => { setBpm(+e.target.value); if (running) stop(); }} /> {bpm} <abbr className="term" title="beats per minute: how fast the music goes">bpm</abbr></label>
       </div>
       <ul className="rh-legend">{['p', 'i', 'm', 'a'].map(f => <li key={f}><span className="swatch" style={{ background: RH_FINGERS[f].color }}>{f}</span>{RH_FINGERS[f].name}</li>)}</ul>

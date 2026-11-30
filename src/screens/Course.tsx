@@ -4,7 +4,7 @@ import { LessonBody } from '../visuals/LessonBody';
 import { ChordDiagram, chordText } from '../visuals/ChordDiagram';
 import { LessonChecks } from '../checks/Checks';
 import { AskClaude } from '../ask/AskClaude';
-import { Card, useStore, PageHead } from '../ui';
+import { Card, useStore, PageHead, LockIcon } from '../ui';
 import { store } from '../storage/store';
 import { COURSE_ORDER } from '../content';
 import { useEffect, useRef, useState } from 'react';
@@ -54,7 +54,7 @@ export function Course() {
                     <div>
                       <h2>{track && <span className="track-tag">Track</span>}{st.title.replace(/^Track:\s*/, '')}{here && <span className="now-tag">{p.passed ? "You're here" : 'Open'}</span>}</h2>
                       <p className="muted">{st.intro}</p>
-                      {!open && needs.length > 0 && <p className="small muted needs">🔒 Opens after: {needs.map(n => `${n}. ${titleOf(n).replace(/^Track:\s*/, '')}`).join(' and ')}</p>}
+                      {!open && needs.length > 0 && <p className="small muted needs"><LockIcon /> Opens after: {needs.map(n => `${n}. ${titleOf(n).replace(/^Track:\s*/, '')}`).join(' and ')}</p>}
                     </div>
                     <span className="small muted stage-count">{p.passed}/{p.total} <span className="fold" aria-hidden>{isOpen ? '▴' : '▾'}</span></span>
                   </button>
@@ -66,7 +66,7 @@ export function Course() {
                       return (
                         <li key={id} className={`ls-${s} ${l.flamenco ? 'flam' : ''} ${checkpoint ? 'checkpoint' : ''}`}>
                           {s === 'locked'
-                            ? <span className="lesson-row"><span className="ls-dot">🔒</span><span className="ls-title">{checkpoint && <span className="cp-tag">Checkpoint</span>}{l.title}</span><span className="small muted">{l.minutes} min</span></span>
+                            ? <span className="lesson-row"><span className="ls-dot"><LockIcon /></span><span className="ls-title">{checkpoint && <span className="cp-tag">Checkpoint</span>}{l.title}</span><span className="small muted">{l.minutes} min</span></span>
                             : <a className="lesson-row" href={`#lesson/${id}`}><span className="ls-dot">{s === 'passed' ? '✓' : '●'}</span><span className="ls-title">{checkpoint && <span className="cp-tag">Checkpoint</span>}{l.flamenco && <span className="flam-tag">Flamenco</span>}{l.title}</span><span className="small muted">{l.minutes} min</span></a>}
                         </li>
                       );
@@ -95,7 +95,7 @@ export function LessonPage({ id }: { id: string }) {
   if (status === 'locked') return (
     <div className="stack">
       <a className="back-link" href="#course">← Course</a>
-      <Card><h1>🔒 {l.title}</h1><p>This lesson unlocks when you pass the one before it. No skipping ahead: each step builds on the last.</p>{prev && <a className="btn primary" href={`#lesson/${prev}`}>Go to the previous lesson</a>}</Card>
+      <Card><h1><LockIcon /> {l.title}</h1><p>This lesson unlocks when you pass the one before it. No skipping ahead: each step builds on the last.</p>{prev && <a className="btn primary" href={`#lesson/${prev}`}>Go to the previous lesson</a>}</Card>
     </div>
   );
   return (
@@ -115,7 +115,7 @@ export function LessonPage({ id }: { id: string }) {
         {prev ? <a className="btn" href={`#lesson/${prev}`}>← {lessonById(prev)?.title}</a> : <span />}
         {next && (status === 'passed'
           ? (l.checks.length ? <span /> : <a className="btn primary" href={`#lesson/${next}`}>Next: {lessonById(next)?.title} →</a>)
-          : <span className="btn disabled" aria-disabled>🔒 Pass the check to unlock the next lesson</span>)}
+          : <span className="btn disabled" aria-disabled><LockIcon /> Pass the check to unlock the next lesson</span>)}
       </nav>
     </div>
     <LessonAside lesson={l} passed={status === 'passed'} next={next} />

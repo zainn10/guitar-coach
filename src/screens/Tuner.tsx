@@ -3,22 +3,24 @@ import { engine } from '../audio/engine';
 import { tunerReading, TunerReading, TunerSmoother, TunerTracker } from '../audio/tuner';
 import { OPEN_STRING_MIDI, midiToFreq, STRING_SHORT, STRING_LABEL, noteName, ordinal } from '../audio/notes';
 import { addPluck } from '../audio/synth';
-import { Card, MicGate, useStore, StopListening, useAutoOff, useEngineState } from '../ui';
+import { Card, MicGate, useStore, StopListening, useAutoOff, useEngineState, PageHead } from '../ui';
 import { THRESHOLDS } from '../content';
 
 export function Tuner() {
   const { running } = useEngineState();
   return (
     <div className="stack">
-      <header className="page-head">
-        <h1>Tuner</h1>
-        <p className="lead">Pluck one string at a time and let it ring. New nylon strings stretch for a week or two, so expect to retune often.</p>
-      </header>
+      <PageHead quiet title="Tuner" lead="Pluck one string at a time and let it ring. New nylon strings stretch for a week or two, so expect to retune often." />
       {running ? <TunerBody /> : (
-        <div className="grid-2 tuner-grid">
-          <MicGate why="The tuner listens to each string through the microphone."><TunerBody /></MicGate>
+        <>
+          <section className="tuner-hero" aria-label="Standard tuning">
+            <ol className="tuner-strings" aria-label="Standard tuning, thickest to thinnest: E A D G B E">
+              {[6, 5, 4, 3, 2, 1].map(s => <li key={s}><span>{STRING_SHORT[s]}</span><small>{ordinal(s)}</small></li>)}
+            </ol>
+            <MicGate why="The tuner listens to each string through the microphone."><TunerBody /></MicGate>
+          </section>
           <Card title="Hear the right note"><RefNotes /></Card>
-        </div>
+        </>
       )}
     </div>
   );

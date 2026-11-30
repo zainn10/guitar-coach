@@ -15,7 +15,7 @@ import { PickingPattern } from '../visuals/PickingPattern';
 import { Metronome } from '../visuals/Metronome';
 import { TabView } from '../visuals/Tab';
 import { TroubleLink, troublesFor } from './Help';
-import { Card, useStore, stopMic } from '../ui';
+import { Card, useStore, stopMic, Swap } from '../ui';
 import { streak, minutesOn } from './Progress';
 import { folderSupported } from '../storage/folder';
 
@@ -311,7 +311,7 @@ function BlockTimer({ minutes }: { minutes: number }) {
   return (
     <div className={`block-timer ${left === 0 ? 'up' : ''}`} aria-live={left === 0 ? 'polite' : 'off'}>
       {left === 0 ? <span>Time's up: move on when you're ready</span> : <span className="bt-time">{mm}:{ss}</span>}
-      {left > 0 && <button className="btn link small" onClick={() => setPaused(p => !p)}>{paused ? 'Resume' : 'Pause'}</button>}
+      {left > 0 && <button className="btn link small" onClick={() => setPaused(p => !p)}><Swap on={paused} a="Resume" b="Pause" /></button>}
     </div>
   );
 }

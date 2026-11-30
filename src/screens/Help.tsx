@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { ReadAloud } from '../visuals/ReadAloud';
 import troublesJson from '../../content/troubles.json';
 import { MistakeVisual } from '../visuals/Mistakes';
-import { Card } from '../ui';
+import { Card, PageHead } from '../ui';
 import { AskClaude } from '../ask/AskClaude';
 
 export interface Trouble { id: string; title: string; group: string; symptom: string; why: string; steps: string[]; visual?: string; related: string[] }
@@ -58,10 +58,7 @@ export function Help({ sub }: { sub?: string }) {
   const match = (t: Trouble) => !q || (t.title + t.symptom + t.why).toLowerCase().includes(q.toLowerCase());
   return (
     <div className="stack">
-      <header className="page-head">
-        <h1>Stuck on something?</h1>
-        <p className="lead">The things almost every beginner struggles with, and exactly how to fix them. The app also points you here automatically when a check shows you're stuck.</p>
-      </header>
+      <PageHead ghost="Help" eyebrow="Help" title="Stuck on something?" lead="The things almost every beginner struggles with, and exactly how to fix them. The app also points you here automatically when a check shows you're stuck." />
       <input className="search" type="search" placeholder="Search, e.g. buzzing, F chord, sore fingers" value={q} onChange={e => setQ(e.target.value)} aria-label="Search help topics" />
       {groups.map(g => {
         const items = TROUBLES.filter(t => t.group === g && match(t));

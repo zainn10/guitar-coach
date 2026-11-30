@@ -126,3 +126,24 @@ export function PageHead({ ghost, eyebrow, title, lead, quiet = false, className
     </header>
   );
 }
+
+/** A button label that swaps between two states (▶ Play ⇄ ■ Stop) with a quick blur crossfade.
+ *  Both labels are stacked in the same cell, so the button keeps the width of the longer one: it never moves. */
+export function Swap({ on, a, b }: { on: boolean; a: ReactNode; b: ReactNode }) {
+  return (
+    <span className="swap">
+      <span className={on ? 'swap-in' : 'swap-out'} aria-hidden={!on}>{a}</span>
+      <span className={on ? 'swap-out' : 'swap-in'} aria-hidden={on}>{b}</span>
+    </span>
+  );
+}
+
+/** A line-drawn lock, the same weight as the text beside it (the 🔒 emoji is heavier and coloured). */
+export function LockIcon() {
+  return (
+    <svg className="lock-icon" viewBox="0 0 16 16" width="0.95em" height="0.95em" aria-hidden>
+      <rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}

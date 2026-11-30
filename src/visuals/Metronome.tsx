@@ -1,3 +1,4 @@
+import { Swap } from '../ui';
 import { useEffect, useRef, useState } from 'react';
 import { startLoop, Loop } from '../audio/scheduler';
 import { playClick } from '../audio/sounds';
@@ -50,7 +51,7 @@ export function Metronome({ initialBpm = 60, compact = false, onBpm }: { initial
       </div>
       <input className="met-slider" type="range" min={30} max={200} value={bpm} onChange={e => change(+e.target.value)} aria-label="Tempo" />
       <div className="row wrap center-row">
-        {running ? <button data-pedal="go" data-pedal-prio="1" className="btn primary" onClick={stop}>■ Stop</button> : <button data-pedal="go" data-pedal-prio="1" className="btn primary" onClick={() => start()}>▶ Start</button>}
+        <button data-pedal="go" data-pedal-prio="1" className="btn primary" onClick={running ? stop : () => start()}><Swap on={running} a="■ Stop" b="▶ Start" /></button>
         <button className="btn" onClick={tap}>Tap tempo</button>
         <select aria-label="Beats per bar" value={beats} onChange={e => { const n = +e.target.value; setBeats(n); if (running) start(bpm, n); }}>
           {[2, 3, 4, 6].map(n => <option key={n} value={n}>{n} beats per bar</option>)}

@@ -1,6 +1,7 @@
 // Strumming pattern: arrows timed to the beat, an animated strumming hand that
 // keeps moving down-up like a pendulum (touching the strings only on the arrows),
 // and the actual sound so you can hear the rhythm.
+import { Swap } from '../ui';
 import { useEffect, useRef, useState } from 'react';
 import { startLoop, Loop } from '../audio/scheduler';
 import { playChord, playClick, playChuck } from '../audio/sounds';
@@ -99,7 +100,7 @@ export function StrumPattern({ pattern, bpm: initialBpm = 70, chords = ['G'], be
         </div>
       </div>
       <div className="row wrap center-row">
-        {running ? <button className="btn primary small" onClick={stop}>■ Stop</button> : <button className="btn primary small" onClick={start}>▶ Play pattern</button>}
+        <button className="btn primary small" onClick={running ? stop : start}><Swap on={running} a="■ Stop" b="▶ Play pattern" /></button>
         <label className="small">Tempo <input type="range" min={40} max={140} value={bpm} onChange={e => { setBpm(+e.target.value); if (running) stop(); }} /> {bpm} <abbr className="term" title="beats per minute: how fast the music goes">bpm</abbr></label>
         <label className="small"><input type="checkbox" checked={clicks} onChange={e => setClicks(e.target.checked)} /> Click</label>
       </div>

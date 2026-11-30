@@ -8,7 +8,7 @@ import { MistakeVisual } from '../visuals/Mistakes';
 import { TroubleLink, troublesFor } from './Help';
 import { playChord } from '../audio/sounds';
 import { AskClaude } from '../ask/AskClaude';
-import { Card, useStore } from '../ui';
+import { Card, useStore, PageHead, LockIcon } from '../ui';
 import { store } from '../storage/store';
 
 export function Chords({ sub }: { sub?: string }) {
@@ -36,14 +36,12 @@ export function Chords({ sub }: { sub?: string }) {
   const rank = (id: string) => (soFar.includes(id) ? 0 : 10000) + stageOf(id) * 1000 + orderOf(id);
   return (
     <div className="stack">
-      <header className="page-head">
-        <h1>Chord library</h1>
-        <p className="lead">Every chord you've learned, with the shape, how to build it, how to change to your other chords, and how to fix common problems.</p>
+      <PageHead ghost="Chords" eyebrow={`${soFar.length} of ${taught.length} open to you`} title="Chord library" lead="Every chord you've learned, with the shape, how to build it, how to change to your other chords, and how to fix common problems.">
         <div className="seg" role="radiogroup" aria-label="Diagram view">
           <button role="radio" aria-checked={settings.diagramView === 'chart'} className={settings.diagramView === 'chart' ? 'on' : ''} onClick={() => store.setSettings({ diagramView: 'chart' })}>Chord chart</button>
           <button role="radio" aria-checked={settings.diagramView === 'player'} className={settings.diagramView === 'player' ? 'on' : ''} onClick={() => store.setSettings({ diagramView: 'player' })}>Player's view</button>
         </div>
-      </header>
+      </PageHead>
       <div className="row wrap lib-filter">
         <input className="search" type="search" placeholder="Find a chord, e.g. Am, F, seventh" value={q} onChange={e => setQ(e.target.value)} aria-label="Find a chord" />
         <div className="seg" role="radiogroup" aria-label="Which chords">
@@ -64,7 +62,7 @@ export function Chords({ sub }: { sub?: string }) {
               <span className="small">{known.includes(c.id) ? '✓ learned' : 'learning now'}</span>
             </a>
           ) : (
-            <div key={c.id} className="chord-tile locked"><span className="chord-id">{c.name}</span><span className="small muted">🔒 Stage {lesson?.stage}</span></div>
+            <div key={c.id} className="chord-tile locked"><span className="chord-id">{c.name}</span><span className="small muted"><LockIcon /> Stage {lesson?.stage}</span></div>
           );
         })}
       </div>
@@ -82,10 +80,22 @@ function ChordDetail({ id }: { id: string }) {
   return (
     <div className="stack">
       <a className="back-link" href="#chords">← Chord library</a>
-      <header className="page-head row wrap spread">
-        <div><h1><span className="chord-badge">{chordSymbol(c.id)}</span> {c.name}</h1>{c.notes && <p className="lead">{c.notes}</p>}</div>
-        <div className="row"><button className="btn" onClick={() => playChord(c)}>▶ Hear it</button><a className="btn primary" href={`#practice/check/${c.id}`}>Check it with the mic</a></div>
-      </header>
+      <PageHead quiet className="chord-head" ghost={chordSymbol(c.id)} eyebrow="Chord" title={c.name} lead={c.notes} />
+      <section className="chord-hero">
+        <div className="build-wrap"><BuildChord chord={c} width={340} /></div>
+        <div className="chord-hero-side">
+          <div className="chord-actions">
+            <a className="btn primary big" href={`#practice/check/${c.id}`} data-pedal="go" data-pedal-prio="0">Check it with the mic</a>
+            <button className="btn" onClick={() => playChord(c)}>▶ Hear it</button>
+          </div>
+          <h2>Tips</h2>
+          {c.tips ? <ul className="tips">{c.tips.map(t => <li key={t}>{t}</li>)}</ul> : <p className="muted">Build it slowly, then check it with the mic.</p>}
+          <div className="seg" role="radiogroup" aria-label="Diagram view">
+            <button role="radio" aria-checked={d.settings.diagramView === 'chart'} className={d.settings.diagramView === 'chart' ? 'on' : ''} onClick={() => store.setSettings({ diagramView: 'chart' })}>Chord chart</button>
+            <button role="radio" aria-checked={d.settings.diagramView === 'player'} className={d.settings.diagramView === 'player' ? 'on' : ''} onClick={() => store.setSettings({ diagramView: 'player' })}>Player's view (as you look down)</button>
+          </div>
+        </div>
+      </section>
       {item && (
         <div className="strength-banner">
           <span className="sb-label">How you're doing on {chordSymbol(c.id)}</span>
@@ -94,16 +104,6 @@ function ChordDetail({ id }: { id: string }) {
           <span className="small muted">from {item.count} check{item.count === 1 ? '' : 's'}{item.strength < 0.75 ? ' · it comes up in your Today sessions until it\'s solid' : ''}</span>
         </div>
       )}
-      <div className="grid-2 chord-top">
-        <Card title="Build it, one finger at a time"><BuildChord chord={c} /></Card>
-        <Card title="Tips">
-          {c.tips ? <ul className="tips">{c.tips.map(t => <li key={t}>{t}</li>)}</ul> : <p className="muted">Build it slowly, then check it with the mic.</p>}
-          <div className="seg" role="radiogroup" aria-label="Diagram view">
-            <button role="radio" aria-checked={d.settings.diagramView === 'chart'} className={d.settings.diagramView === 'chart' ? 'on' : ''} onClick={() => store.setSettings({ diagramView: 'chart' })}>Chord chart</button>
-            <button role="radio" aria-checked={d.settings.diagramView === 'player'} className={d.settings.diagramView === 'player' ? 'on' : ''} onClick={() => store.setSettings({ diagramView: 'player' })}>Player's view (as you look down)</button>
-          </div>
-        </Card>
-      </div>
       {others.length > 0 && (
         <Card title="Changing chords">
           <div className="row wrap"><span className="muted">Change from {c.id} to</span>

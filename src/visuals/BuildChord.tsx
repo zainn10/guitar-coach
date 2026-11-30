@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ChordShape } from '../audio/notes';
 import { ChordDiagram } from './ChordDiagram';
 import { playChord } from '../audio/sounds';
-import { useStore } from '../ui';
+import { useStore, Swap } from '../ui';
 
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -50,7 +50,7 @@ export function BuildChord({ chord, onDone, width = 280 }: { chord: ChordShape; 
           {Array.from({ length: n + 1 }, (_, i) => <li key={i} className={(i <= visible && phase !== 0) || i === 0 ? 'done' : ''} />)}
         </ol>
         <div className="row wrap build-controls">
-          <button className="btn bc-fixed" onClick={() => setPlaying(v => !v)} aria-label={playing ? 'Pause the animation' : 'Play the animation'}>{playing ? '❚❚ Pause' : '▶ Animate'}</button>
+          <button className="btn bc-fixed" onClick={() => setPlaying(v => !v)} aria-label={playing ? 'Pause the animation' : 'Play the animation'}><Swap on={playing} a="❚❚ Pause" b="▶ Animate" /></button>
           <button data-pedal="back" className="btn" disabled={phase === 0} onClick={() => go(phase === FULL ? n : phase - 1)}>Back</button>
           <button data-pedal="go" data-pedal-prio="1" className="btn bc-fixed-wide" onClick={() => { if (phase >= FULL) { go(0); onDone?.(); } else go(phase + 1); }}>{phase >= FULL ? 'From the start' : 'Next finger'}</button>
           <button className="btn" onClick={() => playChord(chord)}>▶ Hear it</button>

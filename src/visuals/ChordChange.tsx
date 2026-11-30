@@ -1,6 +1,7 @@
 // Chord change animation: fingers travel from one shape to the next.
 // Fingers that stay exactly where they are ("anchors") get a gold ring;
 // fingers that slide along the same string ("guide fingers") get a dashed ring.
+import { Swap } from '../ui';
 import { useEffect, useState } from 'react';
 import { ChordShape, chordStrings, STRING_SHORT, ordinal } from '../audio/notes';
 import { FINGER_NAMES, chordSymbol } from './ChordDiagram';
@@ -100,7 +101,7 @@ export function ChordChange({ from, to }: { from: ChordShape; to: ChordShape; wi
         {[6, 5, 4, 3, 2, 1].map(s => <text key={`l${s}`} x={xs(s)} y={T + nFrets * fh + 22} textAnchor="middle" fontSize={14} fontWeight={600} fill="var(--muted)">{STRING_SHORT[s]}</text>)}
       </svg>
       <div className="row wrap center-row cc-controls">
-        <button className="btn small fixed-w" onClick={() => setPlaying(p => !p)}>{playing ? '❚❚ Pause' : '▶ Animate'}</button>
+        <button className="btn small fixed-w" onClick={() => setPlaying(p => !p)}><Swap on={playing} a="❚❚ Pause" b="▶ Animate" /></button>
         <button className="btn small fixed-w" onClick={() => { setPlaying(false); setShowB(v => !v); }}>Show {chordSymbol(showB ? from.id : to.id)}</button>
         <button className="btn small fixed-w" onClick={() => setSlow(s => !s)}>{slow ? 'Faster' : 'Slower'}</button>
         <button className="btn small" onClick={async () => { await playChord(from); setTimeout(() => playChord(to), 1100); }}>▶ Hear it</button>

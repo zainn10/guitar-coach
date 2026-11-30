@@ -27,7 +27,8 @@ export function Setup() {
 
   return (
     <div className="stack">
-      <header className="page-head">
+      <header className="page-head layered">
+        <span className="ghost" aria-hidden data-noread>Settings</span>
         <h1>Settings</h1>
         <p className="lead">Set up the microphone and timing once (three quick steps), and choose where your files are saved.</p>
       </header>

@@ -33,7 +33,7 @@ export function BarChart({ data, unit, height = 180, target }: { data: Point[]; 
           return (
             <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
               <rect x={L + i * bw} y={T} width={bw} height={height - T - B} fill="transparent" />
-              {h > 0 && <path d={`M${x} ${y(0)} V${y(d.y) + Math.min(4, h)} q0 -${Math.min(4, h)} ${Math.min(4, w / 2)} -${Math.min(4, h)} H${x + w - Math.min(4, w / 2)} q${Math.min(4, w / 2)} 0 ${Math.min(4, w / 2)} ${Math.min(4, h)} V${y(0)} Z`} fill="var(--f1)" opacity={hover === null || hover === i ? 1 : 0.55} />}
+              {h > 0 && <path d={`M${x} ${y(0)} V${y(d.y) + Math.min(4, h)} q0 -${Math.min(4, h)} ${Math.min(4, w / 2)} -${Math.min(4, h)} H${x + w - Math.min(4, w / 2)} q${Math.min(4, w / 2)} 0 ${Math.min(4, w / 2)} ${Math.min(4, h)} V${y(0)} Z`} fill="var(--chart)" opacity={hover === null || hover === i ? 1 : 0.55} />}
               {(data.length <= 14 || i % Math.ceil(data.length / 10) === 0) && <text x={L + i * bw + bw / 2} y={height - 6} textAnchor="middle" fontSize={10} fill="var(--muted)">{d.x}</text>}
             </g>
           );
@@ -70,10 +70,10 @@ export function LineChart({ data, unit, height = 180, max: fixedMax, target }: {
           </g>
         ))}
         {target !== undefined && <g><line x1={L} x2={W - R} y1={y(target)} y2={y(target)} stroke="var(--muted)" strokeDasharray="4 4" /><text x={W - R} y={y(target) - 4} textAnchor="end" fontSize={11} fill="var(--muted)">goal {target}</text></g>}
-        <path d={`${path} L${x(data.length - 1)} ${y(0)} L${x(0)} ${y(0)} Z`} fill="var(--f1)" opacity={0.1} />
-        <path d={path} fill="none" stroke="var(--f1)" strokeWidth={2} strokeLinejoin="round" />
+        <path d={`${path} L${x(data.length - 1)} ${y(0)} L${x(0)} ${y(0)} Z`} fill="var(--chart)" opacity={0.1} />
+        <path d={path} fill="none" stroke="var(--chart)" strokeWidth={2} strokeLinejoin="round" />
         {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={y(0)} stroke="var(--muted)" strokeWidth={1} />}
-        {data.map((d, i) => <circle key={i} cx={x(i)} cy={y(d.y)} r={i === data.length - 1 || hover === i ? 5 : 3} fill="var(--f1)" stroke="var(--surface)" strokeWidth={2} />)}
+        {data.map((d, i) => <circle key={i} cx={x(i)} cy={y(d.y)} r={i === data.length - 1 || hover === i ? 5 : 3} fill="var(--chart)" stroke="var(--surface)" strokeWidth={2} />)}
         {data.map((d, i) => (data.length <= 10 || i % Math.ceil(data.length / 8) === 0) && <text key={`t${i}`} x={x(i)} y={height - 6} textAnchor="middle" fontSize={10} fill="var(--muted)">{d.x}</text>)}
       </svg>
       {hover !== null && <div className="tip" role="status">{data[hover].label ?? data[hover].x}: <strong>{data[hover].y} {unit}</strong></div>}

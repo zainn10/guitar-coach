@@ -40,16 +40,21 @@ export function Progress() {
   const weakest = rankedItems(d).sort((a, b) => a.it.strength - b.it.strength).slice(0, 8);
   const stages = stageProgress(d);
   const [a, b] = pair.replace('change:', '').split('>');
+  const passedCount = Object.values(d.lessons).filter(l => l.status === 'passed').length;
+  const totalLessons = stages.reduce((n, s) => n + s.total, 0);
 
   return (
     <div className="stack">
-      <header className="page-head"><h1>Progress</h1></header>
-      <div className="stat-row">
-        <div className="stat"><span className="big-num">{streak(d)}</span><span className="small muted">day streak</span></div>
-        <div className="stat"><span className="big-num">{total}</span><span className="small muted">minutes in total</span></div>
-        <div className="stat"><span className="big-num">{knownChords(d).length}</span><span className="small muted">chords learned</span></div>
-        <div className="stat"><span className="big-num">{Object.values(d.lessons).filter(l => l.status === 'passed').length}</span><span className="small muted">lessons passed</span></div>
-      </div>
+      <header className="page-head layered progress-head">
+        <span className="ghost" aria-hidden>Progress</span>
+        <p className="eyebrow">Progress</p>
+        <h1><span className="hero-num">{passedCount}</span> <span className="hero-of">of {totalLessons} lessons passed</span></h1>
+        <ul className="quiet-stats" aria-label="Totals">
+          <li><strong>{streak(d)}</strong> day streak</li>
+          <li><strong>{total}</strong> minutes in total</li>
+          <li><strong>{knownChords(d).length}</strong> chords learned</li>
+        </ul>
+      </header>
 
       <WeekSummary d={d} />
       <PracticeCalendar d={d} />

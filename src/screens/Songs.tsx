@@ -8,7 +8,7 @@ import { capoFor } from '../engine/capo';
 import { recordTake } from '../engine/progress';
 import { songUnlocked, songChords, knownChords } from '../engine/course';
 import { store } from '../storage/store';
-import { Card, useStore } from '../ui';
+import { Card, useStore, PageHead, LockIcon } from '../ui';
 import { StrumPattern } from '../visuals/StrumPattern';
 import { ChordDiagram } from '../visuals/ChordDiagram';
 import { AskClaude } from '../ask/AskClaude';
@@ -105,10 +105,7 @@ export function Songs({ sub }: { sub?: string }) {
     return (
       <div className="stack">
         <a className="back-link" href="#songs">← All songs</a>
-        <header className="page-head">
-          <h1>{open.title}</h1>
-          <p className="lead">{open.credit}{open.capo ? ` · Capo on fret ${open.capo}` : ''} · {open.bpm} bpm target · {open.time ?? (open.beatsPerBar === 12 ? '12-beat compás' : `${open.beatsPerBar}/4`)}</p>
-        </header>
+        <PageHead className="song-head" ghost={`${open.bpm}`} eyebrow={<>{open.credit}{open.capo ? ` · Capo on fret ${open.capo}` : ''} · {open.bpm} bpm target · {open.time ?? (open.beatsPerBar === 12 ? '12-beat compás' : `${open.beatsPerBar}/4`)}</>} title={open.title} />
         {open.notes && <p>{open.notes}</p>}
         <div className="chord-row">{songChords(open).map(c => <ChordDiagram key={c} chord={chordById(c)} view={settings.diagramView} width={175} />)}</div>
         {(() => {
@@ -131,10 +128,7 @@ export function Songs({ sub }: { sub?: string }) {
   const groups: ('practice' | 'traditional' | 'goal')[] = ['practice', 'traditional', 'goal'];
   return (
     <div className="stack">
-      <header className="page-head">
-        <h1>Songs</h1>
-        <p className="lead">Play-alongs unlock as soon as you know their chords. Every one starts slow and speeds up 5 beats per minute after two clean takes in a row (the bar on each song shows how close you are to full speed). Chord progressions only: no lyrics or melodies.</p>
-      </header>
+      <PageHead ghost="Songs" eyebrow={`${SONGS.filter(s => songUnlocked(d, s)).length} of ${SONGS.length} unlocked`} title="Songs" lead="Play-alongs unlock as soon as you know their chords. Every one starts slow and speeds up 5 beats per minute after two clean takes in a row (the bar on each song shows how close you are to full speed). Chord progressions only: no lyrics or melodies." />
       {groups.map(g => (
         <section key={g}>
           <h2 className="group-title">{KIND_LABEL[g]}</h2>
@@ -144,7 +138,7 @@ export function Songs({ sub }: { sub?: string }) {
               const it = d.items[`song:${s.id}`];
               return (
                 <a key={s.id} href={`#songs/${s.id}`} className={`song-card ${un ? '' : 'locked'}`}>
-                  <span className="song-title">{un ? '' : '🔒 '}{s.title}</span>
+                  <span className="song-title">{un ? '' : <><LockIcon />{' '}</>}{s.title}</span>
                   <span className="small muted">{songChords(s).map(chordSymbol).join(' · ')}</span>
                   <span className="small muted">{s.credit}</span>
                   {un && (() => {

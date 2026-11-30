@@ -9,7 +9,7 @@ import { useStrums } from '../audio/useStrums';
 import { ChordDiagram, chordText } from '../visuals/ChordDiagram';
 import { CHORDS, chordById, THRESHOLDS } from '../content';
 import { effectiveLatency, store } from '../storage/store';
-import { useStore, startMic, stopMic, micErrorText, MicIcon } from '../ui';
+import { useStore, startMic, stopMic, micErrorText, MicIcon, Swap } from '../ui';
 
 export interface Take { signal: Float32Array; sr: number; downbeats: number[]; result: TakeResult; bpm: number; song: Song }
 
@@ -204,7 +204,7 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
           ? <button data-pedal="go" data-pedal-prio="2" className="btn big stop" onClick={() => cancel.current()}>Stop (mic off)</button>
           : <button data-pedal="go" data-pedal-prio="2" className="btn primary big" onClick={start} disabled={phase === 'analysing'}>{phase === 'analysing' ? 'Checking…' : startLabel}</button>}
         <button className="btn" onClick={toggleBig} title="Fill the screen so you can read it from further away">{big ? '⤡ Normal size' : '⛶ Big screen'}</button>
-        {phase !== 'running' && <button className="btn big fixed-w-demo" onClick={demo} disabled={phase === 'analysing'}>{demoing ? '■ Stop example' : '▶ Hear how it should sound'}</button>}
+        {phase !== 'running' && <button className="btn big fixed-w-demo" onClick={demo} disabled={phase === 'analysing'}><Swap on={demoing} a="■ Stop example" b="▶ Hear how it should sound" /></button>}
         <span className="small muted"><MicIcon on={phase === 'running'} /> {phase === 'running' ? 'Microphone on for this take.' : 'Mic switches on for the take only.'}</span>
       </div>
       {phase !== 'running' && (

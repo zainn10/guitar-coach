@@ -7,7 +7,7 @@ import { FreePlay } from './FreePlay';
 import { chordSymbol } from '../visuals/ChordDiagram';
 import { chordsSoFar } from '../engine/course';
 import { rankedItems } from '../engine/session';
-import { Card, useStore } from '../ui';
+import { Card, useStore, PageHead } from '../ui';
 
 const TABS = [
   { id: 'free', label: 'Play freely' }, { id: 'check', label: 'Chord check' }, { id: 'drill', label: 'Change drill' },
@@ -29,7 +29,7 @@ export function Practice({ sub }: { sub?: string }) {
   if (rawTab === 'ladder') { location.hash = '#songs'; return null; }
   return (
     <div className="stack">
-      <header className="page-head"><h1>Practice</h1><p className="lead">Tools to work on anything directly. The Today page builds these into sessions for you.</p></header>
+      <PageHead ghost="Practice" title={TABS.find(t => t.id === tab)?.label ?? 'Practice'} eyebrow="Practice" lead="Tools to work on anything directly. The Today page builds these into sessions for you." />
       <nav className="subnav" aria-label="Practice tools">{TABS.map(t => <a key={t.id} href={`#practice/${t.id}`} className={tab === t.id ? 'on' : ''}>{t.label}</a>)}</nav>
       {tab === 'free' && <FreePlay />}
       {tab === 'check' && (
