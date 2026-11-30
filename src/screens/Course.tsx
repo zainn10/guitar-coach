@@ -4,7 +4,7 @@ import { LessonBody } from '../visuals/LessonBody';
 import { ChordDiagram, chordText } from '../visuals/ChordDiagram';
 import { LessonChecks } from '../checks/Checks';
 import { AskClaude } from '../ask/AskClaude';
-import { Card, useStore } from '../ui';
+import { Card, useStore, PageHead } from '../ui';
 import { store } from '../storage/store';
 import { COURSE_ORDER } from '../content';
 import { useEffect, useRef, useState } from 'react';
@@ -26,10 +26,8 @@ export function Course() {
   const titleOf = (n: number) => STAGES.find(s => s.n === n)?.title ?? `Stage ${n}`;
   return (
     <div className="stack">
-      <header className="page-head">
-        <h1>Course</h1>
-        <p className="lead">{STAGES.length} stages, from your first chord to advanced classical, lead and flamenco playing. Each lesson ends with a check you must pass before the next opens, and every stage ends with a checkpoint, so each skill is solid before you build on it. You can always go back.</p>
-      </header>
+      <PageHead ghost={STAGES.length} eyebrow={`${STAGES.length} stages · 3 levels`} title="Course"
+        lead="From your first chord to advanced classical, lead and flamenco playing. Each lesson ends with a check you must pass before the next opens, and every stage ends with a checkpoint, so each skill is solid before you build on it. You can always go back." />
       {LEVELS.map(lv => {
         const inLevel = STAGES.map((st, i) => ({ st, p: stages[i] })).filter(x => x.st.level === lv.id);
         if (!inLevel.length) return null;
@@ -37,6 +35,7 @@ export function Course() {
         return (
           <section key={lv.id} className={`level level-${lv.id}`}>
             <div className="level-head">
+              <span className="level-ghost" aria-hidden>{lv.title}</span>
               <h2>{lv.title}</h2>
               <span className="small muted">{passed}/{total} lessons</span>
               <p className="muted">{lv.intro}</p>
@@ -48,7 +47,8 @@ export function Course() {
               const track = st.title.startsWith('Track:');
               const needs = stageRequires(st.n).filter(r => !stages[STAGES.findIndex(x => x.n === r)]?.done);
               return (
-                <section key={st.n} className={`stage-card ${open ? '' : 'locked'} ${here ? 'current' : ''}`}>
+                <section key={st.n} className={`stage-card ${open ? '' : 'locked'} ${here ? 'current' : ''} ${p.done ? 'done' : ''}`}>
+                  <span className="stage-ghost" aria-hidden>{st.n}</span>
                   <button className="stage-head stage-toggle" onClick={() => toggle(st.n)} aria-expanded={isOpen}>
                     <span className="stage-num">{p.done ? '✓' : st.n}</span>
                     <div>
@@ -56,7 +56,7 @@ export function Course() {
                       <p className="muted">{st.intro}</p>
                       {!open && needs.length > 0 && <p className="small muted needs">🔒 Opens after: {needs.map(n => `${n}. ${titleOf(n).replace(/^Track:\s*/, '')}`).join(' and ')}</p>}
                     </div>
-                    <span className="small muted stage-count">{p.passed}/{p.total} <span aria-hidden>{isOpen ? '▴' : '▾'}</span></span>
+                    <span className="small muted stage-count">{p.passed}/{p.total} <span className="fold" aria-hidden>{isOpen ? '▴' : '▾'}</span></span>
                   </button>
                   {isOpen && <ol className="lesson-list">
                     {st.lessons.map(id => {
@@ -103,12 +103,9 @@ export function LessonPage({ id }: { id: string }) {
     <div className="stack lesson-page">
       <a className="back-link" href="#course">← Course · Stage {st.n}: {st.title}</a>
       <div ref={readRef} className="stack">
-      <header className="page-head">
-        <p className="eyebrow">{l.flamenco ? 'Flamenco corner · ' : ''}Stage {l.stage} · about {l.minutes} min{status === 'passed' ? ' · ✓ passed' : ''}</p>
-        <h1>{l.title}</h1>
-        {l.summary && <p className="lead">{l.summary}</p>}
-        {l.checks.length > 0 && status !== 'passed' && <button className="btn link jump-check" data-noread onClick={() => document.getElementById('lesson-check')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Jump to the check ↓</button>}
-      </header>
+      <PageHead className="lesson-head" ghost={l.stage} eyebrow={<>{l.flamenco ? 'Flamenco corner · ' : ''}Stage {l.stage} · about {l.minutes} min{status === 'passed' ? ' · ✓ passed' : ''}</>} title={l.title} lead={l.summary || undefined}>
+        {l.checks.length > 0 && status !== 'passed' && <button className="btn small jump-check" data-noread onClick={() => document.getElementById('lesson-check')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Jump to the check ↓</button>}
+      </PageHead>
       <ReadAloud key={id} target={readRef} />
       <LessonBody text={l.body} />
       </div>

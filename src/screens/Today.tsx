@@ -3,12 +3,13 @@ import { TunerPanel } from './Tuner';
 import { buildSession, nextOpenBlock, rankedItems, Block, BlockKind } from '../engine/session';
 import { currentLesson, stageProgress, knownChords, openLessons } from '../engine/course';
 import { store, today } from '../storage/store';
-import { lessonById, songById, STAGES } from '../content';
+import { lessonById, songById, chordById, STAGES } from '../content';
 import { ChordCheckBody } from './ChordCheck';
 import { ChangeDrill } from '../checks/ChangeDrill';
 import { SongPractice } from './Songs';
 import { QuickQuiz } from './QuickQuiz';
-import { chordSymbol } from '../visuals/ChordDiagram';
+import { chordSymbol, ChordDiagram } from '../visuals/ChordDiagram';
+import { LessonBody } from '../visuals/LessonBody';
 import { StrumPattern } from '../visuals/StrumPattern';
 import { PickingPattern } from '../visuals/PickingPattern';
 import { Metronome } from '../visuals/Metronome';
@@ -41,43 +42,70 @@ export function Today() {
   const mins = minutesOn(d, today());
   const st = streak(d);
 
+  const goal = d.settings.dailyGoal ?? 15;
+  const firstRun = !Object.keys(d.lessons).length && !session;
+
   return (
-    <div className="stack">
-      <header className="page-head today-head">
-        <div>
-          <h1>{greeting()}</h1>
-          <p className="lead">{lesson ? <>You're on <strong>Stage {lesson.stage}</strong>: {STAGES.find(s => s.n === lesson.stage)?.title}.</> : 'You have finished the whole course. Revisit any stage to keep your skills sharp.'}</p>
-        </div>
-        <div className="today-stats">
-          <div><span className="big-num">{st}</span><span className="small muted">day streak</span></div>
-          <a className="goal-tile" href="#settings" title="Change your daily goal in Settings">
-            <span className="goal-ring" style={{ ['--p' as string]: `${Math.min(100, Math.round((mins / (d.settings.dailyGoal ?? 15)) * 100))}%` }}><span className="big-num">{mins}</span></span>
-            <span className="small muted">{mins >= (d.settings.dailyGoal ?? 15) ? 'goal reached ✓' : `of ${d.settings.dailyGoal ?? 15} min today`}</span>
-          </a>
-          <div><span className="big-num">{knownChords(d).length}</span><span className="small muted">chords</span></div>
-        </div>
+    <div className="stack today">
+      <header className="today-top">
+        <p className="eyebrow">{greeting()}{lesson ? <> · Stage {lesson.stage}: {STAGES.find(s => s.n === lesson.stage)?.title}</> : ''}</p>
+        <ul className="quiet-stats" aria-label="Today at a glance">
+          <li><strong>{st}</strong> day streak</li>
+          <li><a href="#settings" title="Change your daily goal in Settings"><span className="goal-ring" style={{ ['--p' as string]: `${Math.min(100, Math.round((mins / goal) * 100))}%` }} aria-hidden /><strong>{mins}</strong> {mins >= goal ? 'min · goal reached ✓' : `of ${goal} min today`}</a></li>
+          <li><strong>{knownChords(d).length}</strong> chords</li>
+        </ul>
       </header>
 
-      {!Object.keys(d.lessons).length && !session && (
-        <Card title="Welcome! Start here" className="welcome">
-          <ol className="welcome-steps">
-            <li><a href="#settings">Set up the microphone and timing</a> (2 minutes, once).</li>
-            <li><a href="#lesson/s1-01-meet">Start the first lesson: Meet your guitar</a>.</li>
-            <li>From then on, come to this page, pick how long you've got, and follow the session.</li>
-          </ol>
-        </Card>
-      )}
       {session && active ? (
         <SessionRunner />
       ) : (
         <>
           {session && !active && <p className="note ok"><strong>Session complete.</strong> Nice work. Start another below if you have more time: it carries on from where you left off.</p>}
-          {Date.now() - d.startedAt < 21 * 864e5 && (
-            <div className="note tip-fingers">
-              <strong>Your fingertips are toughening up.</strong> Sore fingertips are normal for the first two or three weeks. Short sessions every day beat one long one; stop if anything feels sharp rather than sore. Longer sessions here include short breaks.
-            </div>
+          {lesson ? (
+            <section className="hero" aria-label="Your next lesson">
+              <span className="hero-ghost" aria-hidden data-noread>{lesson.chords[0] ? chordSymbol(lesson.chords[0]) : lesson.stage}</span>
+              <div className="hero-copy">
+                <p className="eyebrow">{firstRun ? 'Start here' : 'Next lesson'} · Stage {lesson.stage} · {lesson.minutes} min</p>
+                <h1>{lesson.title}</h1>
+                <p className="hero-lead">{lesson.summary}</p>
+                <div className="stage-bar" aria-label={`Stage ${curStage.stage.n}: ${curStage.passed} of ${curStage.total} lessons passed`}>
+                  {curStage.stage.lessons.map(id => <span key={id} className={d.lessons[id]?.status === 'passed' ? 'done' : id === lesson.id ? 'now' : ''} />)}
+                </div>
+                <p className="small muted">{curStage.passed} of {curStage.total} lessons in this stage passed</p>
+              </div>
+              <HeroVisual lesson={lesson} />
+              <a className="btn primary big hero-cta" href={`#lesson/${lesson.id}`} data-pedal="go" data-pedal-prio="0">{firstRun ? 'Start the first lesson' : 'Start lesson'} <span aria-hidden>→</span></a>
+            </section>
+          ) : (
+            <section className="hero" aria-label="Course complete">
+              <span className="hero-ghost" aria-hidden data-noread>17</span>
+              <div className="hero-copy">
+                <p className="eyebrow">Course complete</p>
+                <h1>You did it.</h1>
+                <p className="hero-lead">You have finished the whole course. Revisit any stage to keep your skills sharp.</p>
+              </div>
+              <a className="btn primary big hero-cta" href="#course" data-pedal="go" data-pedal-prio="0">Open the course <span aria-hidden>→</span></a>
+            </section>
           )}
-          <Card title="How long have you got?">
+          {alsoOpen.length > 0 && <p className="small muted also-open">Also open: {alsoOpen.slice(0, 4).map((l, k) => <span key={l.id}>{k ? ' · ' : ''}<a href={`#lesson/${l.id}`}>Stage {l.stage}: {l.title}</a></span>)}{alsoOpen.length > 4 ? ` and ${alsoOpen.length - 4} more on the Course page` : ''}</p>}
+
+          {firstRun && (
+            <section className="quiet-section welcome">
+              <h2>Welcome! Three steps</h2>
+              <ol className="welcome-steps">
+                <li><a href="#settings">Set up the microphone and timing</a> (2 minutes, once).</li>
+                <li><a href="#lesson/s1-01-meet">Start the first lesson: Meet your guitar</a>.</li>
+                <li>From then on, come to this page, pick how long you've got, and follow the session.</li>
+              </ol>
+            </section>
+          )}
+          {Date.now() - d.startedAt < 21 * 864e5 && (
+            <p className="note tip-fingers small">
+              <strong>Your fingertips are toughening up.</strong> Sore fingertips are normal for the first two or three weeks. Short sessions every day beat one long one; stop if anything feels sharp rather than sore. Longer sessions here include short breaks.
+            </p>
+          )}
+          <section className="quiet-section">
+            <h2>Or practise: how long have you got?</h2>
             <div className="length-grid">
               {LENGTHS.map(l => (
                 <button key={String(l.m)} className="length-btn" onClick={() => store.setSession(buildSession(l.m))}>
@@ -85,27 +113,10 @@ export function Today() {
                 </button>
               ))}
             </div>
-          </Card>
-          <div className="grid-2">
-            {lesson && (
-              <Card title="Continue where you left off">
-                <p className="eyebrow">Stage {lesson.stage} · {lesson.minutes} min</p>
-                <h3>{lesson.title}</h3>
-                <p className="muted">{lesson.summary}</p>
-                <a className="btn primary" href={`#lesson/${lesson.id}`}>Open lesson</a>
-                <div className="stage-bar" aria-label={`Stage ${curStage.stage.n}: ${curStage.passed} of ${curStage.total} lessons passed`}>
-                  {curStage.stage.lessons.map(id => <span key={id} className={d.lessons[id]?.status === 'passed' ? 'done' : id === lesson.id ? 'now' : ''} />)}
-                </div>
-                {alsoOpen.length > 0 && <p className="small muted also-open">Also open: {alsoOpen.slice(0, 4).map((l, k) => <span key={l.id}>{k ? ' · ' : ''}<a href={`#lesson/${l.id}`}>Stage {l.stage}: {l.title}</a></span>)}{alsoOpen.length > 4 ? ` and ${alsoOpen.length - 4} more on the Course page` : ''}</p>}
-              </Card>
-            )}
-            {!folderSupported() && (
-              <Card title="On your phone">
-                <p className="small">Keep this phone and your Mac in step through the iCloud Guitar Coach folder.</p>
-                <a className="btn" href="#settings">Sync with your Mac</a>
-              </Card>
-            )}
-            <Card title="Your weakest areas right now">
+          </section>
+          <div className="quiet-grid">
+            <section className="quiet-section">
+              <h2>Your weakest areas right now</h2>
               {weakest.length ? (
                 <ul className="weak-list">
                   {weakest.map(w => (
@@ -118,13 +129,31 @@ export function Today() {
                     </li>
                   ))}
                 </ul>
-              ) : <p className="muted">Nothing yet. As you play, chords, changes and songs that need work appear here, and every session starts with them.</p>}
-            </Card>
+              ) : <p className="muted small">Nothing yet. As you play, chords, changes and songs that need work appear here, and every session starts with them.</p>}
+            </section>
+            {!folderSupported() && (
+              <section className="quiet-section">
+                <h2>On your phone</h2>
+                <p className="small">Keep this phone and your Mac in step through the iCloud Guitar Coach folder.</p>
+                <a className="btn small" href="#settings">Sync with your Mac</a>
+              </section>
+            )}
           </div>
         </>
       )}
     </div>
   );
+}
+
+/** The picture in the middle layer of the Today hero: the lesson's chord, or its first simple diagram. */
+function HeroVisual({ lesson }: { lesson: NonNullable<ReturnType<typeof currentLesson>> }) {
+  const d = useStore();
+  if (lesson.chords.length) {
+    const c = chordById(lesson.chords[0]);
+    return c ? <div className="hero-visual"><ChordDiagram chord={c} view={d.settings.diagramView} width={240} /></div> : null;
+  }
+  const line = lesson.body.split('\n').map(t => t.trim()).find(t => /^::(fretboard|scale|guitar|posture|hand|rasgueado|bend)\b/.test(t));
+  return line ? <div className="hero-visual"><LessonBody text={line} /></div> : null;
 }
 
 export function labelFor(key: string) {

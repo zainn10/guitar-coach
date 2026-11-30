@@ -112,3 +112,17 @@ export function StopListening({ label = 'Stop listening' }: { label?: string }) 
   if (!running) return null;
   return <button className="btn stop" onClick={stopMic} title="Shortcut: Esc"><MicIcon on /> {label} <kbd className="kbd-in-btn">Esc</kbd></button>;
 }
+
+/** A layered page header: huge faint word at the back, the title in front.
+ *  `quiet` keeps the title small, for pages whose one big thing is something else (a diagram, the tuner). */
+export function PageHead({ ghost, eyebrow, title, lead, quiet = false, className = '', children }: { ghost?: ReactNode; eyebrow?: ReactNode; title: ReactNode; lead?: ReactNode; quiet?: boolean; className?: string; children?: ReactNode }) {
+  return (
+    <header className={`page-head layered ${quiet ? 'quiet' : ''} ${className}`}>
+      {ghost != null && <span className="ghost" aria-hidden data-noread>{ghost}</span>}
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <h1>{title}</h1>
+      {lead && <p className="lead">{lead}</p>}
+      {children}
+    </header>
+  );
+}
