@@ -38,7 +38,6 @@ export interface Lesson {
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 /** A stage of the course. `requires`: stages that must be finished before it opens (default: the one before). */
 export interface Stage { n: number; title: string; intro: string; lessons: string[]; level: Level; requires: number[] }
-export interface PathInfo { id: 'flamenco' | 'fingerstyle' | 'lead'; title: string; summary: string; next: string[] }
 
 // ---- chords
 const chordFiles = import.meta.glob('../content/chords/*.json', { eager: true, import: 'default' }) as Record<string, { chords: ChordShape[] }>;
@@ -54,7 +53,6 @@ export const PHASE0_CHORDS = ['Em', 'Am', 'A', 'D', 'G'];
 const songFiles = import.meta.glob('../content/songs/*.json', { eager: true, import: 'default' }) as Record<string, Song>;
 export const SONGS: Song[] = Object.values(songFiles).sort((a, b) => (a.stage ?? 9) - (b.stage ?? 9) || a.title.localeCompare(b.title));
 export const songById = (id: string) => SONGS.find(s => s.id === id);
-export const FIRST_SONG = songById('first-steps')!;
 
 // ---- lessons
 const lessonFiles = import.meta.glob('../content/lessons/*.md', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
@@ -72,7 +70,6 @@ export const LESSONS: Lesson[] = Object.entries(lessonFiles).map(([p, raw]) => p
 export const lessonById = (id: string) => LESSONS.find(l => l.id === id);
 
 export const STAGES: Stage[] = courseJson.stages as Stage[];
-export const PATHS: PathInfo[] = courseJson.paths as PathInfo[];
 /** All lessons in course order. */
 export const COURSE_ORDER: string[] = STAGES.flatMap(s => s.lessons);
 

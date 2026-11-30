@@ -338,40 +338,5 @@
         "s17-06-graduation"
       ]
     }
-  ],
-  "paths": [
-    {
-      "id": "flamenco",
-      "title": "Flamenco",
-      "summary": "Compás (rhythm cycles), rasgueado variations, picado scales, alzapúa thumb technique and falsetas.",
-      "next": [
-        "Soleá and bulerías 12-beat compás",
-        "Picado (i-m rest-stroke runs) with the tempo ladder",
-        "Alzapúa thumb technique",
-        "Writing longer falsetas in E Phrygian"
-      ]
-    },
-    {
-      "id": "fingerstyle",
-      "title": "Fingerstyle & classical",
-      "summary": "Arpeggio studies, melody with bass, and classical repertoire on the nylon guitar.",
-      "next": [
-        "Spanish Romance (anonymous, public domain)",
-        "Travis picking",
-        "Classical studies by Sor and Carcassi (public domain)",
-        "Rest stroke vs free stroke tone"
-      ]
-    },
-    {
-      "id": "lead",
-      "title": "Songs & lead",
-      "summary": "Pentatonic positions across the neck, phrasing with bends and slides, and soloing over progressions.",
-      "next": [
-        "Pentatonic positions 2-5",
-        "Bending accurately to pitch",
-        "Phrasing: call and response",
-        "Learning the Hotel California solo from a licensed source"
-      ]
-    }
   ]
 }

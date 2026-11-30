@@ -36,7 +36,7 @@ export function describeChange(a: ChordShape, b: ChordShape) {
   return lines;
 }
 
-export function ChordChange({ from, to, width = 300 }: { from: ChordShape; to: ChordShape; width?: number }) {
+export function ChordChange({ from, to }: { from: ChordShape; to: ChordShape; width?: number }) {
   const [showB, setShowB] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [slow, setSlow] = useState(true);

@@ -101,7 +101,7 @@ export function Rasgueado({ kind = 'four', chord = 'E' }: { kind?: 'four' | 'thr
             <Flesh parts={[RASG_ARM, RASG_BACK, limbPath(RASG_THUMB, { startCap: 'round' }), ...skel.map(sk => limbPath(sk, { startCap: 'round' }))]} animateMs={ms}>
               <Lines d={RASG_FINGERS.map(rf => `M${rf.x - rf.w * 0.32} ${KNUCKLE_Y + 2} Q${rf.x} ${KNUCKLE_Y - 6} ${rf.x + rf.w * 0.32} ${KNUCKLE_Y + 2}`).join(' ')} opacity={0.6} w={1.4} />
               <NailShape d={nailPath(RASG_THUMB, 0)} />
-              {skel.map((sk, i) => <g key={i} style={{ opacity: states[i] ? 1 : 0, transition: `opacity ${ms}ms` }}>
+              {skel.map((_, i) => <g key={i} style={{ opacity: states[i] ? 1 : 0, transition: `opacity ${ms}ms` }}>
                 <NailShape d={nailPath(rasgFinger(RASG_FINGERS[i].x, RASG_FINGERS[i].len, RASG_FINGERS[i].w, RASG_FINGERS[i].tilt, true), 0)} />
                 <Lines d={creasePath(rasgFinger(RASG_FINGERS[i].x, RASG_FINGERS[i].len, RASG_FINGERS[i].w, RASG_FINGERS[i].tilt, true), 1, 3)} opacity={0.5} w={1.1} />
               </g>)}
