@@ -6,7 +6,7 @@ import { store, effectiveLatency } from '../storage/store';
 import { chooseFolder, folderPermission, folderSupported, forgetFolder, getFolder, saveFile, subscribeFolder } from '../storage/folder';
 import { isLocalApp } from '../where';
 import { syncFromFolder, savePhoneBackup, MAC_FILE, PHONE_FILE } from '../storage/sync';
-import { Card, LevelMeter, MicGate, startMic, stopMic, useEngineState, useStore, micErrorText, StopListening } from '../ui';
+import { Card, LevelMeter, MicGate, startMic, stopMic, useEngineState, useStore, micErrorText, StopListening, Labels, Spinner } from '../ui';
 import { useStrums } from '../audio/useStrums';
 import { PHOTO_CREDITS } from '../visuals/Photo';
 import type { Sensitivity } from '../audio/onset';
@@ -284,6 +284,7 @@ function BackupCard() {
           <input type="file" accept="application/json,.json" hidden onChange={async e => {
             const f = e.target.files?.[0];
             if (!f) return;
+            setMsg('Reading the backup…');
             try { store.importJson(await f.text()); setMsg('Backup restored.'); } catch (err) { setMsg(String((err as Error).message)); }
             e.target.value = '';
           }} />
@@ -323,6 +324,7 @@ function ClaudeKeyCard() {
 export function SyncCard() {
   const d = useStore();
   const [msg, setMsg] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
   const phone = !folderSupported();
   const last = Object.entries(d.syncedFrom ?? {}).map(([dev, t]) => `${dev === 'phone' ? 'phone' : dev === 'mac' ? 'Mac' : dev}: ${new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`).join(' · ');
   return (
@@ -336,6 +338,7 @@ export function SyncCard() {
               <input type="file" accept="application/json,.json" hidden onChange={async e => {
                 const f = e.target.files?.[0];
                 if (!f) return;
+                setMsg('Reading the Mac\'s progress…');
                 try { const r = store.mergeJson(await f.text()); setMsg(r.changed ? 'Done: the Mac\'s progress is merged in.' : 'Already up to date with that file.'); }
                 catch (err) { setMsg((err as Error).message); }
                 e.target.value = '';
@@ -348,7 +351,7 @@ export function SyncCard() {
       ) : (
         <>
           <p>The Mac keeps <strong>Backups/{MAC_FILE}</strong> up to date in your Guitar Coach folder and, each time it opens, merges in <strong>Backups/{PHONE_FILE}</strong> if your phone has saved a newer one. Nothing is ever lost on either side.</p>
-          <button className="btn" onClick={async () => setMsg(await syncFromFolder(true))}>Sync now</button>
+          <button className="btn" disabled={syncing} aria-busy={syncing} onClick={async () => { setSyncing(true); setMsg(null); try { setMsg(await syncFromFolder(true)); } finally { setSyncing(false); } }}><Labels cur={syncing ? 'busy' : 'idle'} items={{ idle: 'Sync now', busy: <><Spinner /> Syncing…</> }} /></button>
         </>
       )}
       {last && <p className="small muted">Last synced from {last}</p>}

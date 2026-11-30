@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { CHORDS, chordById, LESSONS } from '../content';
 import { chordsSoFar, knownChords } from '../engine/course';
 import { ChordDiagram, FingerLegend, chordSymbol } from '../visuals/ChordDiagram';
@@ -10,6 +10,7 @@ import { playChord } from '../audio/sounds';
 import { AskClaude } from '../ask/AskClaude';
 import { Card, useStore, PageHead, LockIcon } from '../ui';
 import { store } from '../storage/store';
+import { openFromTile, useTilt } from '../motion';
 
 export function Chords({ sub }: { sub?: string }) {
   const d = useStore();
@@ -52,12 +53,12 @@ export function Chords({ sub }: { sub?: string }) {
       </div>
       <FingerLegend />
       {!list.length && <p className="muted">No chords match. {show === 'work' ? 'Nothing needs work right now. Nice!' : 'Try a different search.'}</p>}
-      <div className={`chord-grid view-${settings.diagramView}`}>
+      <div className={`chord-grid stagger view-${settings.diagramView}`}>
         {[...list].sort((a, b) => rank(a.id) - rank(b.id)).map(c => {
           const open = soFar.includes(c.id);
           const lesson = LESSONS.find(l => l.chords.includes(c.id));
           return open ? (
-            <a key={c.id} href={`#chords/${c.id}`} className="chord-tile">
+            <a key={c.id} href={`#chords/${c.id}`} className="chord-tile" onClick={e => openFromTile(e, '.chord-hero .build-wrap')}>
               <ChordDiagram chord={c} view={settings.diagramView} width={160} />
               <span className="small">{known.includes(c.id) ? '✓ learned' : 'learning now'}</span>
             </a>
@@ -77,12 +78,14 @@ function ChordDetail({ id }: { id: string }) {
   const [other, setOther] = useState(others[0]);
   const troubles = [...(c.troubles ?? []).map(t => ({ id: t })), ...troublesFor(`chord:${id}`)].filter((t, i, a) => a.findIndex(x => x.id === t.id) === i).slice(0, 4);
   const item = d.items[`chord:${id}`];
+  const hero = useRef<HTMLDivElement>(null);
+  useTilt(hero, '.build-chord > .chord-diagram'); // only the diagram tilts; the build controls never move
   return (
     <div className="stack">
       <a className="back-link" href="#chords">← Chord library</a>
       <PageHead quiet className="chord-head" ghost={chordSymbol(c.id)} eyebrow="Chord" title={c.name} lead={c.notes} />
       <section className="chord-hero">
-        <div className="build-wrap"><BuildChord chord={c} width={340} /></div>
+        <div className="build-wrap" ref={hero}><BuildChord chord={c} width={340} /></div>
         <div className="chord-hero-side">
           <div className="chord-actions">
             <a className="btn primary big" href={`#practice/check/${c.id}`} data-pedal="go" data-pedal-prio="0">Check it with the mic</a>

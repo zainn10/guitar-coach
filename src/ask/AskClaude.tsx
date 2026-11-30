@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import Anthropic from '@anthropic-ai/sdk';
 import { store } from '../storage/store';
-import { useStore } from '../ui';
+import { useStore, Labels, Spinner } from '../ui';
 import { isLocalApp } from '../where';
 
 const SYSTEM = `You are a warm, practical guitar teacher helping one adult beginner who plays a right-handed nylon-string (classical) guitar and is especially interested in flamenco. They learn visually and are not technical.
@@ -80,9 +80,10 @@ export function AskClaude({ context, label = 'Ask Claude for a personal tip' }: 
               else setErr(String((e as Error).message ?? e));
             }
             setBusy(false);
-          }}>{busy ? 'Thinking…' : 'Ask'}</button>
+          }} aria-busy={busy}><Labels cur={busy ? 'busy' : 'idle'} items={{ idle: 'Ask', busy: <><Spinner /> Thinking…</> }} /></button>
+          {busy && <div className="ask-answer skeleton" aria-hidden><span /><span /><span /></div>}
           {err && <p className="error" role="alert">{err}</p>}
-          {answer && <div className="ask-answer" aria-live="polite">{answer.split('\n').filter(Boolean).map((p, i) => <p key={i}>{p.replace(/\*\*/g, '')}</p>)}</div>}
+          {answer && <div className="ask-answer fade-in" aria-live="polite">{answer.split('\n').filter(Boolean).map((p, i) => <p key={i}>{p.replace(/\*\*/g, '')}</p>)}</div>}
         </>
       )}
     </div>

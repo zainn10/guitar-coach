@@ -21,7 +21,8 @@ import { chordText } from '../visuals/ChordDiagram';
 import { recordTake } from '../engine/progress';
 import { store, masteryState } from '../storage/store';
 import { TroubleLink } from '../screens/Help';
-import { startMic, stopMic, micErrorText, useStore, StopListening, useEngineState } from '../ui';
+import { startMic, stopMic, micErrorText, useStore, StopListening, useEngineState, Labels, Spinner } from '../ui';
+import { celebrate, celebrationSize, flyTick } from '../motion';
 import { playNote } from '../audio/sounds';
 
 type Done = (passed: boolean, score: number, shortfall: string[], troubles?: string[]) => void;
@@ -166,12 +167,15 @@ function NotesCheck({ check, onDone }: { check: Extract<Check, { type: 'notes' }
   const [listening, setListening] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [ignored, setIgnored] = useState(0);
+  const [checking, setChecking] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const frameRef = useRef<number[]>([]);
   const finish = async (f: number[]) => {
     if (!f.length) return;
     const sr = engine.sampleRate;
-    try { await engine.waitForFrame(f[f.length - 1] + Math.round(0.3 * sr)); } catch { return; }
+    setChecking(true); // say so at once: the last note needs a moment to ring before it can be checked
+    try { await engine.waitForFrame(f[f.length - 1] + Math.round(0.3 * sr)); } catch { setChecking(false); return; }
+    setChecking(false);
     const from = f[0] - Math.round(0.4 * sr);
     const sig = engine.getRange(from, f[f.length - 1] + Math.round(0.3 * sr));
     stopMic(); setListening(false);
@@ -192,7 +196,7 @@ function NotesCheck({ check, onDone }: { check: Extract<Check, { type: 'notes' }
   return (
     <div className="notes-check">
       <p>{check.label ?? 'Play these notes one at a time, evenly:'} <strong className="mono">{notesText}</strong></p>
-      <div className="note-seq">
+      <div className={`note-seq ${result ? 'stagger' : ''}`}>
         {check.notes.map((n, i) => {
           const r = result?.[i];
           return <span key={i} className={`ns ${r ? (r.ok ? 'good' : r.unsure ? 'unsure' : 'bad') : i < frames.length && listening ? 'heard' : ''}`} title={`${STRING_LABEL[n.string]} string, fret ${n.fret}`}><small>{STRING_SHORT[n.string]}</small>{n.fret}</span>;
@@ -202,7 +206,7 @@ function NotesCheck({ check, onDone }: { check: Extract<Check, { type: 'notes' }
         <button className="btn small" onClick={() => expected.forEach((m, i) => setTimeout(() => playNote(m, undefined, 0.3, 0.6), i * 450))}>▶ Hear it</button>
         {!listening
           ? <button data-pedal="go" data-pedal-prio="2" className="btn primary" onClick={async () => { setErr(null); setResult(null); setIgnored(0); frameRef.current = []; setFrames([]); try { await startMic(); setListening(true); } catch (e) { setErr(micErrorText(e)); } }}>{result ? 'Try again' : 'Start listening'}</button>
-          : <button className="btn stop" onClick={() => { finish(frameRef.current); }}>I've finished</button>}
+          : <button className="btn stop" aria-busy={checking} disabled={checking} onClick={() => { finish(frameRef.current); }}><Labels cur={checking ? 'busy' : 'idle'} items={{ idle: "I've finished", busy: <><Spinner /> Checking…</> }} /></button>}
       </div>
       {listening && <p className="small muted">Listening: {frames.length} of {expected.length} notes heard.{ignored > 0 && ` Ignored ${ignored} small noise${ignored > 1 ? 's' : ''} (taps and knocks don't count, only clear notes).`}</p>}
       {err && <p className="error">{err}</p>}
@@ -298,6 +302,18 @@ export function LessonChecks({ lesson }: { lesson: Lesson }) {
   const lp = lessons[lesson.id];
   const [open, setOpen] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<Record<number, { passed: boolean; shortfall: string[]; troubles: string[] }>>({});
+  // motion: a passed check sends a tick up to its dot; passing the whole lesson gets a short celebration
+  const [justPassed, setJustPassed] = useState<{ i: number; lesson: boolean; n: number } | null>(null);
+  const cards = useRef<(HTMLDivElement | null)[]>([]);
+  useEffect(() => {
+    if (!justPassed) return;
+    const card = cards.current[justPassed.i];
+    const raf = requestAnimationFrame(() => {
+      flyTick(card?.querySelector('.check-passed'), card?.querySelector('.check-dot'));
+      if (justPassed.lesson) setTimeout(() => celebrate(celebrationSize(lesson.id), document.querySelector('.lesson-passed') ?? card), 380);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [justPassed]); // eslint-disable-line react-hooks/exhaustive-deps
   // a new attempt (the mic switching on) clears the last attempt's "Not yet" box
   const { running: micOn } = useEngineState();
   useEffect(() => { if (micOn && open !== null) setFeedback(f => { const { [open]: _old, ...rest } = f; return rest; }); }, [micOn]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -312,45 +328,47 @@ export function LessonChecks({ lesson }: { lesson: Lesson }) {
         const fb = feedback[i];
         const title = c.title ?? (c.type === 'chord' ? `Clean ${c.chord}: ${THRESHOLDS.mastery.cleanChord.clean} of ${THRESHOLDS.mastery.cleanChord.outOf}` : c.type === 'change' ? `${c.from} ⇄ ${c.to}: ${c.target ?? 'target'} clean changes a minute` : CHECK_TITLE[c.type]);
         return (
-          <div key={i} className={`check-card ${passed ? 'passed' : ''}`}>
+          <div key={i} ref={el => { cards.current[i] = el; }} className={`check-card ${passed ? 'passed' : ''}`}>
             <button className="check-head" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
               <span className={`check-dot ${passed ? 'good' : ''}`}>{passed ? '✓' : i + 1}</span>
               <span className="check-title">{title}</span>
-              <span className="muted small">{passed ? 'Passed' : open === i ? 'Close' : 'Start'}</span>
+              <span className="muted small"><Labels cur={passed ? 'p' : open === i ? 'c' : 's'} items={{ s: 'Start', c: 'Close', p: 'Passed' }} /></span>
             </button>
             {open === i && (
-              <div className="check-body">
+              <div className="check-body unfold">
                 <CheckView check={c} onDone={(ok, score, shortfall, troubles = []) => {
+                  const wasPassed = store.get().lessons[lesson.id]?.status === 'passed';
                   const all = store.lessonCheck(lesson.id, i, lesson.checks.length, ok, score, shortfall);
                   for (const sk of lesson.skills) store.record(sk, score, ok);
                   setFeedback(f => ({ ...f, [i]: { passed: ok, shortfall, troubles } }));
+                  if (ok) setJustPassed(j => ({ i, lesson: all && !wasPassed, n: (j?.n ?? 0) + 1 }));
                   if (all) setTimeout(() => setOpen(null), 1500);
                 }} />
                 {fb && !fb.passed && (
                   <div className="shortfall">
                     <h3>Not yet. Here's what fell short</h3>
-                    <ul>{fb.shortfall.map((s, k) => <li key={k}>{s}</li>)}</ul>
+                    <ul className="stagger">{fb.shortfall.map((s, k) => <li key={k}>{s}</li>)}</ul>
                     <p className="small">This is now a priority in your next practice sessions (Today page). These might help:</p>
                     <div className="trouble-grid">{fb.troubles.map(t => <TroubleLink key={t} id={t} />)}</div>
                   </div>
                 )}
-                {fb?.passed && <p className="note ok"><strong>Passed!</strong></p>}
+                {fb?.passed && <p className="note ok check-passed pop-in"><strong>Passed!</strong></p>}
               </div>
             )}
           </div>
         );
       })}
-      {lp?.status === 'passed' && <NextUp lessonId={lesson.id} />}
+      {lp?.status === 'passed' && <NextUp lessonId={lesson.id} fresh={!!justPassed?.lesson} />}
     </section>
   );
 }
 
 /** Shown once a lesson is passed: straight on to the next one. */
-function NextUp({ lessonId }: { lessonId: string }) {
+function NextUp({ lessonId, fresh }: { lessonId: string; fresh: boolean }) {
   const d = useStore();
   const next = lessonAfter(d, lessonId);
   return (
-    <div className="note ok lesson-passed">
+    <div className={`note ok lesson-passed ${fresh ? 'pop-in' : ''}`}>
       <p><strong>Lesson passed!</strong> {next ? 'The next lesson is unlocked.' : 'That was the last lesson of the course.'}</p>
       <div className="row wrap">
         {next && <a className="btn primary" href={`#lesson/${next.id}`}>Next lesson: {next.title} →</a>}

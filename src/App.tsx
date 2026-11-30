@@ -11,7 +11,7 @@ import { Setup } from './screens/Setup';
 import { Diagnostics } from './screens/Diagnostics';
 import { store } from './storage/store';
 import { CONTENT_PROBLEMS } from './content';
-import { useEngineState, useStore, LevelMeter, stopMic, MicIcon } from './ui';
+import { useEngineState, useStore, LevelMeter, stopMic, MicIcon, LevelMicIcon, Spinner } from './ui';
 import { BUILD, latestVersion } from './version';
 
 const NAV = [
@@ -114,8 +114,10 @@ export function App() {
         </nav>
         <div className="top-right">
           {eng.running
-            ? <button className="mic-chip on" onClick={stopMic} title="Switch the microphone off"><MicIcon on /> Listening <LevelMeter compact /> <span className="mic-off-label">Turn off</span></button>
-            : <span className="mic-chip"><MicIcon /> Mic off</span>}
+            ? <button className="mic-chip on" onClick={stopMic} title="Switch the microphone off (Esc)"><LevelMicIcon /> Listening <LevelMeter compact /> <span className="mic-off-label">Turn off</span></button>
+            : eng.starting
+              ? <span className="mic-chip starting" role="status"><Spinner /> Starting microphone…</span>
+              : <span className="mic-chip"><MicIcon /> Mic off</span>}
         </div>
       </header>
       {newer && (

@@ -1,5 +1,5 @@
 import { STAGES, lessonById, chordById } from '../content';
-import { lessonStatus, stageProgress, lessonAfter, stageOpen, stageRequires } from '../engine/course';
+import { lessonStatus, stageProgress, lessonAfter, stageOpen, stageRequires, currentLesson } from '../engine/course';
 import { LessonBody } from '../visuals/LessonBody';
 import { ChordDiagram, chordText } from '../visuals/ChordDiagram';
 import { LessonChecks } from '../checks/Checks';
@@ -24,6 +24,7 @@ export function Course() {
   const [openStages, setOpenStages] = useState<number[]>(active.slice(0, 3));
   const toggle = (n: number) => setOpenStages(o => o.includes(n) ? o.filter(x => x !== n) : [...o, n]);
   const titleOf = (n: number) => STAGES.find(s => s.n === n)?.title ?? `Stage ${n}`;
+  const nextId = currentLesson(d)?.id; // Von Restorff: the one lesson to do next stands out
   return (
     <div className="stack">
       <PageHead ghost={STAGES.length} eyebrow={`${STAGES.length} stages · 3 levels`} title="Course"
@@ -56,18 +57,18 @@ export function Course() {
                       <p className="muted">{st.intro}</p>
                       {!open && needs.length > 0 && <p className="small muted needs"><LockIcon /> Opens after: {needs.map(n => `${n}. ${titleOf(n).replace(/^Track:\s*/, '')}`).join(' and ')}</p>}
                     </div>
-                    <span className="small muted stage-count">{p.passed}/{p.total} <span className="fold" aria-hidden>{isOpen ? '▴' : '▾'}</span></span>
+                    <span className="small muted stage-count">{p.passed}/{p.total} <span className="fold" aria-hidden>▾</span></span>
                   </button>
-                  {isOpen && <ol className="lesson-list">
+                  {isOpen && <ol className="lesson-list unfold stagger">
                     {st.lessons.map(id => {
                       const l = lessonById(id)!;
                       const s = lessonStatus(d, id);
                       const checkpoint = /checkpoint|graduation/i.test(id);
                       return (
-                        <li key={id} className={`ls-${s} ${l.flamenco ? 'flam' : ''} ${checkpoint ? 'checkpoint' : ''}`}>
+                        <li key={id} className={`ls-${s} ${l.flamenco ? 'flam' : ''} ${checkpoint ? 'checkpoint' : ''} ${id === nextId ? 'ls-next' : ''}`}>
                           {s === 'locked'
                             ? <span className="lesson-row"><span className="ls-dot"><LockIcon /></span><span className="ls-title">{checkpoint && <span className="cp-tag">Checkpoint</span>}{l.title}</span><span className="small muted">{l.minutes} min</span></span>
-                            : <a className="lesson-row" href={`#lesson/${id}`}><span className="ls-dot">{s === 'passed' ? '✓' : '●'}</span><span className="ls-title">{checkpoint && <span className="cp-tag">Checkpoint</span>}{l.flamenco && <span className="flam-tag">Flamenco</span>}{l.title}</span><span className="small muted">{l.minutes} min</span></a>}
+                            : <a className="lesson-row" href={`#lesson/${id}`}><span className="ls-dot">{s === 'passed' ? '✓' : '●'}</span><span className="ls-title">{checkpoint && <span className="cp-tag">Checkpoint</span>}{l.flamenco && <span className="flam-tag">Flamenco</span>}{l.title}{id === nextId && <span className="next-tag">Next</span>}</span><span className="small muted">{l.minutes} min</span></a>}
                         </li>
                       );
                     })}
@@ -110,6 +111,7 @@ export function LessonPage({ id }: { id: string }) {
       <LessonBody text={l.body} />
       </div>
       <AskClaude context={`Lesson "${l.title}" (Stage ${l.stage}). ${l.summary}`} label="Stuck? Ask Claude about this lesson" />
+      {l.checks.length > 0 && status !== 'passed' && <StickyCheckButton />}
       <LessonChecks lesson={l} />
       <nav className="lesson-nav">
         {prev ? <a className="btn" href={`#lesson/${prev}`}>← {lessonById(prev)?.title}</a> : <span />}
@@ -119,6 +121,27 @@ export function LessonPage({ id }: { id: string }) {
       </nav>
     </div>
     <LessonAside lesson={l} passed={status === 'passed'} next={next} />
+    </div>
+  );
+}
+
+/** Fitts's law on phones: "Go to the check" stays at the bottom of the screen, under your thumb, while
+ *  you read. It sits in the flow just above the check (its space is reserved, so it never covers the
+ *  end of the lesson) and fades away once the check is on screen. Hidden on wide screens (the side panel has it). */
+function StickyCheckButton() {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = document.getElementById('lesson-check');
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '0px 0px -15% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div className={`sticky-check ${near ? 'away' : ''}`} data-noread>
+      <button className="btn primary" data-pedal="go" data-pedal-prio="0" disabled={near} tabIndex={near ? -1 : undefined}
+        aria-label="Go to the check"
+        onClick={() => document.getElementById('lesson-check')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Check ↓</button>
     </div>
   );
 }
@@ -142,7 +165,8 @@ function LessonAside({ lesson, passed, next }: { lesson: NonNullable<ReturnType<
           <ul className="la-checks">{lesson.checks.map((c, k) => <li key={k} className={lp?.checks?.[k] ? 'done' : ''}>{lp?.checks?.[k] ? '✓' : '○'} {c.title ?? CHECK_NAMES[c.type]}</li>)}</ul>
           {passed
             ? (nextLesson ? <a className="btn primary" href={`#lesson/${nextLesson.id}`}>Next: {nextLesson.title} →</a> : <p className="small">Course complete!</p>)
-            : <button className="btn primary" data-pedal="go" data-pedal-prio="0" onClick={() => document.getElementById('lesson-check')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Go to the check ↓</button>}
+            : <button className="btn primary" data-pedal="go" data-pedal-prio="0"
+        onClick={() => document.getElementById('lesson-check')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Go to the check ↓</button>}
         </div>
       )}
       {lesson.chords.length > 0 && (

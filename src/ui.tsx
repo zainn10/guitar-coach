@@ -10,12 +10,16 @@ const engineSubs = new Set<() => void>();
 export const bumpEngine = () => { engineVersion++; engineSubs.forEach(s => s()); };
 export const useEngineState = () => {
   useSyncExternalStore(fn => { engineSubs.add(fn); return () => { engineSubs.delete(fn); }; }, () => engineVersion);
-  return { running: engine.running, sampleRate: engine.sampleRate, processing: engine.processing, label: engine.deviceLabel };
+  return { running: engine.running, starting: micStarting, sampleRate: engine.sampleRate, processing: engine.processing, label: engine.deviceLabel };
 };
 
+// Doherty threshold: the microphone can take a second to start, so say so straight away
+// (the top bar shows "Starting microphone…" the moment any Start button is pressed).
+let micStarting = false;
 export async function startMic(deviceId?: string) {
-  await engine.start(deviceId ?? store.get().settings.deviceId);
-  bumpEngine();
+  if (!engine.running) { micStarting = true; bumpEngine(); }
+  try { await engine.start(deviceId ?? store.get().settings.deviceId); }
+  finally { micStarting = false; bumpEngine(); }
 }
 
 export function stopMic() {
@@ -75,11 +79,11 @@ export function MicGate({ children, why, note }: { children: ReactNode; why: str
       <h2><MicIcon /> Microphone is off</h2>
       <p>{why} It only listens while this exercise is running, and you can switch it off at any moment.</p>
       {note}
-      <button data-pedal="go" data-pedal-prio="2" className="btn primary" disabled={busy} onClick={async () => {
+      <button data-pedal="go" data-pedal-prio="2" className="btn primary anticipate" aria-busy={busy} disabled={busy} onClick={async () => {
         setBusy(true); setErr(null);
         try { await startMic(); } catch (e) { setErr(micErrorText(e)); }
         setBusy(false);
-      }}>{busy ? 'Starting…' : 'Start listening'}</button>
+      }}><Labels cur={busy ? 'busy' : 'idle'} items={{ idle: 'Start listening', busy: <><Spinner /> Starting microphone…</> }} /></button>
       {err && <p className="error" role="alert">{err}</p>}
     </div>
   );
@@ -104,6 +108,19 @@ export function MicIcon({ on = false }: { on?: boolean }) {
       {!on && <line x1="4" y1="4" x2="20" y2="20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}
     </svg>
   );
+}
+
+/** The mic icon in the top bar, breathing gently with the input level while it listens (secondary action). */
+export function LevelMicIcon() {
+  const level = useLevel();
+  const db = 20 * Math.log10(level + 1e-9);
+  const v = Math.max(0, Math.min(1, (db + 60) / 50));
+  return <span className="mic-live" style={{ ['--lvl' as string]: v.toFixed(3) }}><MicIcon on /></span>;
+}
+
+/** A small spinner for actions that take a moment (it stands still with reduced motion; the words carry the meaning). */
+export function Spinner() {
+  return <span className="spinner" aria-hidden />;
 }
 
 /** A clearly visible "stop listening" button for inside exercises. */
@@ -134,6 +151,16 @@ export function Swap({ on, a, b }: { on: boolean; a: ReactNode; b: ReactNode }) 
     <span className="swap">
       <span className={on ? 'swap-in' : 'swap-out'} aria-hidden={!on}>{a}</span>
       <span className={on ? 'swap-out' : 'swap-in'} aria-hidden={on}>{b}</span>
+    </span>
+  );
+}
+
+/** Like Swap, for more than two states: every label is stacked in one cell, only `cur` shows,
+ *  so the button keeps the width of its longest label and never moves. */
+export function Labels({ cur, items }: { cur: string; items: Record<string, ReactNode> }) {
+  return (
+    <span className="swap">
+      {Object.entries(items).map(([k, v]) => <span key={k} className={k === cur ? 'swap-in' : 'swap-out'} aria-hidden={k !== cur}>{v}</span>)}
     </span>
   );
 }

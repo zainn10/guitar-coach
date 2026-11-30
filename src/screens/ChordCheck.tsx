@@ -54,6 +54,9 @@ export function ChordCheckBody({ chordId }: { chordId: string }) {
   const poke = useAutoOff(120000, () => setAutoOff(true));
   const { clean, outOf } = THRESHOLDS.mastery.cleanChord;
   const m = masteryState(attempts[chordId], clean, outOf);
+  // follow-through only for what happens while you're here (not for dots that were already there)
+  const openedAt = useRef(Date.now());
+  const passedAtOpen = useRef(m.passed);
   const [mode, setMode] = useState<'strum' | 'pluck'>('strum');
   const [plucks, setPlucks] = useState<number[]>([]);
   const pluckRef = useRef<number[]>([]);
@@ -183,11 +186,11 @@ export function ChordCheckBody({ chordId }: { chordId: string }) {
                   </>
                 )}
                 {pluckResult && (
-                  <div className="result">
+                  <div className={`result reveal ${pluckResult.clean ? 'clean' : ''}`}>
                     <h2 className="verdict">{pluckResult.clean ? 'Every string clear!' : 'Nearly there'}</h2>
                     <p>{pluckResult.summary}</p>
                     {!pluckResult.clean && (
-                      <ul className="issues">
+                      <ul className="issues stagger">
                         {pluckResult.strings.filter(x => x.status !== 'ok').map(x => <li key={x.string}><strong>{x.message}</strong> <span>{x.fix}</span></li>)}
                       </ul>
                     )}
@@ -221,11 +224,11 @@ export function ChordCheckBody({ chordId }: { chordId: string }) {
             <div className="attempt-dots" aria-label={`${m.cleanCount} clean out of the last ${m.last.length}`}>
               {Array.from({ length: outOf }, (_, i) => {
                 const a = m.last[i];
-                return <span key={i} className={`ad ${a ? (a.verdict === 'clean' ? 'good' : 'bad') : ''}`} title={a?.verdict}>{a ? (a.verdict === 'clean' ? '✓' : '✕') : ''}</span>;
+                return <span key={i} className={`ad ${a ? (a.verdict === 'clean' ? 'good' : 'bad') : ''} ${a && a.t > openedAt.current ? 'fresh' : ''}`} title={a?.verdict}>{a ? (a.verdict === 'clean' ? '✓' : '✕') : ''}</span>;
               })}
             </div>
             {m.passed
-              ? <p className="note ok"><strong>Passed.</strong> {chord.id} is solid. Keep it fresh by checking it now and then.</p>
+              ? <p className={`note ok ${passedAtOpen.current ? '' : 'pop-in'}`}><strong>Passed.</strong> {chord.id} is solid. Keep it fresh by checking it now and then.</p>
               : <p className="small muted">{m.last.length < outOf ? `${outOf - m.last.length} more strum${outOf - m.last.length > 1 ? 's' : ''} to fill the row.` : 'Keep going. Only your last few strums count.'}</p>}
           </Card>
         </div>
@@ -238,11 +241,11 @@ function ResultView({ result, onWrong }: { result: ChordResult; onWrong?: () => 
   const head = { clean: 'Clean!', issues: 'Nearly there', 'wrong-chord': 'Different chord', 'too-quiet': 'Too quiet' }[result.verdict];
   const unsure = result.strings.filter(s => s.status === 'unsure');
   return (
-    <div className="result">
+    <div className={`result reveal ${result.verdict === 'clean' ? 'clean' : ''}`}>
       <h2 className="verdict">{head}</h2>
       <p>{result.summary}</p>
       {result.issues.some(i => i.certain) && (
-        <ul className="issues">
+        <ul className="issues stagger">
           {result.issues.filter(i => i.certain).map((i, k) => (
             <li key={k}><strong>{i.message}</strong> <span>{i.fix}</span></li>
           ))}
@@ -258,7 +261,7 @@ function ResultView({ result, onWrong }: { result: ChordResult; onWrong?: () => 
       )}
       <table className="string-table">
         <caption className="sr-only">Each string</caption>
-        <tbody>
+        <tbody className="stagger">
           {result.strings.filter(s => s.status !== 'silent-ok').map(s => {
             const st = statusStyle(s.status);
             return (

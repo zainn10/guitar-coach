@@ -1169,3 +1169,194 @@ a.lesson-row:hover .ls-title { color: var(--accent); }
 .song-card.locked, .chord-tile.locked { opacity: 1; }
 .song-card.locked { box-shadow: none; background: transparent; border: 1px dashed var(--line); }
 .chord-tile.locked .chord-id { color: var(--muted); }
+
+/* ===================================================================================
+   Motion layer: the 19 principles of UX and motion (see .claude/skills/ui-ux-polish).
+   Motion explains what happened; it never decorates. Transform/opacity only (often the
+   individual `scale`/`translate` properties, so they never fight a layout transform), no control
+   moves while you're about to press it, nothing blocks input, and "reduce motion" turns all of it
+   into instant changes (the rule at the very end).
+   =================================================================================== */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);       /* things arriving: fast start, gentle stop */
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);    /* things moving across the screen */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1); /* small overshoot: follow-through */
+  --t-micro: 120ms;  /* press feedback, hovers, exits */
+  --t-short: 200ms;  /* toggles, small reveals */
+  --t-medium: 320ms; /* panels, cards expanding */
+  --t-long: 500ms;   /* page-level or celebratory moments only */
+}
+
+/* 9 Slow in, slow out + 14 Timing: every UI transition uses the tokens (no linear, no browser default) */
+.btn { transition: background-color var(--t-micro) var(--ease-out), border-color var(--t-micro) var(--ease-out), color var(--t-micro) var(--ease-out), box-shadow var(--t-micro) var(--ease-out), transform var(--t-micro) var(--ease-out), scale var(--t-micro) var(--ease-out), filter var(--t-micro) var(--ease-out); }
+.chip, .seg button, .choice, nav a, .subnav a, .quiz-opt, .weak-link, a.lesson-row, .check-head, .stage-toggle, .song-link,
+.length-btn, .song-card, a.chord-tile, .trouble-link, .stage-card, .goal-tile, .back-link {
+  transition: background-color var(--t-micro) var(--ease-out), border-color var(--t-micro) var(--ease-out), color var(--t-micro) var(--ease-out),
+    box-shadow var(--t-short) var(--ease-out), transform var(--t-short) var(--ease-out), scale var(--t-micro) var(--ease-out);
+}
+.length-btn::after, .song-card::after, a.chord-tile::after, .trouble-link::after { transition: transform var(--t-short) var(--ease-out); }
+.swap > span { transition: opacity var(--t-short) var(--ease-out), filter var(--t-short) var(--ease-out), transform var(--t-short) var(--ease-out); }
+.cc-name { transition: color var(--t-medium) var(--ease-out); }
+.reading { transition: background-color var(--t-short) var(--ease-out), box-shadow var(--t-short) var(--ease-out); }
+.tuner-held { transition: opacity var(--t-medium) var(--ease-out); }
+.mic-chip { animation: swap-in var(--t-short) var(--ease-out); }
+.fade-in { animation: fadein var(--t-medium) var(--ease-out); }
+.md { transition: background-color 60ms var(--ease-out); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes unfold { from { opacity: 0; transform: translateY(-6px) scale(.985); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(.88); } }
+@keyframes pop-press { 45% { transform: scale(1.08); } }
+@keyframes tick-pop { from { transform: scale(.35); } }
+@keyframes shake { 0%, 100% { transform: none; } 18% { transform: translateX(-7px); } 38% { transform: translateX(6px); } 58% { transform: translateX(-4px); } 78% { transform: translateX(2px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { from { opacity: .45; } to { opacity: 1; } }
+
+/* 4 Squash and stretch: pressed things give a little (scale only, so nothing around them moves) */
+.btn:active:not(:disabled) { transform: none; scale: .97; transition-duration: 60ms; }
+.hero-cta:active:not(:disabled) { transform: translateY(50%); }
+@media (max-width: 760px) { .hero-cta:active:not(:disabled) { transform: translate(-50%, 50%); } }
+.chip:active, .seg button:active, .choice:active, .subnav a:active, .song-link:active, button.mic-chip:active { scale: .96; transition-duration: 60ms; }
+.length-btn:active, .song-card:active, a.chord-tile:active, .trouble-link:active { scale: .98; box-shadow: var(--sh-1); transition-duration: 60ms; }
+a.lesson-row:active, .weak-link:active, .check-head:active, .quiz-opt:active, .stage-toggle:active { scale: .985; transition-duration: 60ms; }
+/* the segment you pick stretches a touch as it lands, then settles */
+@keyframes seg-pick { 0% { transform: scale(.94, 1); } 55% { transform: scale(1.06, .95); } 100% { transform: none; } }
+.seg button.on, button.chip.on, .subnav a.on { animation: seg-pick var(--t-short) var(--ease-out); }
+
+/* 3 Staggering: lists and grids arrive one after another on first appearance (≤ 300 ms in all) */
+.stagger > * { animation: rise var(--t-medium) var(--ease-out) backwards; }
+.stagger > :nth-child(2) { animation-delay: 35ms; }
+.stagger > :nth-child(3) { animation-delay: 70ms; }
+.stagger > :nth-child(4) { animation-delay: 105ms; }
+.stagger > :nth-child(5) { animation-delay: 140ms; }
+.stagger > :nth-child(6) { animation-delay: 175ms; }
+.stagger > :nth-child(7) { animation-delay: 210ms; }
+.stagger > :nth-child(n+8) { animation-delay: 245ms; }
+.rise { animation: rise var(--t-medium) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+
+/* 2 Origin awareness: things grow out of what you tapped */
+.unfold { animation: unfold var(--t-medium) var(--ease-out); transform-origin: top center; }
+.lesson-list.unfold { animation-duration: var(--t-short); }
+.stage-toggle .fold { transition: transform var(--t-medium) var(--ease-spring), background-color var(--t-micro) var(--ease-out); }
+.stage-toggle[aria-expanded="true"] .fold { transform: rotate(180deg); } /* one arrow that turns (and turns back mid-way if you tap again) */
+@media (max-width: 900px) {
+  nav#main-nav.open { animation: unfold var(--t-short) var(--ease-out); transform-origin: top right; } /* from the Menu button */
+}
+.read-aloud.active { animation: pop-in var(--t-short) var(--ease-out); transform-origin: left center; } /* from its button */
+.ask-panel { animation: unfold var(--t-short) var(--ease-out); transform-origin: top left; }
+details[open] > :not(summary) { animation: unfold var(--t-short) var(--ease-out); transform-origin: top left; }
+/* chord tile → chord page: the diagram card grows out of the tile (View Transitions, where supported) */
+::view-transition-group(chord-hero) { animation-duration: var(--t-medium); animation-timing-function: var(--ease-in-out); }
+::view-transition-old(root) { animation-duration: var(--t-micro); }
+::view-transition-new(root) { animation-duration: var(--t-short); }
+
+/* 1 Exaggeration: a wrong answer shakes (only that option), success pops. Mic results stay calm. */
+.shake, .quiz-opt.wrong { animation: shake 340ms var(--ease-out); }
+.pop-in { animation: pop-in 380ms var(--ease-spring); }
+.btn.pop-in { animation: pop-press 300ms var(--ease-out); }
+.qq-options .btn.shake:disabled { color: var(--fg); border-color: var(--bad); background: var(--bad-bg); }
+.qq-options .btn.pop-in:disabled { color: var(--fg); border-color: var(--ok); background: var(--ok-bg); }
+.result.reveal { animation: fadein var(--t-medium) var(--ease-out); } /* any verdict from the mic: a calm reveal */
+.result.reveal.clean .verdict { display: inline-block; animation: pop-in 380ms var(--ease-spring); } /* only a clean result pops */
+
+/* 11 Follow-through: ticks land with a tiny overshoot */
+.ad.fresh { animation: fadein var(--t-short) var(--ease-out); }
+.ad.good.fresh, .pluck-progress li.done, span.chip.good, .ns.good, .sp-tick { animation: tick-pop var(--t-medium) var(--ease-spring); }
+.sp-tick { display: inline-block; }
+.check-dot { transition: background-color var(--t-short) var(--ease-out), color var(--t-short) var(--ease-out); }
+@property --p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.goal-ring { transition: --p var(--t-long) var(--ease-spring); } /* the daily-goal ring fills (and settles) as minutes add up */
+.quiet-stats .pop-in { display: inline-block; }
+
+/* 12 Arcs: a passed check's tick flies up to its dot (JS: x and y move on different curves) */
+.fly-tick { position: fixed; z-index: 250; width: 0; height: 0; pointer-events: none; }
+.fly-tick > span { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: var(--on-fill); font-weight: 800; font-size: .85rem; box-shadow: var(--sh-2); }
+
+/* 19 Peak-end rule: a short confetti burst (one canvas, ignores the pointer) or, with reduced motion, a glow */
+.confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 300; }
+.celebrate-glow { box-shadow: 0 0 0 3px color-mix(in oklch, var(--ok) 45%, transparent), 0 0 32px color-mix(in oklch, var(--ok) 40%, transparent) !important; }
+.session-summary { background: var(--surface-raised); border: 1px solid var(--edge); border-radius: var(--r-card); box-shadow: var(--sh-2); padding: 18px 22px; }
+.session-summary .eyebrow { color: var(--ok); }
+.ss-line { font-size: var(--t-title); font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; margin: 0 0 4px; }
+
+/* 6 Doherty threshold: anything that takes a moment answers at once */
+.spinner { display: inline-block; width: .85em; height: .85em; margin-right: .4em; vertical-align: -.1em; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+.mic-chip.starting { color: var(--fg); }
+[aria-busy="true"] { cursor: progress; }
+.skeleton { display: grid; gap: 8px; }
+.skeleton span { display: block; height: .75em; border-radius: 6px; background: color-mix(in oklch, var(--fg) 12%, transparent); animation: shimmer .9s var(--ease-in-out) infinite alternate; }
+.skeleton span:nth-child(2) { width: 88%; } .skeleton span:nth-child(3) { width: 62%; }
+.block-card .block-head { animation: fadein var(--t-short) var(--ease-out); } /* the next block is here (a fade: the Done button stays put) */
+
+/* 7 Anticipation: the main button dips before it acts; the count-in builds towards the start */
+@keyframes dip { to { scale: .94; translate: 0 2px; } }
+.dip { animation: dip 110ms var(--ease-in-out) forwards; }
+.beat { transition: background-color 60ms var(--ease-out), color 60ms var(--ease-out), scale var(--t-micro) var(--ease-spring); }
+.beat.on { scale: 1.08; }
+.beats.countin .beat.built { background: color-mix(in oklch, var(--ink) 22%, var(--surface-2)); color: var(--fg); }
+.beats.countin .beat.on { background: var(--ink); color: var(--ink-fg); }
+.beats.countin .beat.on:last-child { scale: 1.16; }
+
+/* 13 Von Restorff: one standout per view: the next lesson in the course, the current beat */
+.ls-next > a.lesson-row { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.next-tag { margin-left: 8px; font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.sp-cell { transition: background-color 60ms var(--ease-out), scale var(--t-micro) var(--ease-out); }
+.sp-cell.now { scale: 1.06; }
+
+/* 10 Hick's law: one suggested session length; the others quieter (still tappable) */
+.length-grid.has-rec .length-btn:not(.rec) { box-shadow: none; background: transparent; border-color: var(--line); }
+.length-btn.rec { box-shadow: var(--sh-2), 0 0 0 2px var(--accent); }
+.rec-tag { grid-column: 1 / -1; font-style: normal; font-size: .72rem; font-weight: 700; letter-spacing: .02em; color: var(--muted); }
+
+/* 18 Frequency of use: Tune up, one tap from Today */
+.quiet-stats a.tune-link { color: var(--accent); font-weight: 700; }
+.quiet-stats a.tune-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 16 Secondary action: while listening, the mic icon breathes with the input level; the bar ticks with the beat */
+.mic-live { position: relative; display: inline-grid; place-items: center; flex: none; }
+.mic-live::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; background: currentColor; opacity: calc(var(--lvl, 0) * .22); scale: calc(.55 + var(--lvl, 0) * .6); }
+.mic-live .mic-icon { position: relative; scale: calc(1 + var(--lvl, 0) * .12); }
+.bar-strip li { position: relative; }
+.beat-tick { position: absolute; left: 30%; right: 30%; bottom: 3px; height: 3px; border-radius: 2px; background: currentColor; opacity: 0; pointer-events: none; animation: beat-tick 280ms var(--ease-out); }
+@keyframes beat-tick { from { opacity: .75; transform: scaleX(1.4); } to { opacity: 0; transform: scaleX(.4); } }
+
+/* 17 Solid drawing: the hero diagram tilts a few degrees towards the cursor (fine pointers only, JS adds .tiltable) */
+.hero-visual .chord-diagram.tiltable { transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) rotate(-2deg); }
+.hero-visual .lesson-visual.tiltable, .chord-hero .build-chord > .chord-diagram.tiltable { transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); }
+.tiltable { transition: transform var(--t-medium) var(--ease-out), translate var(--t-medium) var(--ease-out), box-shadow var(--t-medium) var(--ease-out); will-change: transform; }
+.tiltable.tilting { transition-duration: var(--t-micro), var(--t-short), var(--t-short); translate: 0 -3px; }
+.hero-visual .tiltable.tilting { box-shadow: var(--sh-3), 0 34px 60px oklch(19% 0.004 286 / .10); }
+
+/* 5 Rubber banding: sideways scrollers keep their overscroll to themselves (no accidental back-swipe) */
+.pick-scroll, .staff .st-rows, .fretboard-wrap, .diagram-wrap, .cal, .tab-view, .scroll-x, .lesson-visual { overscroll-behavior-x: contain; }
+.lesson-aside, .take-runner.stage-mode { overscroll-behavior: contain; }
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+
+/* 8 Fitts's law: touch targets at least 44 px; "Go to the check" under the thumb on phones; a big Stop */
+@media (pointer: coarse) {
+  .btn:not(.link) { min-height: 44px; }
+  .btn.small { padding-top: 11px; padding-bottom: 11px; }
+  .seg button { padding-top: 11px; padding-bottom: 11px; }
+  .chip { min-height: 44px; justify-content: center; }
+  nav a { padding-top: 11px; padding-bottom: 11px; }
+  button.mic-chip { min-height: 44px; padding-inline: 14px; }
+  .btn.stop { min-height: 48px; }
+  input[type="range"] { min-height: 44px; }
+}
+.sticky-check { display: none; }
+@media (max-width: 760px) {
+  .sticky-check {
+    display: flex; justify-content: flex-end; position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 6; pointer-events: none;
+    transition: opacity var(--t-short) var(--ease-out), translate var(--t-short) var(--ease-out);
+  }
+  .sticky-check .btn { pointer-events: auto; box-shadow: var(--sh-3); padding: 10px 16px; min-height: 44px; font-size: var(--t-small); margin-right: -4px; } /* off to the thumb side, so it covers as little as possible */
+  .sticky-check.away { opacity: 0; translate: 0 10px; transition-duration: var(--t-micro); } /* exits faster than it arrives */
+  .sticky-check.away .btn { pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* animations and transitions are already switched off for everything above; also drop the motion that isn't animated */
+  .mic-live::before { display: none; }
+  .mic-live .mic-icon { scale: none; }
+  .beat.on, .sp-cell.now, .beats.countin .beat.on:last-child { scale: none; }
+  .spinner { border-right-color: currentColor; opacity: .55; }
+}

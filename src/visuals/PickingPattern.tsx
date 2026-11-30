@@ -61,7 +61,7 @@ export function PickingPattern({ pattern, chord = 'Am', bpm: initialBpm = 60, no
             </g>
           ))}
           {steps.map((st, i) => st.map(n => (
-            <g key={`${i}-${n.string}`} style={{ transform: pos === i ? 'scale(1.18)' : undefined, transformOrigin: `${x(i)}px ${T + (n.string - 1) * gap}px`, transition: 'transform 80ms' }}>
+            <g key={`${i}-${n.string}`} style={{ transform: pos === i ? 'scale(1.18)' : undefined, transformOrigin: `${x(i)}px ${T + (n.string - 1) * gap}px`, transition: 'transform 80ms var(--ease-out)' }}>
               <circle cx={x(i)} cy={T + (n.string - 1) * gap} r={11} fill={RH_FINGERS[n.finger].color} opacity={pos < 0 || pos === i ? 1 : 0.55} />
               <text x={x(i)} y={T + (n.string - 1) * gap + 4.5} textAnchor="middle" fontSize={13} fontWeight={800} fill="#fff">{n.finger}</text>
             </g>

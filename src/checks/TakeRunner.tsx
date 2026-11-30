@@ -9,7 +9,7 @@ import { useStrums } from '../audio/useStrums';
 import { ChordDiagram, chordText } from '../visuals/ChordDiagram';
 import { CHORDS, chordById, THRESHOLDS } from '../content';
 import { effectiveLatency, store } from '../storage/store';
-import { useStore, startMic, stopMic, micErrorText, MicIcon, Swap } from '../ui';
+import { useStore, startMic, stopMic, micErrorText, MicIcon, Swap, Labels, Spinner } from '../ui';
 
 export interface Take { signal: Float32Array; sr: number; downbeats: number[]; result: TakeResult; bpm: number; song: Song }
 
@@ -31,7 +31,7 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
   onResult: (take: Take) => void; onStart?: () => void; startLabel?: string; compact?: boolean;
 }) {
   const { settings } = useStore();
-  const [phase, setPhase] = useState<'idle' | 'running' | 'analysing' | 'demo'>('idle');
+  const [phase, setPhase] = useState<'idle' | 'starting' | 'running' | 'analysing' | 'demo'>('idle');
   const stopDemo = useRef<() => void>(() => {});
   // Big screen: the play-along fills the screen, readable from across the room
   const box = useRef<HTMLDivElement>(null);
@@ -91,7 +91,8 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
     setErr(null); setLive({}); setLastLive(null);
     stopDemo.current();
     onStart?.();
-    try { await startMic(); } catch (e) { setErr(micErrorText(e)); return; }
+    setPhase('starting'); // answered at once: the mic can take a moment to start
+    try { await startMic(); } catch (e) { setErr(micErrorText(e)); setPhase('idle'); return; }
     const ctx = engine.ctx!;
     const sr = engine.sampleRate;
     const s = { ...song, bpm };
@@ -163,16 +164,20 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
   const curChord = curChords.length > 1 && pos && pos.beat >= song.beatsPerBar / 2 ? curChords[1] : curChords[0];
   const nextBar = sequence[k + 1];
   const next = nextBar !== undefined ? song.bars[nextBar].split(/\s+/)[0] : null;
+  const nextPreview = sequence.length > 1 ? (next ?? song.bars[sequence[1]].split(/\s+/)[0]) : null;
   const strums = barStrums(song, curBar).strums;
 
   return (
     <div ref={box} className={`take-runner ${compact ? 'compact' : ''} ${big ? 'stage-mode' : ''}`}>
       <ol className="bar-strip" aria-label="Bars">
         {sequence.slice(0, 16).map((bi, i) => (
-          <li key={i} className={`${running && !counting && i === k ? 'now' : ''} ${live[i] ? `s-${live[i].status}` : ''}`} title={live[i] ? barVerdict(live[i]).word : undefined}><span className="bar-no">{bi + 1}</span>{chordText(song.bars[bi])}</li>
+          <li key={i} className={`${running && !counting && i === k ? 'now' : ''} ${live[i] ? `s-${live[i].status}` : ''}`} title={live[i] ? barVerdict(live[i]).word : undefined}><span className="bar-no">{bi + 1}</span>{chordText(song.bars[bi])}
+            {/* secondary action: the current bar ticks with the beat */}
+            {running && !counting && i === k && pos && <i key={`${pos.bar}-${pos.beat}`} className="beat-tick" aria-hidden />}
+          </li>
         ))}
       </ol>
-      {(running || phase === 'idle') && (
+      {(running || phase === 'idle' || phase === 'starting') && (
         <div className="stage">
           <div className="stage-main">
             <p className="stage-label">{demoing ? (counting ? 'Example: count-in' : 'Example: listen') : counting ? 'Get ready' : running ? 'Now' : 'First chord'}</p>
@@ -182,7 +187,9 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
             <div className={`beats ${counting ? 'countin' : ''}`}>
               {Array.from({ length: song.beatsPerBar }, (_, i) => {
                 const hasStrum = strums.some(s => Math.floor(s.beat) === i);
-                return <span key={i} className={`beat ${pos && pos.beat === i ? 'on' : ''} ${hasStrum && !counting ? 'strum' : ''}`}>{i + 1}</span>;
+                // anticipation: during the count-in the beats light up one by one and stay lit, building towards the start
+                const built = counting && pos !== null && pos.beat >= 0 && i <= pos.beat;
+                return <span key={i} className={`beat ${pos && pos.beat === i ? 'on' : ''} ${built ? 'built' : ''} ${hasStrum && !counting ? 'strum' : ''}`}>{i + 1}</span>;
               })}
             </div>
             {song.pattern && <p className="pattern-line" aria-label="Strumming pattern">{song.pattern.split('').map((c, i) => <span key={i} className={c === '-' ? 'ghost' : ''}>{c === 'D' ? '↓' : c === 'U' ? '↑' : '·'}</span>)}</p>}
@@ -195,16 +202,20 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
                 return <><span className={`lv-word s-${live[lastLive].status}`}>Bar {sequence[lastLive] + 1}: {v.word}</span><span className="lv-detail small">{v.detail}</span></>;
               })()}
             </div>
-            {next && running && !counting && !demoing && <div className="next"><p className="stage-label">Next</p><ChordDiagram chord={chordById(next)} view={settings.diagramView} width={big ? 220 : 130} /></div>}
+            {/* the "Next" chord keeps its space reserved from the start, so the buttons below never move once the take is under way */}
+            {nextPreview && <div className="next" style={{ visibility: next && running && !counting && !demoing ? 'visible' : 'hidden' }} aria-hidden={!(next && running && !counting && !demoing)}><p className="stage-label">Next</p><ChordDiagram chord={chordById(next ?? nextPreview)} view={settings.diagramView} width={big ? 220 : 130} /></div>}
           </div>
         </div>
       )}
       <div className="row wrap">
-        {phase === 'running'
-          ? <button data-pedal="go" data-pedal-prio="2" className="btn big stop" onClick={() => cancel.current()}>Stop (mic off)</button>
-          : <button data-pedal="go" data-pedal-prio="2" className="btn primary big" onClick={start} disabled={phase === 'analysing'}>{phase === 'analysing' ? 'Checking…' : startLabel}</button>}
+        {/* one button that never changes size: Start → Starting… → Stop (mic off) → Checking… */}
+        <button data-pedal="go" data-pedal-prio="2" className={`btn big take-go ${phase === 'running' ? 'stop' : 'primary'}`}
+          onClick={phase === 'running' ? () => cancel.current() : start} disabled={phase === 'analysing' || phase === 'starting'} aria-busy={phase === 'analysing' || phase === 'starting'}>
+          <Labels cur={phase === 'running' ? 'run' : phase === 'starting' ? 'start' : phase === 'analysing' ? 'check' : 'idle'}
+            items={{ idle: startLabel, start: <><Spinner /> Starting…</>, run: 'Stop (mic off)', check: <><Spinner /> Checking…</> }} />
+        </button>
         <button className="btn" onClick={toggleBig} title="Fill the screen so you can read it from further away">{big ? '⤡ Normal size' : '⛶ Big screen'}</button>
-        {phase !== 'running' && <button className="btn big fixed-w-demo" onClick={demo} disabled={phase === 'analysing'}><Swap on={demoing} a="■ Stop example" b="▶ Hear how it should sound" /></button>}
+        {phase !== 'running' && <button className="btn big fixed-w-demo" onClick={demo} disabled={phase === 'analysing' || phase === 'starting'}><Swap on={demoing} a="■ Stop example" b="▶ Hear how it should sound" /></button>}
         <span className="small muted"><MicIcon on={phase === 'running'} /> {phase === 'running' ? 'Microphone on for this take.' : 'Mic switches on for the take only.'}</span>
       </div>
       {phase !== 'running' && (

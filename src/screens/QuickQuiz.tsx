@@ -18,6 +18,7 @@ export function QuickQuiz({ kinds, onDone, onAgain, seconds = 30 }: { kinds?: Qu
   const [i, setI] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null); // the option you tapped: it shakes if wrong, pops if right
   const [left, setLeft] = useState(seconds);
   const [over, setOver] = useState(false);
   useEffect(() => {
@@ -37,13 +38,13 @@ export function QuickQuiz({ kinds, onDone, onAgain, seconds = 30 }: { kinds?: Qu
     setCorrect(c);
     setFeedback(ok ? '✓ Right!' : `✕ ${explain}`);
     setTimeout(() => {
-      setFeedback(null);
+      setFeedback(null); setPicked(null);
       if (i + 1 >= qs.length) finish(c); else setI(i + 1);
     }, ok ? 700 : 1800);
   };
   if (over) return (
     <div className="quick-quiz done">
-      <div className="drill-big">{correct}/{qs.length}</div>
+      <div className={`drill-big ${correct === qs.length ? 'pop-in' : 'fade-in'}`}>{correct}/{qs.length}</div>
       <p>{correct === qs.length ? 'Perfect recall!' : correct > 0 ? 'Good. The ones you missed will come back.' : "Time's up. These will come back soon."}</p>
       {onAgain && <button className="btn primary" onClick={onAgain}>Another round</button>}
     </div>
@@ -52,19 +53,26 @@ export function QuickQuiz({ kinds, onDone, onAgain, seconds = 30 }: { kinds?: Qu
   return (
     <div className="quick-quiz">
       <div className="row spread"><span className="small muted">Question {i + 1} of {qs.length}</span><span className={`timer ${left < 10 ? 'low' : ''}`}>{left}s</span></div>
-      <QuestionView q={q} onAnswer={answer} disabled={!!feedback} />
+      <QuestionView key={i} q={q} onAnswer={answer} disabled={!!feedback} picked={picked} onPick={setPicked} />
       {feedback && <p className={`qq-feedback ${feedback.startsWith('✓') ? 'good' : 'bad'}`} aria-live="assertive">{feedback}</p>}
     </div>
   );
 }
 
-function QuestionView({ q, onAnswer, disabled }: { q: QuizQ; onAnswer: (ok: boolean, explain: string) => void; disabled: boolean }) {
+/** Answer buttons: the one you picked shakes briefly when it's wrong and pops when it's right
+ *  (only that option moves, never the whole quiz). */
+function Options({ options, answer, disabled, picked, onPick }: { options: string[]; answer: string; disabled: boolean; picked: string | null; onPick: (o: string) => void }) {
+  return <div className="qq-options">{options.map(o => <button key={o} className={`btn ${picked === o ? (o === answer ? 'pop-in' : 'shake') : ''}`} disabled={disabled} onClick={() => onPick(o)}>{o}</button>)}</div>;
+}
+
+function QuestionView({ q, onAnswer, disabled, picked, onPick }: { q: QuizQ; onAnswer: (ok: boolean, explain: string) => void; disabled: boolean; picked: string | null; onPick: (o: string) => void }) {
   const { settings } = useStore();
+  const pick = (o: string, answer: string, explain: string) => { onPick(o); onAnswer(o === answer, explain); };
   if (q.kind === 'name') return (
     <div className="qq">
       <p className="qq-prompt">Which chord is this?</p>
       <ChordDiagram chord={q.chord} view={settings.diagramView} width={200} title={false} />
-      <div className="qq-options">{q.options.map(o => <button key={o} className="btn" disabled={disabled} onClick={() => onAnswer(o === q.answer, `It's ${q.answer} (${chordById(q.answer).name}).`)}>{o}</button>)}</div>
+      <Options options={q.options} answer={q.answer} disabled={disabled} picked={picked} onPick={o => pick(o, q.answer, `It's ${q.answer} (${chordById(q.answer).name}).`)} />
     </div>
   );
   if (q.kind === 'find') return (
@@ -77,16 +85,16 @@ function QuestionView({ q, onAnswer, disabled }: { q: QuizQ; onAnswer: (ok: bool
     <div className="qq">
       <p className="qq-prompt">This is meant to be <strong>{q.chord.id}</strong>, but one finger is in the wrong place. Which string?</p>
       <ChordDiagram chord={q.wrong} view={settings.diagramView} width={200} title={false} />
-      <div className="qq-options">{q.options.map(o => <button key={o} className="btn" disabled={disabled} onClick={() => onAnswer(o === q.answer, `It's the ${q.answer}.`)}>{o}</button>)}</div>
+      <Options options={q.options} answer={q.answer} disabled={disabled} picked={picked} onPick={o => pick(o, q.answer, `It's the ${q.answer}.`)} />
     </div>
   );
-  if (q.kind === 'problem') return <ProblemQuestion q={q} onAnswer={onAnswer} disabled={disabled} />;
+  if (q.kind === 'problem') return <ProblemQuestion q={q} onAnswer={onAnswer} disabled={disabled} picked={picked} onPick={onPick} />;
   return (
     <div className="qq">
       <p className="qq-prompt">Listen. Is this chord major or minor?</p>
       <button className="btn" onClick={() => playChord(chordById(q.play))}>▶ Play again</button>
       <PlayOnce chord={q.play} />
-      <div className="qq-options">{q.options.map(o => <button key={o} className="btn" disabled={disabled} onClick={() => onAnswer(o === q.answer, `It was ${q.play}: ${q.answer.toLowerCase()}.`)}>{o}</button>)}</div>
+      <Options options={q.options} answer={q.answer} disabled={disabled} picked={picked} onPick={o => pick(o, q.answer, `It was ${q.play}: ${q.answer.toLowerCase()}.`)} />
     </div>
   );
 }
@@ -97,7 +105,7 @@ function PlayOnce({ chord }: { chord: string }) {
 }
 
 /** Plays a chord twice: once clean, once with one string muted (touched by a finger). */
-function ProblemQuestion({ q, onAnswer, disabled }: { q: Extract<QuizQ, { kind: 'problem' }>; onAnswer: (ok: boolean, explain: string) => void; disabled: boolean }) {
+function ProblemQuestion({ q, onAnswer, disabled, picked, onPick }: { q: Extract<QuizQ, { kind: 'problem' }>; onAnswer: (ok: boolean, explain: string) => void; disabled: boolean; picked: string | null; onPick: (o: string) => void }) {
   const play = async () => {
     const ctx = await engine.ensureContext();
     const sr = ctx.sampleRate;
@@ -113,7 +121,7 @@ function ProblemQuestion({ q, onAnswer, disabled }: { q: Extract<QuizQ, { kind: 
     <div className="qq">
       <p className="qq-prompt">Two strums of <strong>{chordSymbol(q.chord)}</strong>. In one, a string is muted. Which one was <strong>clean</strong>?</p>
       <button className="btn" onClick={play}>▶ Play both again</button>
-      <div className="qq-options">{q.options.map(o => <button key={o} className="btn" disabled={disabled} onClick={() => onAnswer(o === q.answer, `${q.answer} was clean. In the other, the ${ordinal(q.mutedString)} string was muted: listen for the note that stops short.`)}>{o}</button>)}</div>
+      <Options options={q.options} answer={q.answer} disabled={disabled} picked={picked} onPick={o => { onPick(o); onAnswer(o === q.answer, `${q.answer} was clean. In the other, the ${ordinal(q.mutedString)} string was muted: listen for the note that stops short.`); }} />
     </div>
   );
 }

@@ -132,7 +132,7 @@ export function Songs({ sub }: { sub?: string }) {
       {groups.map(g => (
         <section key={g}>
           <h2 className="group-title">{KIND_LABEL[g]}</h2>
-          <div className="song-grid">
+          <div className="song-grid stagger">
             {SONGS.filter(s => (s.kind ?? 'practice') === g).map(s => {
               const un = songUnlocked(d, s);
               const it = d.items[`song:${s.id}`];
