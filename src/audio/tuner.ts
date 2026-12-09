@@ -1,6 +1,7 @@
 // Tuner: finds the pitch of a single plucked string and the nearest guitar string.
 import { PitchDetector } from 'pitchy';
 import { OPEN_STRING_MIDI, midiToFreq, centsBetween, STRING_LABEL } from './notes';
+import { spectrum, peakAt, floorAt } from './fft';
 
 export interface TunerReading {
   freq: number;
@@ -66,6 +67,26 @@ const rmsOf = (buf: Float32Array) => { let s = 0; for (let i = 0; i < buf.length
  * - A new note must be a very clear pitch; once locked on, the same note is followed with a slightly
  *   lower clarity bar as it fades, instead of dropping out after a moment.
  */
+/**
+ * Octave check. Pitch detectors sometimes land an octave off, and on a guitar that mostly hits the two
+ * E strings (they are the same note two octaves apart, and E3 in between belongs to no string):
+ *  - low E through a laptop/phone mic has almost no fundamental (82 Hz), so the detector hears E3;
+ *  - a quiet high E can be read an octave down, as E3.
+ * Look at the overtones to decide: a real note at f/2 has odd harmonics (1.5f, 2.5f); a misread
+ * octave-down has almost nothing at f and nothing at 3f, but a strong 2f.
+ */
+export function octaveCorrect(buf: Float32Array, sampleRate: number, f: number): number {
+  const sp = spectrum(buf, 0, buf.length, sampleRate, Math.max(16384, 1 << Math.ceil(Math.log2(buf.length))));
+  const e = (x: number) => (x < 40 || x > sampleRate / 2 - 200) ? 0 : Math.max(0, peakAt(sp, x, 35) - floorAt(sp, x, 2) * 1.5);
+  const atF = e(f), at2F = e(2 * f);
+  const ref = Math.max(atF, at2F, 1e-9);
+  // the true note is an octave lower (its fundamental was too weak for the detector)
+  if (f / 2 >= 70 && e(1.5 * f) + e(2.5 * f) > 0.35 * ref && e(1.5 * f) > 0.12 * ref) return f / 2;
+  // read an octave too low: hardly anything at f, a strong 2f, and no 3f (which a real note at f would have)
+  if (atF < 0.2 * at2F && e(3 * f) < 0.2 * at2F) return 2 * f;
+  return f;
+}
+
 export class TunerTracker {
   private floor = 0.002;           // background level, learned only from moments with no note
   private lockFreq = 0;            // the note being followed
@@ -75,7 +96,8 @@ export class TunerTracker {
     const level = rmsOf(buf);
     const locked = now - this.lockAt < 600;
     const minRms = Math.max(0.0004, this.floor * (locked ? 1.6 : 2.5));
-    const p = detectPitch(buf, sampleRate, locked ? 0.75 : 0.86, minRms);
+    const raw = detectPitch(buf, sampleRate, locked ? 0.75 : 0.86, minRms);
+    const p = raw && { ...raw, freq: octaveCorrect(buf, sampleRate, raw.freq) };
     if (!p) {
       if (!locked) { this.floor = this.floor * 0.8 + level * 0.2; this.floor = Math.min(Math.max(this.floor, 0.0002), 0.02); }
       return null;
