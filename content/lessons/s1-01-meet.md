@@ -46,7 +46,7 @@ Played open (with no fingers pressing), they are: **E A D G B E**, from thickest
 ## How this course works
 
 - **Small steps.** Every skill is broken into stages: one finger, then the shape, then the change.
-- **Checks you must pass.** Each lesson ends with a short, measurable check. Pass it and the next lesson unlocks. You can always go back.
+- **Two levels per check.** Each lesson ends with a short, measurable check. Reach **good enough to move on** and the next lesson unlocks; **mastered** is the long-term goal. Anything not mastered yet goes on your polishing list and comes back in your daily practice, so nothing is rushed over. You can always go back.
 - **The app listens.** Many checks use the microphone: it tells you which string rang, which didn't, and whether you were on the beat.
 - **Your weakest areas come first.** The Today page builds every practice session around what you find hardest, and brings back older skills just before you'd forget them.
 - **Short is fine.** Five minutes a day beats an hour once a week.

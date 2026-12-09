@@ -9,6 +9,8 @@ import { store } from '../storage/store';
 import { COURSE_ORDER } from '../content';
 import { useEffect, useRef, useState } from 'react';
 import { ReadAloud } from '../visuals/ReadAloud';
+import { lessonMastered, lessonMovedOn, checkCounts } from '../engine/polish';
+import { isStrict } from '../engine/passMarks';
 
 const LEVELS: { id: 'beginner' | 'intermediate' | 'advanced'; title: string; intro: string }[] = [
   { id: 'beginner', title: 'Beginner', intro: 'From your very first chord to strumming and fingerpicking real songs. Ends with the Beginner graduation.' },
@@ -28,7 +30,7 @@ export function Course() {
   return (
     <div className="stack">
       <PageHead ghost={STAGES.length} eyebrow={`${STAGES.length} stages · 3 levels`} title="Course"
-        lead="From your first chord to advanced classical, lead and flamenco playing. Each lesson ends with a check you must pass before the next opens, and every stage ends with a checkpoint, so each skill is solid before you build on it. You can always go back." />
+        lead="From your first chord to advanced classical, lead and flamenco playing. Each lesson ends with a check: reach good enough to move on (✓) and the next lesson opens. Mastered (★) is the long-term goal; anything short of it, or moved on from (↻), comes back in your daily practice until it's solid. Every stage ends with a checkpoint that can't be skipped. You can always go back." />
       {LEVELS.map(lv => {
         const inLevel = STAGES.map((st, i) => ({ st, p: stages[i] })).filter(x => x.st.level === lv.id);
         if (!inLevel.length) return null;
@@ -57,18 +59,21 @@ export function Course() {
                       <p className="muted">{st.intro}</p>
                       {!open && needs.length > 0 && <p className="small muted needs"><LockIcon /> Opens after: {needs.map(n => `${n}. ${titleOf(n).replace(/^Track:\s*/, '')}`).join(' and ')}</p>}
                     </div>
-                    <span className="small muted stage-count">{p.passed}/{p.total} <span className="fold" aria-hidden>▾</span></span>
+                    <span className="small muted stage-count">{p.passed}/{p.total} passed{p.mastered > 0 && <span className="sc-mastered"> · {p.mastered} mastered</span>} <span className="fold" aria-hidden>▾</span></span>
                   </button>
                   {isOpen && <ol className="lesson-list unfold stagger">
                     {st.lessons.map(id => {
                       const l = lessonById(id)!;
                       const s = lessonStatus(d, id);
                       const checkpoint = /checkpoint|graduation/i.test(id);
+                      // ★ every check mastered · ↻ moved on anyway (polishing) · ✓ passed (good enough to move on)
+                      const mark = s !== 'passed' ? null : lessonMastered(d, id) ? 'mastered' : lessonMovedOn(d, id) ? 'moved' : 'passed';
+                      const markLabel = mark === 'mastered' ? 'Mastered' : mark === 'moved' ? 'Moved on, polishing' : mark === 'passed' ? 'Passed, polishing towards mastered' : s === 'open' ? 'Open' : 'Locked';
                       return (
-                        <li key={id} className={`ls-${s} ${l.flamenco ? 'flam' : ''} ${checkpoint ? 'checkpoint' : ''} ${id === nextId ? 'ls-next' : ''}`}>
+                        <li key={id} className={`ls-${s} ${mark ? `ls-${mark}` : ''} ${l.flamenco ? 'flam' : ''} ${checkpoint ? 'checkpoint' : ''} ${id === nextId ? 'ls-next' : ''}`}>
                           {s === 'locked'
                             ? <span className="lesson-row"><span className="ls-dot"><LockIcon /></span><span className="ls-title">{checkpoint && <span className="cp-tag">Checkpoint</span>}{l.title}</span><span className="small muted">{l.minutes} min</span></span>
-                            : <a className="lesson-row" href={`#lesson/${id}`}><span className="ls-dot">{s === 'passed' ? '✓' : '●'}</span><span className="ls-title">{checkpoint && <span className="cp-tag">Checkpoint</span>}{l.flamenco && <span className="flam-tag">Flamenco</span>}{l.title}{id === nextId && <span className="next-tag">Next</span>}</span><span className="small muted">{l.minutes} min</span></a>}
+                            : <a className="lesson-row" href={`#lesson/${id}`}><span className="ls-dot" title={markLabel}><span aria-hidden>{mark === 'mastered' ? '★' : mark === 'moved' ? '↻' : mark ? '✓' : '●'}</span><span className="sr-only">{markLabel}</span></span><span className="ls-title">{checkpoint && <span className="cp-tag">Checkpoint</span>}{l.flamenco && <span className="flam-tag">Flamenco</span>}{l.title}{id === nextId && <span className="next-tag">Next</span>}</span><span className="small muted">{l.minutes} min</span></a>}
                         </li>
                       );
                     })}
@@ -96,7 +101,7 @@ export function LessonPage({ id }: { id: string }) {
   if (status === 'locked') return (
     <div className="stack">
       <a className="back-link" href="#course">← Course</a>
-      <Card><h1><LockIcon /> {l.title}</h1><p>This lesson unlocks when you pass the one before it. No skipping ahead: each step builds on the last.</p>{prev && <a className="btn primary" href={`#lesson/${prev}`}>Go to the previous lesson</a>}</Card>
+      <Card><h1><LockIcon /> {l.title}</h1><p>This lesson opens when the one before it is good enough to move on. No skipping ahead: each step builds on the last.</p>{prev && <a className="btn primary" href={`#lesson/${prev}`}>Go to the previous lesson</a>}</Card>
     </div>
   );
   return (
@@ -104,7 +109,7 @@ export function LessonPage({ id }: { id: string }) {
     <div className="stack lesson-page">
       <a className="back-link" href="#course">← Course · Stage {st.n}: {st.title}</a>
       <div ref={readRef} className="stack">
-      <PageHead className="lesson-head" ghost={l.stage} eyebrow={<>{l.flamenco ? 'Flamenco corner · ' : ''}Stage {l.stage} · about {l.minutes} min{status === 'passed' ? ' · ✓ passed' : ''}</>} title={l.title} lead={l.summary || undefined}>
+      <PageHead className="lesson-head" ghost={l.stage} eyebrow={<>{l.flamenco ? 'Flamenco corner · ' : ''}Stage {l.stage} · about {l.minutes} min{status === 'passed' ? (lessonMastered(d, id) ? ' · ★ mastered' : ' · ✓ passed') : ''}</>} title={l.title} lead={l.summary || undefined}>
         {l.checks.length > 0 && status !== 'passed' && <button className="btn small jump-check" data-noread onClick={() => document.getElementById('lesson-check')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Jump to the check ↓</button>}
       </PageHead>
       <ReadAloud key={id} target={readRef} />
@@ -117,7 +122,7 @@ export function LessonPage({ id }: { id: string }) {
         {prev ? <a className="btn" href={`#lesson/${prev}`}>← {lessonById(prev)?.title}</a> : <span />}
         {next && (status === 'passed'
           ? (l.checks.length ? <span /> : <a className="btn primary" href={`#lesson/${next}`}>Next: {lessonById(next)?.title} →</a>)
-          : <span className="btn disabled" aria-disabled><LockIcon /> Pass the check to unlock the next lesson</span>)}
+          : <span className="btn disabled" aria-disabled><LockIcon /> Reach move-on level on the check to unlock the next lesson</span>)}
       </nav>
     </div>
     <LessonAside lesson={l} passed={status === 'passed'} next={next} />
@@ -162,7 +167,10 @@ function LessonAside({ lesson, passed, next }: { lesson: NonNullable<ReturnType<
       {lesson.checks.length > 0 && (
         <div className="card">
           <h3>Your check</h3>
-          <ul className="la-checks">{lesson.checks.map((c, k) => <li key={k} className={lp?.checks?.[k] ? 'done' : ''}>{lp?.checks?.[k] ? '✓' : '○'} {c.title ?? CHECK_NAMES[c.type]}</li>)}</ul>
+          <ul className="la-checks">{lesson.checks.map((c, k) => {
+            const m = !!lp?.levels?.[k]?.mastered, p = !!lp?.checks?.[k], moved = !p && checkCounts(lp, k, isStrict(c));
+            return <li key={k} className={m || p || moved ? 'done' : ''}><span aria-hidden>{m ? '★' : p ? '✓' : moved ? '↻' : '○'}</span><span className="sr-only">{m ? 'Mastered: ' : p ? 'Passed: ' : moved ? 'Moved on: ' : ''}</span> {c.title ?? CHECK_NAMES[c.type]}</li>;
+          })}</ul>
           {passed
             ? (nextLesson ? <a className="btn primary" href={`#lesson/${nextLesson.id}`}>Next: {nextLesson.title} →</a> : <p className="small">Course complete!</p>)
             : <button className="btn primary" data-pedal="go" data-pedal-prio="0"

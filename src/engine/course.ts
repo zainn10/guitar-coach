@@ -1,24 +1,26 @@
 // Course rules: you can always go back, never jump forward.
-// Inside a stage, lessons open one after another. A stage opens when the stages it requires are
+// Inside a stage, lessons open one after another. A lesson counts as passed when every check reached
+// "good enough to move on" (or was moved on from anyway; never allowed on checkpoints/graduations). A stage opens when the stages it requires are
 // finished, so the Intermediate and Advanced tracks (classical, lead, flamenco) can open side by side.
 import { COURSE_ORDER, LESSONS, STAGES, lessonById, SONGS, CHORDS } from '../content';
 import type { Data } from '../storage/store';
 import type { Song } from '../audio/performance';
+import { lessonPassed, lessonMastered } from './polish';
 
 export type LessonStatus = 'locked' | 'open' | 'passed';
 
 const stageOf = (id: string) => STAGES.find(s => s.lessons.includes(id));
-export const stageDone = (d: Data, n: number) => !!STAGES.find(s => s.n === n)?.lessons.every(id => d.lessons[id]?.status === 'passed');
+export const stageDone = (d: Data, n: number) => !!STAGES.find(s => s.n === n)?.lessons.every(id => lessonPassed(d, id));
 /** Stages that must be finished before this one opens. */
 export const stageRequires = (n: number) => STAGES.find(s => s.n === n)?.requires ?? (n > 1 ? [n - 1] : []);
 export const stageOpen = (d: Data, n: number) => stageRequires(n).every(r => stageDone(d, r));
 
 export function lessonStatus(d: Data, id: string): LessonStatus {
-  if (d.lessons[id]?.status === 'passed') return 'passed';
+  if (lessonPassed(d, id)) return 'passed';
   const st = stageOf(id);
   if (!st) return 'locked';
   const i = st.lessons.indexOf(id);
-  if (i > 0) return d.lessons[st.lessons[i - 1]]?.status === 'passed' ? 'open' : 'locked';
+  if (i > 0) return lessonPassed(d, st.lessons[i - 1]) ? 'open' : 'locked';
   return stageOpen(d, st.n) ? 'open' : 'locked';
 }
 
@@ -48,7 +50,7 @@ export function openLessons(d: Data) {
 /** Chords taught in lessons you've passed (plus any chord you've passed a clean-chord check on). */
 export function knownChords(d: Data): string[] {
   const set = new Set<string>();
-  for (const l of LESSONS) if (d.lessons[l.id]?.status === 'passed') l.chords.forEach(c => set.add(c));
+  for (const l of LESSONS) if (lessonPassed(d, l.id)) l.chords.forEach(c => set.add(c));
   for (const [k, v] of Object.entries(d.items)) if (k.startsWith('chord:') && v.history.some(h => h.pass)) set.add(k.slice(6));
   return CHORDS.map(c => c.id).filter(c => set.has(c));
 }
@@ -72,8 +74,9 @@ export function unlockedSongs(d: Data) { return SONGS.filter(s => songUnlocked(d
 
 export function stageProgress(d: Data) {
   return STAGES.map(st => {
-    const passed = st.lessons.filter(id => d.lessons[id]?.status === 'passed').length;
-    return { stage: st, passed, total: st.lessons.length, done: passed === st.lessons.length };
+    const passed = st.lessons.filter(id => lessonPassed(d, id)).length;
+    const mastered = st.lessons.filter(id => lessonMastered(d, id)).length;
+    return { stage: st, passed, mastered, total: st.lessons.length, done: passed === st.lessons.length };
   });
 }
 

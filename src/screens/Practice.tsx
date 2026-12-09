@@ -8,6 +8,9 @@ import { chordSymbol } from '../visuals/ChordDiagram';
 import { chordsSoFar } from '../engine/course';
 import { rankedItems } from '../engine/session';
 import { Card, useStore, PageHead } from '../ui';
+import { PolishCheck } from '../checks/Checks';
+import { lessonById } from '../content';
+import { checkName } from '../engine/polish';
 
 const TABS = [
   { id: 'free', label: 'Play freely' }, { id: 'check', label: 'Chord check' }, { id: 'drill', label: 'Change drill' },
@@ -27,10 +30,23 @@ export function Practice({ sub }: { sub?: string }) {
   const [a, b] = pair.split('>');
   const [round, setRound] = useState(0); // a new quiz only when you ask for another round
   if (rawTab === 'ladder') { location.hash = '#songs'; return null; }
+  if (rawTab === 'polish') {
+    // a polishing item from the list: the lesson's own check again (#practice/polish/<lesson>/<check>)
+    const [, lid, idx] = (sub ?? '').split('/');
+    const l = lessonById(lid);
+    const c = l?.checks[+idx];
+    return (
+      <div className="stack">
+        <a className="back-link" href="#progress">← Polishing list</a>
+        <PageHead ghost="↻" quiet eyebrow={l ? `Polishing · ${l.title}` : 'Polishing'} title={c ? checkName(c) : 'Not found'} lead="Good enough to move on already. A few relaxed tries here, now and then, take it to mastered." />
+        {l && c ? <Card><PolishCheck lessonId={lid} index={+idx} /></Card> : <p>This item isn't in the course any more. <a href="#progress">Back to Progress</a></p>}
+      </div>
+    );
+  }
   return (
     <div className="stack">
       <PageHead ghost="Practice" title={TABS.find(t => t.id === tab)?.label ?? 'Practice'} eyebrow="Practice" lead="Tools to work on anything directly. The Today page builds these into sessions for you." />
-      <nav className="subnav" aria-label="Practice tools">{TABS.map(t => <a key={t.id} href={`#practice/${t.id}`} className={tab === t.id ? 'on' : ''}>{t.label}</a>)}</nav>
+      <nav className="subnav" aria-label="Practice tools">{TABS.map(t => <a key={t.id} href={`#practice/${t.id}`} className={tab === t.id ? 'on' : ''}>{t.label}</a>)}<a href="#refresh">↻ Refresh</a></nav>
       {tab === 'free' && <FreePlay />}
       {tab === 'check' && (
         <>

@@ -4,6 +4,9 @@
 import { ChordVerdict } from '../audio/chordCheck';
 import { BarStatus } from '../audio/performance';
 import type { Sensitivity } from '../audio/onset';
+import { lessonById } from '../content';
+import { isStrict, type Level } from '../engine/passMarks';
+import { checkCounts, nextCheckState, onPolishingList, schedulePolish, type ResultSource } from '../engine/polish';
 
 export interface Settings {
   headphones: boolean;
@@ -46,10 +49,38 @@ export interface ItemState {
   history: { t: number; score: number; pass: boolean }[];
 }
 
+/** Spaced polishing for a check that's good enough to move on but not mastered (or slipped). */
+export interface PolishState {
+  /** index into POLISH_GAPS (1, 3, 7, 14 days) */
+  step: number;
+  /** when it should come back (ms timestamp) */
+  due: number;
+  /** when this state was set: the newest wins when syncing */
+  t: number;
+  /** true once mastered again: off the polishing list */
+  off?: boolean;
+}
+
+/** Per-check progress beyond "passed": the two levels, "Move on anyway" and polishing. */
+export interface CheckState {
+  /** reached the mastered level at least once */
+  mastered?: boolean;
+  /** "Move on anyway" after three honest tries (ordinary checks only) */
+  skipped?: boolean;
+  /** failed tries at the move-on level */
+  fails?: number;
+  /** best score so far (0..1) and what it was in words */
+  best?: number;
+  bestText?: string;
+  polish?: PolishState;
+}
+
 export interface LessonProgress {
   status: 'started' | 'passed';
-  /** which of the lesson's checks are passed (by index) */
+  /** which of the lesson's checks reached "good enough to move on" (by index) */
   checks?: Record<number, boolean>;
+  /** mastered / moved-on / polishing state per check (by index) */
+  levels?: Record<number, CheckState>;
   passedAt?: number;
   attempts: { t: number; passed: boolean; score: number; shortfall: string[] }[];
 }
@@ -84,6 +115,8 @@ export interface Data {
   practiceOthers?: Record<string, Record<string, number>>;
   /** when we last merged each other device's backup (its export time) */
   syncedFrom?: Record<string, string>;
+  /** 2 = checks have two levels (move-on / mastered). Older data is upgraded on load. */
+  progressVersion?: number;
 }
 
 const KEY = 'guitar-coach.v0';
@@ -98,8 +131,31 @@ const defaults: Data = {
   startedAt: Date.now(),
 };
 
+export const PROGRESS_VERSION = 2;
+
+/**
+ * Old data (before two levels): a check passed back then was passed at today's MASTERED level
+ * (the old pass marks are the new mastered marks), so it becomes mastered, and a passed lesson
+ * has every check mastered. Nothing lands on the polishing list just because the app updated.
+ */
+export function upgradeData<T extends Partial<Data>>(d: T): T {
+  if ((d.progressVersion ?? 1) >= PROGRESS_VERSION) return d;
+  const lessons: Record<string, LessonProgress> = {};
+  for (const [id, lp] of Object.entries(d.lessons ?? {})) {
+    const n = lessonById(id)?.checks.length ?? 0;
+    const checks = { ...(lp.checks ?? {}) };
+    const levels = { ...(lp.levels ?? {}) };
+    for (let i = 0; i < n; i++) {
+      if (lp.status === 'passed') checks[i] = true;
+      if (checks[i]) levels[i] = { ...levels[i], mastered: true };
+    }
+    lessons[id] = { ...lp, checks, levels };
+  }
+  return { ...d, lessons, progressVersion: PROGRESS_VERSION };
+}
+
 function merge(d: Partial<Data>): Data {
-  return { ...structuredClone(defaults), ...d, settings: { ...defaults.settings, ...d.settings } } as Data;
+  return upgradeData({ ...structuredClone(defaults), ...d, settings: { ...defaults.settings, ...d.settings } } as Data);
 }
 
 function load(): Data {
@@ -107,7 +163,7 @@ function load(): Data {
     const raw = localStorage.getItem(KEY);
     if (raw) return merge(JSON.parse(raw));
   } catch { /* storage unavailable */ }
-  return structuredClone(defaults);
+  return upgradeData(structuredClone(defaults));
 }
 
 let data = load();
@@ -191,19 +247,49 @@ export const store = {
     data = { ...data, lessons: { ...data.lessons, [id]: lp }, lastLesson: id };
     save();
   },
-  lessonCheck(id: string, index: number, total: number, passed: boolean, score: number, shortfall: string[]) {
+  /**
+   * Record a check result at one of two levels. Lesson checks (and polishing blocks, which use the
+   * same check) can pass a check; short refresh checks only move polishing along or promote to mastered.
+   * Returns whether the lesson is now passed, and whether it was passed just now.
+   */
+  checkResult(id: string, index: number, level: Level, score: number, shortfall: string[], summary?: string, source: ResultSource = 'lesson') {
     const prev = data.lessons[id] ?? { status: 'started', attempts: [] };
-    const checks = { ...(prev.checks ?? {}), [index]: (prev.checks?.[index] ?? false) || passed };
-    const all = Array.from({ length: total }, (_, i) => checks[i]).every(Boolean);
+    const lesson = lessonById(id);
+    const checksDef = lesson?.checks ?? [];
+    const strict = !!checksDef[index] && isStrict(checksDef[index]);
+    const t = Date.now();
+    const counted = checkCounts(prev, index, strict);
+    const wasListed = onPolishingList(prev, index, strict);
+    const state = nextCheckState(prev.levels?.[index], { level, score, summary, source, counted, t });
+    const checks = { ...(prev.checks ?? {}), [index]: (prev.checks?.[index] ?? false) || (source !== 'quick' && level !== 'none') };
+    const levels = { ...(prev.levels ?? {}), [index]: state };
+    const next: LessonProgress = { ...prev, checks, levels };
+    const all = checksDef.length > 0 && checksDef.every((c, i) => checkCounts(next, i, isStrict(c)));
+    const wasPassed = prev.status === 'passed';
     const lp: LessonProgress = {
-      ...prev, checks,
-      status: prev.status === 'passed' || all ? 'passed' : 'started',
-      passedAt: prev.passedAt ?? (all ? Date.now() : undefined),
-      attempts: [...prev.attempts, { t: Date.now(), passed, score, shortfall }].slice(-30),
+      ...next,
+      status: wasPassed || all ? 'passed' : 'started',
+      passedAt: prev.passedAt ?? (all ? t : undefined),
+      attempts: source === 'quick' ? prev.attempts : [...prev.attempts, { t, passed: level !== 'none', score, shortfall }].slice(-30),
     };
-    data = { ...data, lessons: { ...data.lessons, [id]: lp }, lastLesson: id };
+    data = { ...data, lessons: { ...data.lessons, [id]: lp }, ...(source === 'lesson' ? { lastLesson: id } : {}) };
     save();
-    return all;
+    const listed = onPolishingList(lp, index, strict);
+    return { all: lp.status === 'passed', newlyPassed: !wasPassed && lp.status === 'passed', newlyMastered: level === 'mastered' && !prev.levels?.[index]?.mastered, promoted: wasListed && !listed, addedToPolishing: !wasListed && listed };
+  },
+  /** "Move on anyway (keep practising this)": counts for unlocking, goes on the polishing list. Never for strict checks. */
+  skipCheck(id: string, index: number) {
+    const lesson = lessonById(id);
+    const c = lesson?.checks[index];
+    if (!lesson || !c || isStrict(c)) return false;
+    const prev = data.lessons[id] ?? { status: 'started', attempts: [] };
+    const t = Date.now();
+    const levels = { ...(prev.levels ?? {}), [index]: { ...(prev.levels?.[index] ?? {}), skipped: true, polish: schedulePolish(undefined, 'start', t) } };
+    const next: LessonProgress = { ...prev, levels };
+    const all = lesson.checks.every((k, i) => checkCounts(next, i, isStrict(k)));
+    data = { ...data, lessons: { ...data.lessons, [id]: { ...next, status: prev.status === 'passed' || all ? 'passed' : 'started', passedAt: prev.passedAt ?? (all ? t : undefined) } }, lastLesson: id };
+    save();
+    return true;
   },
   openLesson(id: string) {
     if (!data.lessons[id]) data = { ...data, lessons: { ...data.lessons, [id]: { status: 'started', attempts: [] } } };
@@ -242,7 +328,7 @@ export const store = {
   mergeJson(text: string): { from: string; changed: boolean } {
     const parsed = safeParse(text);
     if (parsed?.app !== 'guitar-coach' || !parsed.data || typeof parsed.data !== 'object' || typeof parsed.exported !== 'string') throw new Error("That file isn't a Guitar Coach backup.");
-    const r = parsed.data as Data;
+    const r = upgradeData(parsed.data as Data);
     const from = r.device ?? 'other';
     if (from === data.device) throw new Error('That backup came from this same device. On the other device, save its backup, then sync it here.');
     if (data.syncedFrom?.[from] && data.syncedFrom[from] >= parsed.exported) return { from, changed: false };
@@ -280,8 +366,22 @@ const byT = <T extends { t: number }>(a: T[] = [], b: T[] = [], key: (x: T) => s
   return [...m.values()].sort((x, y) => x.t - y.t);
 };
 
+/** One check from two devices: mastered/skipped stay true, the most tries and best score win, the newest polishing schedule wins. */
+export function mergeCheckState(a: CheckState | undefined, b: CheckState | undefined): CheckState {
+  if (!a) return { ...b };
+  if (!b) return { ...a };
+  const best = (b.best ?? -1) > (a.best ?? -1) ? b : a;
+  const polish = !a.polish ? b.polish : !b.polish ? a.polish : b.polish.t > a.polish.t ? b.polish : a.polish;
+  const out: CheckState = { mastered: !!(a.mastered || b.mastered), skipped: !!(a.skipped || b.skipped), fails: Math.max(a.fails ?? 0, b.fails ?? 0) };
+  if (best.best !== undefined) { out.best = best.best; out.bestText = best.bestText; }
+  if (polish) out.polish = polish;
+  return out;
+}
+
 /** Merge rules: keep everything from both sides; passed stays passed; newest item state wins. */
-export function mergeData(local: Data, r: Data, exported: string): Data {
+export function mergeData(local: Data, remote: Data, exported: string): Data {
+  local = upgradeData(local);
+  const r = upgradeData(remote);
   const attempts = { ...local.attempts };
   for (const [k, v] of Object.entries(r.attempts ?? {})) attempts[k] = byT(attempts[k], v).slice(-30);
   const lessons = { ...local.lessons };
@@ -290,10 +390,12 @@ export function mergeData(local: Data, r: Data, exported: string): Data {
     if (!l) { lessons[k] = v; continue; }
     const checks = { ...(v.checks ?? {}) };
     for (const [i, ok] of Object.entries(l.checks ?? {})) checks[+i] = checks[+i] || ok;
+    const levels: Record<number, CheckState> = { ...(l.levels ?? {}) };
+    for (const [i, s] of Object.entries(v.levels ?? {})) levels[+i] = mergeCheckState(levels[+i], s);
     lessons[k] = {
       status: l.status === 'passed' || v.status === 'passed' ? 'passed' : 'started',
       passedAt: [l.passedAt, v.passedAt].filter((x): x is number => !!x).sort()[0],
-      checks, attempts: byT(l.attempts, v.attempts).slice(-30),
+      checks, levels, attempts: byT(l.attempts, v.attempts).slice(-30),
     };
   }
   const items = { ...local.items };
@@ -320,6 +422,7 @@ export function mergeData(local: Data, r: Data, exported: string): Data {
     quizzes: byT(local.quizzes, r.quizzes).slice(-300),
     startedAt: Math.min(local.startedAt, r.startedAt ?? local.startedAt),
     path: local.path ?? r.path,
+    progressVersion: PROGRESS_VERSION,
     syncedFrom: { ...(local.syncedFrom ?? {}), [from]: exported },
   };
 }

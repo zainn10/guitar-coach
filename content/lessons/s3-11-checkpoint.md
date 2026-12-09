@@ -47,7 +47,7 @@ You've learned a lot in Stages 2 and 3: nine open chords, colour chords, real st
 
 So this lesson isn't new material. It's a **health check**. Take your time with it. Passing in a week with solid skills is far better than scraping through today.
 
-::goal This checkpoint is stricter than the lessons before it. The pass marks are higher, and the songs are at their full target tempo.
+::goal This checkpoint is stricter than the lessons before it. To move on, each check needs the level that counts as mastered in a normal lesson (there's no "Move on anyway" here), and the songs are at their full target tempo.
 
 ## What's checked
 

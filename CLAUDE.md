@@ -33,6 +33,11 @@ Personal context about the user is deliberately NOT kept in this public reposito
   the chosen chords or song; ambiguous chords are reported as "X or Y?", never guessed; noise is ignored.
 - Hands-free: Space/Enter/→/Page Down press the visible `[data-pedal="go"]` button (highest `data-pedal-prio`),
   ←/Page Up `data-pedal="back"`, Esc stops the mic. Tag new main buttons so foot pedals work.
+- Two levels per check: "good enough to move on" (unlocks the next lesson) and "mastered" (long-term goal),
+  both in `thresholds.json` (`mastery.moveOn`), resolved in `src/engine/passMarks.ts`. Not-yet-mastered and
+  "Move on anyway" (after 3 tries, never on strict checkpoint checks) go on the polishing list
+  (`src/engine/polish.ts`, spaced review in Today). Refresh (`#refresh`, `src/engine/refresh.ts`): short recap
+  sessions; a short refresh check never marks a skill mastered. Welcome-back refresh after 5+ days away.
 - Songs are chord progressions only: no lyrics, melodies, riffs or solos of copyrighted songs.
 - "Ask Claude" uses the user's own API key, stored in the browser only, excluded from backups.
 - Never commit personal information about the user to this repository.

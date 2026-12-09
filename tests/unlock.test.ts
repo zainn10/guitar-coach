@@ -1,5 +1,5 @@
 import { lessonStatus, currentLesson, openLessons, lessonAfter } from '../src/engine/course';
-import { STAGES } from '../src/content';
+import { STAGES, lessonById } from '../src/content';
 import type { Data } from '../src/storage/store';
 
 const passStages = (...ns: number[]) => {
@@ -45,5 +45,29 @@ describe('course unlocking', () => {
     d.lessons[s7[0]] = { status: 'passed', attempts: [] } as never;
     expect(currentLesson({ ...d, lastLesson: s7[0] } as Data)?.id).toBe(s7[1]);
     expect(currentLesson(d)?.stage).toBe(6); // nothing worked on yet: first open in course order
+  });
+  it('a lesson counts as passed when every check reached move-on or was moved on from (not mastered)', () => {
+    // stages 1-2 by move-on only: checks ticked, nothing mastered, status never set to passed
+    const lessons: Data['lessons'] = {};
+    for (const st of STAGES.filter(s => s.n <= 2)) for (const id of st.lessons) {
+      const n = lessonById(id)!.checks.length;
+      lessons[id] = { status: 'started', attempts: [], checks: Object.fromEntries(Array.from({ length: n }, (_, i) => [i, true])) };
+    }
+    const d = { lessons } as unknown as Data;
+    expect(lessonStatus(d, first(3))).toBe('open');
+    // the last check of stage 2's first lesson moved on from anyway instead
+    const id = STAGES[1].lessons[0];
+    d.lessons[id] = { status: 'started', attempts: [], checks: {}, levels: { 0: { skipped: true } } };
+    expect(lessonStatus(d, id)).toBe('passed');
+    expect(lessonStatus(d, STAGES[1].lessons[1])).toBe('passed');
+  });
+  it('a checkpoint never opens the next stage on skipped strict checks', () => {
+    const d = passStages(1, 2);
+    const cp = 's3-11-checkpoint';
+    const checks = lessonById(cp)!.checks;
+    for (const id of STAGES[2].lessons) if (id !== cp) d.lessons[id] = { status: 'passed', attempts: [] } as never;
+    d.lessons[cp] = { status: 'started', attempts: [], checks: Object.fromEntries(checks.map((c, i) => [i, !('strict' in c && c.strict)])), levels: Object.fromEntries(checks.map((_, i) => [i, { skipped: true }])) } as never;
+    expect(lessonStatus(d, cp)).toBe('open');
+    expect(lessonStatus(d, first(4))).toBe('locked');
   });
 });

@@ -14,11 +14,11 @@ export type Check =
   | { type: 'quiz'; title?: string; strict?: boolean; questions: { q: string; options: string[]; answer: number; explain?: string }[]; pass?: number }
   | { type: 'self'; title?: string; items: string[] }
   | { type: 'tuning'; title?: string }
-  | { type: 'chord'; title?: string; chord: string }
-  | { type: 'change'; title?: string; strict?: boolean; from: string; to: string; target?: number }
+  | { type: 'chord'; title?: string; chord: string; clean?: number; outOf?: number }
+  | { type: 'change'; title?: string; strict?: boolean; from: string; to: string; target?: number; seconds?: number }
   | { type: 'strum'; title?: string; strict?: boolean; pattern: string; bpm: number; bars?: number; chords?: string[]; accuracy?: number; beats?: number; start?: number }
-  | { type: 'song'; title?: string; strict?: boolean; song: string; bpm?: number; minGreen?: number }
-  | { type: 'notes'; title?: string; notes: { string: number; fret: number }[]; label?: string }
+  | { type: 'song'; title?: string; strict?: boolean; song: string; bpm?: number; minGreen?: number; bars?: number }
+  | { type: 'notes'; title?: string; notes: { string: number; fret: number }[]; label?: string; need?: number }
   | { type: 'pick'; title?: string; strict?: boolean; chord: string; pattern: string; bpm: number; bars?: number; accuracy?: number; per?: number; beats?: number }
   | { type: 'bend'; title?: string; string: number; fret: number; semitones: number; times?: number };
 

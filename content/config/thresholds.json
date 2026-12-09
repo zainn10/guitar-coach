@@ -1,6 +1,7 @@
 {
   "_about": "All pass marks and detection settings in one place. Change a number here to make a check easier or harder.",
   "mastery": {
+    "_about": "Two levels per check. The numbers in this section are MASTERED (the long-term goal). 'moveOn' below is the lower 'good enough to move on' level that unlocks the next lesson. Strict checks (checkpoints and graduations): move-on = the normal mastered level, mastered = the 'strict' level.",
     "cleanChord": {
       "clean": 4,
       "outOf": 5
@@ -34,6 +35,27 @@
     },
     "quiz": {
       "pass": 0.8
+    },
+    "moveOn": {
+      "_about": "'Good enough to move on' for ordinary checks: reaching it unlocks the next lesson; anything short of mastered goes on the polishing list. Tuning, bend and self checks have one level. A lesson exception (below) only changes mastered; move-on is never higher than mastered.",
+      "cleanChord": {
+        "clean": 3,
+        "outOf": 5
+      },
+      "changesShare": 0.7,
+      "song": {
+        "minGreen": 0.6
+      },
+      "strum": {
+        "accuracy": 0.6
+      },
+      "quiz": {
+        "pass": 0.7
+      },
+      "notes": {
+        "share": 0.8
+      },
+      "skipAfterFails": 3
     },
     "strict": {
       "_about": "Used by checks marked `strict: true` (stage checkpoints and graduations).",

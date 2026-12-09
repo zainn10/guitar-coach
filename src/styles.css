@@ -1360,3 +1360,77 @@ input[type="range"] { accent-color: var(--accent); cursor: pointer; }
   .beat.on, .sp-cell.now, .beats.countin .beat.on:last-child { scale: none; }
   .spinner { border-right-color: currentColor; opacity: .55; }
 }
+
+/* ===================================================================================
+   Two levels per check (✓ good enough to move on · ★ mastered · ↻ moved on / polishing),
+   the polishing list, Welcome back and Refresh. Status colours only where they mean something;
+   the accent stays on tappable things.
+   =================================================================================== */
+.marks { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; color: var(--muted); }
+.marks strong { color: var(--fg); font-weight: 600; }
+.mk-sym { display: inline-block; width: 1.2em; color: var(--fg); font-weight: 800; }
+.check-dot.good.star { font-size: 1rem; }
+.check-dot.moved, .ls-moved .ls-dot { background: var(--surface-2); color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 800; }
+.check-card.passed:not(.mastered) { border-color: color-mix(in oklch, var(--ok) 55%, transparent); }
+.check-card.moved { border-color: var(--edge); }
+.lf-moveon p { margin: 0; }
+.lf-moveon p + p { margin-top: 4px; }
+.move-anyway { display: grid; gap: 8px; justify-items: start; padding: 12px 14px; border-radius: var(--r-nested); background: var(--surface-2); }
+.move-anyway p { margin: 0; }
+.skip-note { margin: 0; }
+/* course rows: ★ filled, ✓ ringed, ↻ neutral */
+.ls-passed .ls-dot { background: transparent; color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
+.ls-mastered .ls-dot { background: var(--ok); color: var(--on-fill); box-shadow: none; font-size: .85rem; }
+.ls-moved .ls-dot { color: var(--fg); }
+.stage-count { text-align: right; }
+.sc-mastered { white-space: nowrap; }
+@media (max-width: 560px) { .sc-mastered { display: block; } .stage-count { white-space: normal; } }
+/* Today: polishing mini-list, welcome back */
+.polish-mini { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; max-width: 560px; }
+.polish-mini .weak-link { grid-template-columns: minmax(0, 1fr) auto; }
+.hero-also { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); }
+.welcome-back .hero-ghost { font-size: clamp(14rem, 34vw, 30rem); }
+/* Progress: the polishing list */
+.polish-list { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 4px; }
+.polish-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.polish-list li:first-child { border-top: 0; }
+.pl-text { display: grid; gap: 2px; min-width: 0; }
+/* polishing a song: tempo ladder */
+.tempo-ladder { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.tempo-ladder .chip { flex-direction: row; min-width: 52px; justify-content: center; min-height: 40px; }
+/* Refresh */
+.refresh-hero .hero-copy { display: grid; gap: 14px; }
+.refresh-hero h1, .refresh-hero .hero-lead { margin-bottom: 0; }
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; }
+.choice-grid .choice { min-height: 44px; transition: border-color var(--t-micro), background var(--t-micro), transform var(--t-micro); }
+.choice-grid .choice:active:not(:disabled) { transform: scale(.98); }
+.choice:disabled { cursor: default; background: transparent; border: 2px dashed var(--line); }
+.choice:disabled > strong { color: var(--muted); }
+.refresh-opts { gap: 12px; }
+.refresh-opts .seg button { min-height: 40px; padding: 6px 16px; }
+.refresh-plan { width: min(100%, 320px); background: var(--surface-pop); border-radius: 18px; padding: 16px 18px 12px; box-shadow: var(--sh-3); transform: rotate(-2deg); }
+.refresh-plan ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.refresh-plan li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 38px; font-weight: 600; font-size: var(--t-small); border-top: 1px solid var(--line); }
+.refresh-plan li:first-child { border-top: 0; }
+.rp-stage { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); font-size: .75rem; font-weight: 800; }
+.rp-empty .rp-stage { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.refresh-card { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px 32px; align-items: center; padding: clamp(22px, 4vw, 44px); background: var(--surface-raised); box-shadow: var(--sh-2); animation: rise var(--t-medium) var(--ease-out); }
+.refresh-card h1 { margin: 0 0 14px; overflow-wrap: break-word; hyphens: auto; }
+.refresh-card .hero-lead { margin-bottom: 20px; }
+.rc-visual { min-width: 0; display: flex; justify-content: center; }
+.rc-visual .lesson-body { width: 100%; }
+.refresh-check h2 { margin: 0 0 6px; }
+.refresh-steps .sp-step { min-width: 34px; justify-content: center; }
+.rf-foot { border-top: 1px solid var(--line); padding-top: 14px; }
+.rs-list { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; gap: 6px; }
+.rs-list li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.rs-sym { font-weight: 800; text-align: center; color: var(--muted); }
+.rs-mastered .rs-sym, .rs-moveOn .rs-sym { color: var(--ok); }
+@media (max-width: 760px) {
+  .refresh-card { grid-template-columns: minmax(0, 1fr); }
+  .refresh-hero .hero-visual { order: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .refresh-card { animation: none; }
+  .refresh-plan { transform: none; }
+}

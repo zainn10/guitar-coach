@@ -41,7 +41,8 @@ function ChordChip({ id, selected, onClick }: { id: string; selected: boolean; o
   );
 }
 
-export function ChordCheckBody({ chordId }: { chordId: string }) {
+/** `goal`: inside a lesson check or refresh, the row this check is judged on (strums made here only). */
+export function ChordCheckBody({ chordId, goal }: { chordId: string; goal?: { outOf: number; clean: number; moveOn: number } }) {
   const chord = chordById(chordId);
   const { settings, attempts } = useStore();
   const [result, setResult] = useState<ChordResult | null>(null);
@@ -219,7 +220,22 @@ export function ChordCheckBody({ chordId }: { chordId: string }) {
             {buildStep !== null && <p className="small muted">Listening is paused while you build the chord.</p>}
           </Card>
 
-          <Card title="Mastery check">
+          {goal ? (() => {
+            // only strums made since this check opened, in rows of `outOf`
+            const mine = (attempts[chordId] ?? []).filter(a => a.t > openedAt.current);
+            const row = mine.slice(mine.length - (mine.length % goal.outOf || (mine.length ? goal.outOf : 0)));
+            return (
+              <Card title="This check">
+                <p>{goal.outOf} strums make one try. <strong>{goal.moveOn} clean</strong> is good enough to move on; <strong>{goal.clean} clean</strong> is mastered.</p>
+                <div className="attempt-dots" aria-label={`${row.filter(a => a.verdict === 'clean').length} clean out of ${row.length} in this try`}>
+                  {Array.from({ length: goal.outOf }, (_, i) => {
+                    const a = row[i];
+                    return <span key={i} className={`ad ${a ? (a.verdict === 'clean' ? 'good' : 'bad') : ''} ${a ? 'fresh' : ''}`} title={a?.verdict}>{a ? (a.verdict === 'clean' ? '✓' : '✕') : ''}</span>;
+                  })}
+                </div>
+              </Card>
+            );
+          })() : <Card title="Mastery check">
             <p>Pass mark: <strong>{clean} clean out of the last {outOf}</strong> (strum checks and string-by-string checks both count).</p>
             <div className="attempt-dots" aria-label={`${m.cleanCount} clean out of the last ${m.last.length}`}>
               {Array.from({ length: outOf }, (_, i) => {
@@ -230,7 +246,7 @@ export function ChordCheckBody({ chordId }: { chordId: string }) {
             {m.passed
               ? <p className={`note ok ${passedAtOpen.current ? '' : 'pop-in'}`}><strong>Passed.</strong> {chord.id} is solid. Keep it fresh by checking it now and then.</p>
               : <p className="small muted">{m.last.length < outOf ? `${outOf - m.last.length} more strum${outOf - m.last.length > 1 ? 's' : ''} to fill the row.` : 'Keep going. Only your last few strums count.'}</p>}
-          </Card>
+          </Card>}
         </div>
       </MicGate>
     </div>

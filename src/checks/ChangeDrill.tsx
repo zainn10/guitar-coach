@@ -15,7 +15,7 @@ import { startMic, stopMic, micErrorText, useStore } from '../ui';
 export { changeTarget } from '../engine/passMarks';
 import { changeTarget } from '../engine/passMarks';
 
-export function ChangeDrill({ from, to, seconds = 60, target, onFinish }: { from: string; to: string; seconds?: number; target?: number; onFinish?: (r: DrillResult, passed: boolean, problems: string[]) => void }) {
+export function ChangeDrill({ from, to, seconds = 60, target, moveOnTarget, onFinish }: { from: string; to: string; seconds?: number; target?: number; moveOnTarget?: number; onFinish?: (r: DrillResult, passed: boolean, problems: string[]) => void }) {
   const { settings, drills } = useStore();
   const goal = target ?? changeTarget(from, to);
   const [phase, setPhase] = useState<'idle' | 'countdown' | 'running' | 'done'>('idle');
@@ -117,7 +117,9 @@ export function ChangeDrill({ from, to, seconds = 60, target, onFinish }: { from
       {phase === 'idle' && (
         <div className="drill-intro">
           <p>Strum <strong>{from}</strong> once, change to <strong>{to}</strong>, strum once, change back… as many times as you can in {seconds} seconds. Every change counts; clean ones count towards the goal.</p>
-          <p className="small">Goal: <strong>{goal} clean changes per minute</strong>.{best > 0 && <> Your best so far: <strong>{best}</strong>.</>}</p>
+          <p className="small">{moveOnTarget !== undefined
+            ? <>Good enough to move on: <strong>{moveOnTarget} clean changes per minute</strong>. Mastered: <strong>{goal}</strong>.</>
+            : <>Goal: <strong>{goal} clean changes per minute</strong>.</>}{seconds !== 60 && <> (Counted per minute: {seconds} seconds × {60 / seconds}.)</>}{best > 0 && <> Your best so far: <strong>{best}</strong>.</>}</p>
           <button data-pedal="go" data-pedal-prio="2" className="btn primary big" onClick={start}>Start the minute</button>
           <details className="small"><summary>How do the fingers move?</summary><ChordChange from={chordById(from)} to={chordById(to)} /></details>
         </div>
@@ -141,6 +143,7 @@ export function ChangeDrill({ from, to, seconds = 60, target, onFinish }: { from
           <div className="drill-big">{perMin}<span className="small muted"> clean changes / minute</span></div>
           <p>{changes} changes in total, {clean} clean. Goal: {goal}.</p>
           {perMin >= goal ? <p className="note ok"><strong>Goal reached!</strong> This change is ready.</p>
+            : moveOnTarget !== undefined && perMin >= moveOnTarget ? <p className="note ok"><strong>Good enough to move on.</strong> {goal - perMin} more a minute for mastered: that comes with a week or two of daily minutes.</p>
             : <p className="note warn">{goal - perMin} short of the goal. That's normal: most changes take a week or two of daily minutes. It will come back in your sessions.</p>}
           {problems.length > 0 && <div className="drill-problems">
             <h4>What tripped you up most</h4>

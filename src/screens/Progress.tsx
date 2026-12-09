@@ -10,6 +10,8 @@ import { Card, useStore } from '../ui';
 import { labelFor, practiceHref } from './Today';
 import { GoalReadiness } from './Goals';
 import { WeekSummary, PracticeCalendar } from './WeekViews';
+import { lessonPassed, polishingList, checkName, type PolishItem } from '../engine/polish';
+import { markText } from '../engine/passMarks';
 
 export const minutesOn = (d: Data, day: string) => Math.round(practiceOn(d, day) / 60);
 
@@ -40,7 +42,9 @@ export function Progress() {
   const weakest = rankedItems(d).sort((a, b) => a.it.strength - b.it.strength).slice(0, 8);
   const stages = stageProgress(d);
   const [a, b] = pair.replace('change:', '').split('>');
-  const passedCount = Object.values(d.lessons).filter(l => l.status === 'passed').length;
+  const passedCount = Object.keys(d.lessons).filter(id => lessonPassed(d, id)).length;
+  const masteredCount = stages.reduce((n, s) => n + s.mastered, 0);
+  const polishing = polishingList(d);
   const totalLessons = stages.reduce((n, s) => n + s.total, 0);
 
   return (
@@ -52,6 +56,7 @@ export function Progress() {
         <ul className="quiet-stats" aria-label="Totals">
           <li><strong>{streak(d)}</strong> day streak</li>
           <li><strong>{total}</strong> minutes in total</li>
+          <li><strong>{masteredCount}</strong> mastered</li>
           <li><strong>{knownChords(d).length}</strong> chords learned</li>
         </ul>
       </header>
@@ -70,11 +75,13 @@ export function Progress() {
             <li key={s.stage.n}>
               <span>Stage {s.stage.n}: {s.stage.title}</span>
               <span className="strength"><span style={{ width: `${Math.round((s.passed / s.total) * 100)}%` }} /></span>
-              <span className="small muted">{s.passed}/{s.total}</span>
+              <span className="small muted">{s.passed}/{s.total}{s.mastered ? ` · ${s.mastered}★` : ''}</span>
             </li>
           ))}
         </ol>
       </Card>
+
+      <PolishingList items={polishing} />
 
       <div className="grid-2">
         <Card title="Chord-change drills">
@@ -115,5 +122,33 @@ export function Progress() {
 
       <GoalReadiness />
     </div>
+  );
+}
+
+const dueText = (due: number) => {
+  const days = Math.ceil((due - Date.now()) / 864e5);
+  return days <= 0 ? 'due now' : days === 1 ? 'back tomorrow' : `back in ${days} days`;
+};
+
+/** Checks that are good enough to move on but not mastered yet (or moved on from, or slipped). */
+function PolishingList({ items }: { items: PolishItem[] }) {
+  return (
+    <Card title="Polishing list">
+      {items.length ? (
+        <ul className="polish-list">
+          {items.map(p => (
+            <li key={`${p.lesson.id}#${p.index}`}>
+              <div className="pl-text">
+                <strong>{checkName(p.check)}</strong>
+                <span className="small muted">{p.lesson.title} · {p.why === 'skipped' ? '↻ moved on' : p.why === 'slipped' ? '↻ slipped in a refresh' : '✓ good enough to move on'} · {dueText(p.due)}</span>
+                <span className="small">Best so far: {p.state.bestText ?? 'not recorded yet'}{!p.levels.single && markText(p.levels.mastered) ? <span className="muted"> · mastered: {markText(p.levels.mastered)}</span> : ''}</span>
+              </div>
+              <a className="btn small" href={`#practice/polish/${p.lesson.id}/${p.index}`}>Practise</a>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="muted">Nothing to polish. Checks that reach "good enough to move on" but not "mastered" land here, and your daily sessions bring them back a few minutes at a time.</p>}
+      {items.length > 0 && <p className="small muted">No rush: each one comes back after 1, 3, 7 and 14 days (sooner after a tricky try), mixed into your Today sessions. Reaching mastered takes it off the list.</p>}
+    </Card>
   );
 }

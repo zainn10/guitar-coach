@@ -2,6 +2,7 @@
 import goalsJson from '../../content/goals.json';
 import { lessonById, songById } from '../content';
 import { Card, useStore } from '../ui';
+import { lessonPassed } from '../engine/polish';
 
 interface Need { label: string; lesson?: string; song?: string }
 interface Goal { id: string; title: string; note: string; needs: Need[] }
@@ -10,7 +11,7 @@ export const GOALS = goalsJson.goals as Goal[];
 export function GoalReadiness() {
   const d = useStore();
   const done = (n: Need) => {
-    if (n.lesson) return d.lessons[n.lesson]?.status === 'passed';
+    if (n.lesson) return lessonPassed(d, n.lesson);
     if (n.song) { const it = d.items[`song:${n.song}`]; return !!it && it.history.some(h => h.pass); }
     return false;
   };

@@ -202,8 +202,8 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
                 return <><span className={`lv-word s-${live[lastLive].status}`}>Bar {sequence[lastLive] + 1}: {v.word}</span><span className="lv-detail small">{v.detail}</span></>;
               })()}
             </div>
-            {/* the "Next" chord keeps its space reserved from the start, so the buttons below never move once the take is under way */}
-            {nextPreview && <div className="next" style={{ visibility: next && running && !counting && !demoing ? 'visible' : 'hidden' }} aria-hidden={!(next && running && !counting && !demoing)}><p className="stage-label">Next</p><ChordDiagram chord={chordById(next ?? nextPreview)} view={settings.diagramView} width={big ? 220 : 130} /></div>}
+            {/* the "Next" chord is shown from the start (as "Then"), so its space is never an empty gap and the buttons below never move */}
+            {nextPreview && <div className="next"><p className="stage-label">{next && running && !counting && !demoing ? 'Next' : 'Then'}</p><ChordDiagram chord={chordById(next ?? nextPreview)} view={settings.diagramView} width={big ? 220 : 130} /></div>}
           </div>
         </div>
       )}

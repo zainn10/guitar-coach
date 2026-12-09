@@ -19,6 +19,9 @@ import { Card, useStore, stopMic, Swap } from '../ui';
 import { streak, minutesOn } from './Progress';
 import { folderSupported } from '../storage/folder';
 import { celebrate, dipThen, useTilt } from '../motion';
+import { PolishCheck } from '../checks/Checks';
+import { lessonPassed, polishingList, checkName } from '../engine/polish';
+import { welcomeBack, daysAway, refreshLessons } from '../engine/refresh';
 
 const LENGTHS: { m: number | 'open'; label: string; desc: string }[] = [
   { m: 5, label: '5 min', desc: 'Weakest spot, then a song' },
@@ -28,8 +31,8 @@ const LENGTHS: { m: number | 'open'; label: string; desc: string }[] = [
   { m: 'open', label: 'Open-ended', desc: 'One block at a time until you stop' },
 ];
 
-const KIND_LABEL: Record<BlockKind, string> = { warmup: 'Warm-up', weak: 'Weak spot', review: 'Review', new: 'New skill', drill: 'Change drill', song: 'Song', quiz: 'Quiz', technique: 'Technique', ear: 'Ear training', free: 'Free play', break: 'Break', chord: 'Chord' };
-const KIND_ICON: Record<BlockKind, string> = { warmup: '⏱', weak: '!', review: '↺', new: '★', drill: '⇄', song: '♫', quiz: '?', technique: '≋', ear: '♪', free: '☺', break: '☕', chord: '✋' };
+const KIND_LABEL: Record<BlockKind, string> = { warmup: 'Warm-up', weak: 'Weak spot', review: 'Review', new: 'New skill', drill: 'Change drill', song: 'Song', quiz: 'Quiz', technique: 'Technique', ear: 'Ear training', free: 'Free play', break: 'Break', chord: 'Chord', polish: 'Polish' };
+const KIND_ICON: Record<BlockKind, string> = { warmup: '⏱', weak: '!', review: '↺', new: '★', drill: '⇄', song: '♫', quiz: '?', technique: '≋', ear: '♪', free: '☺', break: '☕', chord: '✋', polish: '↻' };
 
 export function Today() {
   const d = useStore();
@@ -50,6 +53,12 @@ export function Today() {
   // follow-through: the goal tick only pops when you reach the goal while you're on this page
   const reached = mins >= goal;
   const reachedAtOpen = useRef(reached);
+  // Welcome back: after 5+ days away, the hero suggests a short refresh first; the next lesson stays one tap away
+  const back = !session && welcomeBack(d);
+  const away = daysAway(d);
+  const recent = back ? refreshLessons(d, { kind: 'recent' }).slice(0, 2) : [];
+  const polishing = polishingList(d);
+  const polishDue = polishing.filter(p => p.due <= Date.now());
 
   return (
     <div className="stack today">
@@ -69,7 +78,19 @@ export function Today() {
       ) : (
         <>
           {session && !active && <SessionSummary d={d} />}
-          {lesson ? (
+          {back ? (
+            <section className="hero welcome-back" aria-label="Welcome back">
+              <span className="hero-ghost" aria-hidden data-noread>↻</span>
+              <div className="hero-copy">
+                <p className="eyebrow">{away} days since you last practised</p>
+                <h1>Welcome back</h1>
+                <p className="hero-lead">A 5-minute refresh of what you were working on{recent.length ? <>: {recent.map(l => l.title).join(' and ')}</> : ''}. It wakes your hands up and shows what needs a little polish.</p>
+                {lesson && <p className="small hero-also">Or go straight on: <a className="btn small" href={`#lesson/${lesson.id}`}>Next lesson: {lesson.title}</a></p>}
+              </div>
+              {recent[0] && <HeroVisual lesson={recent[0]} />}
+              <a className="btn primary big hero-cta" href="#refresh/recent/5" data-pedal="go" data-pedal-prio="0" onClick={e => dipThen(e, () => { location.hash = '#refresh/recent/5'; })}>Start a 5-minute refresh <span aria-hidden>→</span></a>
+            </section>
+          ) : lesson ? (
             <section className="hero" aria-label="Your next lesson">
               <span className="hero-ghost" aria-hidden data-noread>{lesson.chords[0] ? chordSymbol(lesson.chords[0]) : lesson.stage}</span>
               <div className="hero-copy">
@@ -77,7 +98,7 @@ export function Today() {
                 <h1>{lesson.title}</h1>
                 <p className="hero-lead">{lesson.summary}</p>
                 <div className="stage-bar" aria-label={`Stage ${curStage.stage.n}: ${curStage.passed} of ${curStage.total} lessons passed`}>
-                  {curStage.stage.lessons.map(id => <span key={id} className={d.lessons[id]?.status === 'passed' ? 'done' : id === lesson.id ? 'now' : ''} />)}
+                  {curStage.stage.lessons.map(id => <span key={id} className={lessonPassed(d, id) ? 'done' : id === lesson.id ? 'now' : ''} />)}
                 </div>
                 <p className="small muted">{curStage.passed} of {curStage.total} lessons in this stage passed</p>
               </div>
@@ -122,6 +143,7 @@ export function Today() {
                 </button>
               ))}
             </div>
+            {!firstRun && <p className="small"><a href="#refresh">Refresh what you've learned</a> <span className="muted">· a short recap of recent lessons, everything so far, or one stage</span></p>}
           </section>
           <div className="quiet-grid rise" style={{ ['--i' as string]: 5 }}>
             <section className="quiet-section">
@@ -140,6 +162,22 @@ export function Today() {
                 </ul>
               ) : <p className="muted small">Nothing yet. As you play, chords, changes and songs that need work appear here, and every session starts with them.</p>}
             </section>
+            {polishing.length > 0 && (
+              <section className="quiet-section">
+                <h2>Polishing: on the way to mastered</h2>
+                <ul className="polish-mini">
+                  {(polishDue.length ? polishDue : polishing).slice(0, 3).map(p => (
+                    <li key={`${p.lesson.id}#${p.index}`}>
+                      <a className="weak-link" href={`#practice/polish/${p.lesson.id}/${p.index}`} title="Practise this now">
+                        <span>{checkName(p.check)}<span className="small muted"> · {p.why === 'skipped' ? 'moved on' : p.why === 'slipped' ? 'slipped a little' : 'good enough to move on'}</span></span>
+                        <span className="weak-go" aria-hidden>Practise →</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="small muted">{polishDue.length ? `${polishDue.length} due now; your sessions bring them back a few minutes at a time.` : 'Nothing due today. They come back in your sessions when it\'s time.'} <a href="#progress">See the whole list</a></p>
+              </section>
+            )}
             {!folderSupported() && (
               <section className="quiet-section">
                 <h2>On your phone</h2>
@@ -241,7 +279,7 @@ function SessionRunner() {
   const complete = () => {
     stopMic();
     const blocks = s.blocks.map((b, i) => i === idx ? { ...b, done: true } : b);
-    if (s.minutes === 'open') blocks.push(nextOpenBlock(store.get(), blocks.filter(b => b.done).map(b => b.kind as BlockKind)));
+    if (s.minutes === 'open') blocks.push(nextOpenBlock(store.get(), blocks.filter(b => b.done).map(b => b.kind as BlockKind), blocks.filter(b => b.done && b.kind === 'polish').map(b => b.ref ?? '')));
     store.setSession({ ...s, blocks });
     window.scrollTo({ top: 0, behavior: 'smooth' });
     // peak-end: finishing the whole session gets a small burst over the summary
@@ -315,6 +353,10 @@ function BlockBody({ block, onDone }: { block: Block; onDone: () => void }) {
     case 'song': {
       const s = block.ref ? songById(block.ref) : undefined;
       return s ? <SongPractice song={s} /> : null;
+    }
+    case 'polish': {
+      const [lid, idx] = (block.ref ?? '').split('#');
+      return <PolishCheck key={block.id} lessonId={lid} index={+idx} />;
     }
     case 'quiz': return <QuickQuiz />;
     case 'ear': return <QuickQuiz kinds={['ear']} />;

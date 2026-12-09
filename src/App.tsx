@@ -9,6 +9,7 @@ import { Progress } from './screens/Progress';
 import { Help } from './screens/Help';
 import { Setup } from './screens/Setup';
 import { Diagnostics } from './screens/Diagnostics';
+import { Refresh } from './screens/Refresh';
 import { store } from './storage/store';
 import { CONTENT_PROBLEMS } from './content';
 import { useEngineState, useStore, LevelMeter, stopMic, MicIcon, LevelMicIcon, Spinner } from './ui';
@@ -24,7 +25,7 @@ function readRoute() {
   const h = decodeURIComponent(location.hash.replace(/^#/, ''));
   const [tab, ...rest] = h.split('/');
   const legacy: Record<string, string> = { setup: 'settings', chords: 'chords', play: 'songs', diag: 'settings' };
-  const t = NAV.some(n => n.id === tab) || tab === 'lesson' ? tab : legacy[tab] ?? 'today';
+  const t = NAV.some(n => n.id === tab) || tab === 'lesson' || tab === 'refresh' ? tab : legacy[tab] ?? 'today';
   return { tab: t, sub: rest.join('/') || undefined };
 }
 
@@ -94,12 +95,13 @@ export function App() {
       case 'songs': return <Songs key={route.sub} sub={route.sub} />;
       case 'tuner': return <Tuner />;
       case 'progress': return <Progress />;
+      case 'refresh': return <Refresh sub={route.sub} />;
       case 'help': return <Help sub={route.sub} />;
       case 'settings': return route.sub === 'diagnostics' ? <Diagnostics /> : <Setup />;
       default: return <Today />;
     }
   })();
-  const navTab = route.tab === 'lesson' ? 'course' : route.tab;
+  const navTab = route.tab === 'lesson' ? 'course' : route.tab === 'refresh' ? 'practice' : route.tab;
 
   return (
     <div className="app">
