@@ -49,6 +49,10 @@ export interface BarResult {
   /** strums in the pattern heard on time / expected */
   matched?: number;
   expected?: number;
+  /** the chord(s) rang clean and every change was strummed, however early or late (the "good enough to move on" test) */
+  chordSolid?: boolean;
+  /** pattern strums heard when the bar is allowed to sit early or late as a whole (your own pulse) */
+  looseMatched?: number;
 }
 
 export interface TroubleSpot { kind: 'change' | 'chord'; from?: string; to: string; bar: number; problem: string }
@@ -57,6 +61,8 @@ export interface TakeResult {
   bars: BarResult[];
   trouble: TroubleSpot[];
   greenCount: number;
+  /** bars whose chords rang clean, timing aside */
+  chordSolidCount: number;
   meanAbsOffsetMs: number | null;
   headline: string;
 }
@@ -135,6 +141,7 @@ export function analyseTake(opts: {
     let changeOffset: number | null = null;
     let changeOnset: Onset | null = null;
     let chordResult: ChordResult | null = null;
+    let chordProblem = false; // a change not strummed, or a chord that didn't ring clean (timing doesn't count here)
     const offsets: number[] = [];
     for (const st of strums) {
       const at = exp + st.beat * beat;
@@ -150,20 +157,22 @@ export function analyseTake(opts: {
           const prev = st.slot === 0 ? prevChord : chords[0];
           const label = prev && prev !== st.chord ? `${prev} → ${st.chord} change` : st.chord;
           if (changeOffset === null || Math.abs(off) > Math.abs(changeOffset)) { changeOffset = off; changeOnset = cand; }
-          if (Math.abs(off) > t.slightlyOffMs) { worsen('red'); messages.push(`Bar ${i + 1} (${label}): ${describeOffset(off, beatMs)}.`); }
+          // timing alone never makes a bar red: red is for missed strums and wrong chords
+          if (Math.abs(off) > t.slightlyOffMs) { worsen('amber'); messages.push(`Bar ${i + 1} (${label}): ${describeOffset(off, beatMs)}.`); }
           else if (Math.abs(off) > t.onTimeMs) { worsen('amber'); messages.push(`Bar ${i + 1} (${label}): ${describeOffset(off, beatMs)}.`); }
           const target = library.find(c => c.id === st.chord)!;
           const r = song.checkChords === false ? null : analyseChord(signal, sr, cand.frame, target, library, opts.chordSettings);
           if (r) {
           if (!chordResult || r.verdict !== 'clean') chordResult = r;
-          if (r.verdict === 'wrong-chord' || r.verdict === 'too-quiet') { worsen('red'); messages.push(`Bar ${i + 1}: ${r.summary}`); }
+          if (r.verdict === 'wrong-chord' || r.verdict === 'too-quiet') { worsen('red'); chordProblem = true; messages.push(`Bar ${i + 1}: ${r.summary}`); }
           else if (r.verdict === 'issues') {
             worsen('amber');
+            if (r.issues.some(x => x.certain)) chordProblem = true;
             for (const iss of r.issues.filter(x => x.certain)) messages.push(`Bar ${i + 1} (${st.chord}): ${iss.message} ${iss.fix}`);
           }
           }
         } else {
-          worsen('red');
+          worsen('red'); chordProblem = true;
           const prev = st.slot === 0 ? prevChord : chords[0];
           const label = prev && prev !== st.chord ? `${prev} → ${st.chord} change` : st.chord;
           messages.push(`Bar ${i + 1} (${label}): no strum heard. Did you stop to find the chord? It's fine to strum on time even if the chord isn't ready yet.`);
@@ -173,6 +182,17 @@ export function analyseTake(opts: {
         if (cand) { used.add(cand); matched++; offsets.push(((cand.frame - at) / sr) * 1000); }
         else if (st.dir === 'D') missingDown++;
       }
+    }
+    // Your own pulse: if the whole bar sits a little early or late, judge the pattern against that
+    // shifted grid (the bar's median offset), so being early/late is a tip, not a fail.
+    const near = strums.map(st => { const at = exp + st.beat * beat; const o = onsets.filter(x => Math.abs(x.frame - at) <= beat * 0.5).sort((a, b) => Math.abs(a.frame - at) - Math.abs(b.frame - at))[0]; return o ? o.frame - at : null; }).filter((x): x is number => x !== null);
+    const shift = near.length ? [...near].sort((a, b) => a - b)[Math.floor(near.length / 2)] : 0;
+    const looseUsed = new Set<Onset>();
+    let looseMatched = 0;
+    for (const st of strums) {
+      const at = exp + st.beat * beat + shift;
+      const cand = onsets.filter(o => Math.abs(o.frame - at) <= slotTol && !looseUsed.has(o)).sort((a, b) => Math.abs(a.frame - at) - Math.abs(b.frame - at))[0];
+      if (cand) { looseUsed.add(cand); looseMatched++; }
     }
     const missing = strums.length - matched;
     // Up-strums are quiet and hard to hear reliably, so a missed up-strum alone doesn't count against you.
@@ -191,6 +211,7 @@ export function analyseTake(opts: {
       bar: i + 1, chord: song.bars[i], prevChord, expectedFrame: exp,
       onsetFrame: changeOnset?.frame ?? null, offsetMs: changeOffset, chordResult,
       extraStrums: Math.max(0, extra), status, messages, matched, expected: strums.length,
+      chordSolid: !chordProblem && !(multi && missing > strums.length / 2), looseMatched: Math.max(looseMatched, matched),
     });
   }
 
@@ -205,11 +226,13 @@ export function analyseTake(opts: {
   }
   const offs = bars.filter(b => b.offsetMs !== null).map(b => Math.abs(b.offsetMs!));
   const greenCount = bars.filter(b => b.status === 'green').length;
+  const chordSolidCount = bars.filter(b => b.chordSolid).length;
   const headline =
     greenCount === bars.length ? 'Every bar was solid. Brilliant!'
+      : song.checkChords !== false && chordSolidCount > greenCount ? `${chordSolidCount} of ${bars.length} bars had clean chords, ${greenCount} of them right on time.`
       : greenCount >= bars.length * 0.75 ? `${greenCount} of ${bars.length} bars solid. Nearly there.`
         : `${greenCount} of ${bars.length} bars solid. Tap a bar to see what happened.`;
-  return { bars, trouble, greenCount, meanAbsOffsetMs: offs.length ? offs.reduce((a, b) => a + b, 0) / offs.length : null, headline };
+  return { bars, trouble, greenCount, chordSolidCount, meanAbsOffsetMs: offs.length ? offs.reduce((a, b) => a + b, 0) / offs.length : null, headline };
 }
 
 /**

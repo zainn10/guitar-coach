@@ -95,15 +95,20 @@ export function levelFor(l: CheckLevels, value: number): Level {
 }
 
 /** What a level needs, in words ("9 of 12 bars solid at 75 bpm"). Empty for one-level checks. */
-export function markText(c: Check): string {
+export function markText(c: Check, level: 'moveOn' | 'mastered' = 'mastered'): string {
   const of = (share: number, n: number) => Math.min(n, Math.ceil(share * n - 1e-9));
+  // move on = clean chords / the pattern played, early or late is fine; mastered = also tight timing
   switch (c.type) {
     case 'change': return `${c.target} clean changes a minute`;
-    case 'strum': case 'pick': return `${Math.round((c.accuracy ?? 0) * 100)}% of strums on the beat`;
+    case 'strum': case 'pick': return level === 'moveOn'
+      ? `${Math.round((c.accuracy ?? 0) * 100)}% of the pattern played (early or late is fine)`
+      : `${Math.round((c.accuracy ?? 0) * 100)}% of strums right on the beat`;
     case 'song': {
       const s = songById(c.song);
       const n = c.bars ?? s?.bars.length ?? 0;
-      return `${of(c.minGreen ?? 0, n)} of ${n} bars solid at ${c.bpm ?? s?.bpm} bpm`;
+      return level === 'moveOn'
+        ? `${of(c.minGreen ?? 0, n)} of ${n} bars with clean chords (early or late is fine)`
+        : `${of(c.minGreen ?? 0, n)} of ${n} bars clean and on time at ${c.bpm ?? s?.bpm} bpm`;
     }
     case 'quiz': return `${of(c.pass ?? 0, c.questions.length)} of ${c.questions.length} answers right`;
     case 'chord': return `${c.clean} of ${c.outOf} clean strums`;

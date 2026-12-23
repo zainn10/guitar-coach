@@ -38,6 +38,11 @@ Personal context about the user is deliberately NOT kept in this public reposito
   "Move on anyway" (after 3 tries, never on strict checkpoint checks) go on the polishing list
   (`src/engine/polish.ts`, spaced review in Today). Refresh (`#refresh`, `src/engine/refresh.ts`): short recap
   sessions; a short refresh check never marks a skill mastered. Welcome-back refresh after 5+ days away.
+- Timing is a tip, not a gate: in play-alongs "move on" counts bars with clean chords (`chordSolid`) or the
+  pattern played on the learner's own pulse (`looseMatched`), however early/late; only "mastered" needs tight
+  timing. Timing alone never turns a bar red, and chord problems are always named before timing.
+- Every check shows best so far + the last tries (`src/checks/ScoreTrend.tsx`, `CheckState.recent`). Big screen
+  shows the result and Try again without leaving it.
 - Songs are chord progressions only: no lyrics, melodies, riffs or solos of copyrighted songs.
 - "Ask Claude" uses the user's own API key, stored in the browser only, excluded from backups.
 - Never commit personal information about the user to this repository.

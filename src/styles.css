@@ -1434,3 +1434,34 @@ input[type="range"] { accent-color: var(--accent); cursor: pointer; }
   .refresh-card { animation: none; }
   .refresh-plan { transform: none; }
 }
+
+/* Score history on checks and play-alongs: best so far, the last tries, whether you're improving */
+.score-trend { display: grid; gap: 6px; margin: 10px 0 4px; padding: 10px 12px; border-radius: var(--r-nested, 10px); background: var(--surface-2); }
+.score-trend .trend-head { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+.score-trend .trend-scroll { overflow-x: auto; }
+.score-trend .trend-bars { display: block; max-width: 100%; height: auto; }
+.trend-bar { fill: color-mix(in oklch, var(--fg) 24%, transparent); stroke: none; }
+.trend-bar.l-moveOn { fill: color-mix(in oklch, var(--ok) 65%, transparent); }
+.trend-bar.l-mastered { fill: var(--ok); }
+.trend-bar.last { stroke: var(--fg); stroke-width: 2; }
+.trend-pct { fill: var(--muted); font-size: 11px; font-weight: 600; }
+.trend-x { fill: var(--muted); font-size: 11px; font-weight: 700; }
+.trend-mark line { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.trend-mark.ma line { stroke: var(--ok); }
+.trend-mark text { fill: var(--muted); font-size: 11px; }
+.trend-mark.ma text { fill: var(--ok); }
+.trend-line { margin: 0; color: var(--fg); }
+.score-trend.big { font-size: 1.15rem; padding: 14px 18px; }
+.score-trend.big .trend-pct, .score-trend.big .trend-x, .score-trend.big .trend-mark text { font-size: 14px; }
+.check-best { font-weight: 500; }
+.take-big-summary { display: grid; gap: 4px; padding: 14px 20px; border-radius: var(--r-card, 16px); background: var(--surface-pop, var(--surface)); box-shadow: var(--sh-2, none); }
+.take-big-summary .tbs-level { margin: 0; font-size: 1.6rem; font-weight: 800; }
+.take-big-summary.lvl-moveOn .tbs-level, .take-big-summary.lvl-mastered .tbs-level { color: var(--ok); }
+.take-big-summary.lvl-none .tbs-level { color: var(--warn-text, var(--warn)); }
+.take-big-summary .tbs-score { margin: 0; font-size: 1.3rem; font-weight: 700; }
+/* Big screen: the buttons are pinned to the bottom, during a take and beside the result, so Try again is always in reach */
+.take-runner.stage-mode { padding-bottom: 0; }
+.take-runner.stage-mode .take-buttons { position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding: 12px 0 calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--bg); }
+.take-runner.stage-mode .guide-toggle { order: -1; }
+.take-runner.stage-mode.has-result .stage, .take-runner.stage-mode.has-result .bar-strip, .take-runner.stage-mode.has-result .guide-toggle { display: none; }
+@media (max-width: 760px) { .take-runner.stage-mode { padding-inline: 16px; } .take-buttons .btn { flex-shrink: 0; } }

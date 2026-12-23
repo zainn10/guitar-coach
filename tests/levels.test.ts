@@ -81,7 +81,8 @@ describe('pass marks: two levels, all from thresholds.json', () => {
   });
   it('says what each level needs in words', () => {
     const l = lv('s1-09-em-am', 1);
-    expect(markText(l.mastered)).toMatch(/^\d+ of \d+ bars solid at \d+ bpm$/);
+    expect(markText(l.mastered)).toMatch(/^\d+ of \d+ bars clean and on time at \d+ bpm$/);
+    expect(markText(l.moveOn, 'moveOn')).toMatch(/^\d+ of \d+ bars with clean chords \(early or late is fine\)$/);
     expect(markText(lv('s1-09-em-am', 0).moveOn)).toBe('21 clean changes a minute');
   });
 });

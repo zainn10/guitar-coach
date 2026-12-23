@@ -72,6 +72,8 @@ export interface CheckState {
   /** best score so far (0..1) and what it was in words */
   best?: number;
   bestText?: string;
+  /** the last tries (newest last): score 0..1, the level reached and what it was in words */
+  recent?: { t: number; score: number; level: Level; text?: string }[];
   polish?: PolishState;
 }
 
@@ -261,6 +263,7 @@ export const store = {
     const counted = checkCounts(prev, index, strict);
     const wasListed = onPolishingList(prev, index, strict);
     const state = nextCheckState(prev.levels?.[index], { level, score, summary, source, counted, t });
+    if (source !== 'quick') state.recent = [...(prev.levels?.[index]?.recent ?? []), { t, score, level, ...(summary ? { text: summary } : {}) }].slice(-12);
     const checks = { ...(prev.checks ?? {}), [index]: (prev.checks?.[index] ?? false) || (source !== 'quick' && level !== 'none') };
     const levels = { ...(prev.levels ?? {}), [index]: state };
     const next: LessonProgress = { ...prev, checks, levels };
@@ -375,6 +378,8 @@ export function mergeCheckState(a: CheckState | undefined, b: CheckState | undef
   const out: CheckState = { mastered: !!(a.mastered || b.mastered), skipped: !!(a.skipped || b.skipped), fails: Math.max(a.fails ?? 0, b.fails ?? 0) };
   if (best.best !== undefined) { out.best = best.best; out.bestText = best.bestText; }
   if (polish) out.polish = polish;
+  const recent = byT(a.recent, b.recent).slice(-12);
+  if (recent.length) out.recent = recent;
   return out;
 }
 

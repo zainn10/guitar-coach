@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { SONGS, songById, chordById, THRESHOLDS } from '../content';
 import { Song } from '../audio/performance';
 import { TakeRunner, Take } from '../checks/TakeRunner';
+import { ScoreTrend } from '../checks/ScoreTrend';
+const songMarks = () => ({ moveOn: (THRESHOLDS.mastery as { moveOn?: { song?: { minGreen?: number } } }).moveOn?.song?.minGreen, mastered: THRESHOLDS.mastery.song.minGreen });
+import type { CheckState, TakeSummary } from '../storage/store';
 import { TakeView } from '../visuals/TakeView';
 import { chordSymbol, chordText } from '../visuals/ChordDiagram';
 import { capoFor } from '../engine/capo';
@@ -22,7 +25,7 @@ export function ladderFor(song: Song) {
 }
 
 export function SongPractice({ song, onDone }: { song: Song; onDone?: () => void }) {
-  useStore();
+  const d = useStore();
   const ladder = ladderFor(song);
   const [bpm, setBpm] = useState(ladder.bpm);
   const [take, setTake] = useState<Take | null>(null);
@@ -88,8 +91,10 @@ export function SongPractice({ song, onDone }: { song: Song; onDone?: () => void
       )}
       {fix && <p className="note warn"><strong>Fix-it loop:</strong> bars {fix.range[0]}–{fix.range[1]}, twice through, at {fix.bpm} bpm. <button className="btn link" onClick={() => setFix(null)}>Exit loop</button></p>}
       <TakeRunner key={fix ? `fix-${fix.bpm}` : `song-${bpm}`} onStart={() => { setTake(null); setMsg(null); }} song={song} bpm={fix ? fix.bpm : bpm} barRange={fix?.range} loops={fix ? 2 : 1}
-        startLabel={take ? 'Play again' : 'Start'} onResult={afterTake} />
+        startLabel={take ? 'Play again' : 'Start'} onResult={afterTake}
+        bigSummary={take ? <div className="take-big-summary"><p className="tbs-score">{take.result.headline.replace(' Tap a bar to see what happened.', '')}</p>{msg && <p className="small">{msg}</p>}<ScoreTrend state={songTrend(d.takes, song.id)} big marks={songMarks()} /></div> : null} />
       {msg && <p className="note ok" role="status">{msg}</p>}
+      <ScoreTrend state={songTrend(d.takes, song.id)} marks={songMarks()} />
       {take && <Card title="Song map"><TakeView take={take} onFixIt={range => { setFix({ range, bpm: Math.max(40, (fix?.bpm ?? bpm) - 15), clean: 0 }); setMsg(null); }} /></Card>}
       {onDone && <button className="btn" onClick={onDone}>Done with this song</button>}
     </div>
@@ -156,4 +161,18 @@ export function Songs({ sub }: { sub?: string }) {
       ))}
     </div>
   );
+}
+
+/** A song's last full takes (not fix-it loops) as a score history: share of bars solid, best so far. */
+export function songTrend(takes: TakeSummary[], songId: string): CheckState | undefined {
+  const mine = takes.filter(t => t.song === songId && t.statuses.length > 0);
+  if (!mine.length) return undefined;
+  const moveOn = (THRESHOLDS.mastery as { moveOn?: { song?: { minGreen?: number } } }).moveOn?.song?.minGreen ?? 0.6;
+  const mastered = THRESHOLDS.mastery.song.minGreen;
+  const scored = mine.map(t => {
+    const g = t.statuses.filter(x => x === 'green').length, score = g / t.statuses.length;
+    return { t: t.t, score, level: score >= mastered ? 'mastered' as const : score >= moveOn ? 'moveOn' as const : 'none' as const, text: `${g} of ${t.statuses.length} bars solid${t.bpm ? ` at ${t.bpm} bpm` : ''}` };
+  });
+  const best = scored.reduce((a, b) => (b.score > a.score ? b : a));
+  return { recent: scored.slice(-12), best: best.score, bestText: best.text };
 }

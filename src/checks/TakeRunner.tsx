@@ -1,6 +1,6 @@
 // Runs one "take": count-in, metronome, chord prompts, recording, then scoring.
 // Used by play-alongs, strumming checks, picking checks and fix-it loops.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { engine } from '../audio/engine';
 import { scheduleClicks } from '../audio/metronome';
 import { scheduleStrums } from '../audio/sounds';
@@ -16,19 +16,27 @@ export interface Take { signal: Float32Array; sr: number; downbeats: number[]; r
 /** A short verdict for one bar, shown the moment it's been played. */
 export function barVerdict(b: BarResult): { word: string; detail: string } {
   if (b.status === 'green') return { word: 'Solid', detail: 'On time and clean.' };
-  if (b.onsetFrame === null) return { word: 'Struggling', detail: 'No strum heard on the change. Keep strumming on time, even if the chord isn\'t ready.' };
+  if (b.onsetFrame === null) return { word: 'Missed', detail: 'No strum heard on the change. Keep strumming, even if the chord isn\'t ready.' };
+  // chord problems come first: they matter more than timing
+  const r = b.chordResult;
+  if (r && (r.verdict === 'wrong-chord' || r.verdict === 'too-quiet')) return { word: 'Struggling', detail: r.summary };
+  const issue = r?.verdict === 'issues' ? r.issues.find(x => x.certain) : undefined;
+  if (issue) return { word: 'Messy', detail: chordText(`${issue.message} ${issue.fix}`) };
+  // the chord was fine: timing is only ever a tip
   const off = b.offsetMs ?? 0;
-  if (b.status === 'red') {
-    if (b.chordResult && (b.chordResult.verdict === 'wrong-chord' || b.chordResult.verdict === 'too-quiet')) return { word: 'Struggling', detail: b.chordResult.summary };
-    return { word: 'Struggling', detail: `${Math.round(Math.abs(off))} ms ${off > 0 ? 'late' : 'early'}.` };
+  if (Math.abs(off) > THRESHOLDS.timing.onTimeMs) {
+    const way = off > 0 ? 'late' : 'early';
+    return { word: r ? 'Clean chord' : `A bit ${way}`, detail: `${r ? 'Nicely played, just' : 'Just'} a bit ${way}. That tightens up with practice.` };
   }
-  if (Math.abs(off) > 60) return { word: off > 0 ? 'A bit late' : 'A bit early', detail: `${Math.round(Math.abs(off))} ms ${off > 0 ? 'late' : 'early'}.` };
-  return { word: 'Messy', detail: chordText(b.messages[0]?.replace(/^Bar \d+( \([^)]*\))?:\s*/, '') ?? 'Some strings or strums were not clean.') };
+  const other = b.messages.find(m => !/ (late|early)\.$/.test(m)) ?? b.messages[0];
+  return { word: 'Messy', detail: chordText(other?.replace(/^Bar \d+( \([^)]*\))?:\s*/, '') ?? 'Some strings or strums were not clean.') };
 }
 
-export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, startLabel = 'Start', compact = false }: {
+export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, startLabel = 'Start', compact = false, bigSummary }: {
   song: Song; bpm: number; barRange?: [number, number]; loops?: number;
   onResult: (take: Take) => void; onStart?: () => void; startLabel?: string; compact?: boolean;
+  /** shown inside Big screen after a take (result, best, progress), so there's no need to leave it */
+  bigSummary?: ReactNode;
 }) {
   const { settings } = useStore();
   const [phase, setPhase] = useState<'idle' | 'starting' | 'running' | 'analysing' | 'demo'>('idle');
@@ -168,7 +176,9 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
   const strums = barStrums(song, curBar).strums;
 
   return (
-    <div ref={box} className={`take-runner ${compact ? 'compact' : ''} ${big ? 'stage-mode' : ''}`}>
+    <div ref={box} className={`take-runner ${compact ? 'compact' : ''} ${big ? 'stage-mode' : ''} ${big && bigSummary && phase === 'idle' ? 'has-result' : ''}`}>
+      {/* Big screen: the last result, your best and your progress at the top; the buttons stay put at the bottom */}
+      {big && bigSummary && phase === 'idle' && bigSummary}
       <ol className="bar-strip" aria-label="Bars">
         {sequence.slice(0, 16).map((bi, i) => (
           <li key={i} className={`${running && !counting && i === k ? 'now' : ''} ${live[i] ? `s-${live[i].status}` : ''}`} title={live[i] ? barVerdict(live[i]).word : undefined}><span className="bar-no">{bi + 1}</span>{chordText(song.bars[bi])}
@@ -207,7 +217,7 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
           </div>
         </div>
       )}
-      <div className="row wrap">
+      <div className="row wrap take-buttons">
         {/* one button that never changes size: Start → Starting… → Stop (mic off) → Checking… */}
         <button data-pedal="go" data-pedal-prio="2" className={`btn big take-go ${phase === 'running' ? 'stop' : 'primary'}`}
           onClick={phase === 'running' ? () => cancel.current() : start} disabled={phase === 'analysing' || phase === 'starting'} aria-busy={phase === 'analysing' || phase === 'starting'}>
@@ -215,7 +225,8 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
             items={{ idle: startLabel, start: <><Spinner /> Starting…</>, run: 'Stop (mic off)', check: <><Spinner /> Checking…</> }} />
         </button>
         <button className="btn" onClick={toggleBig} title="Fill the screen so you can read it from further away">{big ? '⤡ Normal size' : '⛶ Big screen'}</button>
-        {phase !== 'running' && <button className="btn big fixed-w-demo" onClick={demo} disabled={phase === 'analysing' || phase === 'starting'}><Swap on={demoing} a="■ Stop example" b="▶ Hear how it should sound" /></button>}
+        {/* hidden, not removed, during a take: its space stays, so the other buttons don't move */}
+        <button className="btn big fixed-w-demo" style={phase === 'running' ? { visibility: 'hidden' } : undefined} onClick={demo} disabled={phase === 'analysing' || phase === 'starting'}><Swap on={demoing} a="■ Stop example" b="▶ Hear how it should sound" /></button>
         <span className="small muted"><MicIcon on={phase === 'running'} /> {phase === 'running' ? 'Microphone on for this take.' : 'Mic switches on for the take only.'}</span>
       </div>
       {phase !== 'running' && (

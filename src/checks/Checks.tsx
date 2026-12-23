@@ -19,6 +19,7 @@ import { StrumPattern } from '../visuals/StrumPattern';
 import { ChordCheckBody } from '../screens/ChordCheck';
 import { ChangeDrill } from './ChangeDrill';
 import { TakeRunner, Take } from './TakeRunner';
+import { CheckRef, ScoreTrend, scoreMarks, useCheckState } from './ScoreTrend';
 import { TakeView } from '../visuals/TakeView';
 import { chordText } from '../visuals/ChordDiagram';
 import { recordTake } from '../engine/progress';
@@ -154,24 +155,42 @@ function songFrom(id: string, bars: string[], bpm: number, pattern: string, chec
 /** A timed take judged on timing (accuracy: strum/pick checks) or on solid bars (green: play-alongs). */
 function TimedTakeCheck({ song, bpm, levels, by, onDone, recordAs }: { song: Song; bpm: number; levels: CheckLevels; by: 'accuracy' | 'green'; onDone: Done; recordAs?: string }) {
   const [take, setTake] = useState<Take | null>(null);
+  const [last, setLast] = useState<{ level: Level; summary: string } | null>(null);
+  const st = useCheckState();
+  // in Big screen the result, your best and your progress show right there, with Try again beside them
+  const bigSummary = take && last ? (
+    <div className={`take-big-summary lvl-${last.level}`}>
+      <p className="tbs-level">{last.level === 'mastered' ? '★ Mastered' : last.level === 'moveOn' ? '✓ Good enough to move on' : 'Not yet: keep going'}</p>
+      <p className="tbs-score">{last.summary}</p>
+      <ScoreTrend state={st} big marks={scoreMarks(levels)} />
+    </div>
+  ) : null;
   return (
     <div>
-      <TakeRunner song={song} bpm={bpm} compact startLabel={take ? 'Try again' : 'Start'} onStart={() => setTake(null)} onResult={t => {
+      <TakeRunner song={song} bpm={bpm} compact bigSummary={bigSummary} startLabel={take ? 'Try again' : 'Start'} onStart={() => { setTake(null); setLast(null); }} onResult={t => {
         setTake(t);
         if (recordAs) recordTake(recordAs, t, songById(recordAs)?.bpm ?? song.bpm);
         const bars = t.result.bars;
         const matched = bars.reduce((a, b) => a + (b.matched ?? 0), 0);
+        const loose = bars.reduce((a, b) => a + (b.looseMatched ?? b.matched ?? 0), 0);
         const expected = bars.reduce((a, b) => a + (b.expected ?? 1), 0);
-        const acc = matched / Math.max(1, expected);
-        const green = t.result.greenCount / bars.length;
-        const level = levelFor(levels, by === 'accuracy' ? acc : green);
+        const acc = matched / Math.max(1, expected);           // strums right on the beat (mastered)
+        const accLoose = loose / Math.max(1, expected);        // the pattern played, early/late forgiven (move on)
+        const green = t.result.greenCount / bars.length;       // clean AND on time (mastered)
+        const solid = t.result.chordSolidCount / bars.length;  // clean chords, timing aside (move on)
+        // "Good enough to move on" is about playing the chords cleanly / the pattern; tight timing only counts towards "mastered"
+        const strict = by === 'accuracy' ? acc : green, lenient = by === 'accuracy' ? accLoose : solid;
+        const level: Level = levelFor(levels, strict) === 'mastered' ? 'mastered' : levelFor(levels, lenient) !== 'none' ? 'moveOn' : 'none';
         const mo = levels.moveOn as { accuracy?: number; minGreen?: number };
         const need = Math.min(bars.length, Math.ceil((mo.minGreen ?? 0) * bars.length - 1e-9));
         const shortfall = level !== 'none' ? [] : by === 'accuracy'
-          ? [`${Math.round(acc * 100)}% of strums on the beat (good enough to move on: ${Math.round((mo.accuracy ?? 0) * 100)}%)`]
-          : [`${t.result.greenCount} of ${bars.length} bars solid (good enough to move on: ${need})`, ...t.result.trouble.slice(0, 3).map(x => x.kind === 'change' ? `${x.from}→${x.to} change ${x.problem}` : `${x.to}: ${x.problem}`)];
-        const summary = by === 'accuracy' ? `${Math.round(acc * 100)}% of strums on the beat` : `${t.result.greenCount} of ${bars.length} bars solid at ${t.bpm} bpm`;
-        onDone({ level, score: by === 'accuracy' ? acc : green, summary, shortfall: shortfall.map(chordText), troubles: level !== 'none' ? [] : by === 'accuracy' ? ['losing-beat', 'stiff-strumming'] : ['slow-changes', 'stopping-at-changes'] });
+          ? [`${Math.round(accLoose * 100)}% of the pattern played (good enough to move on: ${Math.round((mo.accuracy ?? 0) * 100)}%)`]
+          : [`${t.result.chordSolidCount} of ${bars.length} bars with clean chords (good enough to move on: ${need})`, ...t.result.trouble.filter(x => x.kind === 'chord' || x.problem === 'missed').slice(0, 3).map(x => x.kind === 'change' ? `${x.from}→${x.to} change ${x.problem}` : `${x.to}: ${x.problem}`)];
+        const summary = by === 'accuracy'
+          ? `${Math.round(accLoose * 100)}% of the pattern played · ${Math.round(acc * 100)}% right on the beat`
+          : `${t.result.chordSolidCount} of ${bars.length} bars with clean chords · ${t.result.greenCount} also on time (${t.bpm} bpm)`;
+        setLast({ level, summary });
+        onDone({ level, score: lenient, summary, shortfall: shortfall.map(chordText), troubles: level !== 'none' ? [] : by === 'accuracy' ? ['losing-beat', 'stiff-strumming'] : ['slow-changes', 'stopping-at-changes'] });
       }} />
       {take && <TakeView take={take} showSave={false} />}
     </div>
@@ -332,7 +351,7 @@ export function Marks({ levels }: { levels: CheckLevels }) {
   if (levels.single || !markText(levels.mastered)) return null;
   return (
     <p className="marks small">
-      <span><span className="mk-sym" aria-hidden>✓</span> Good enough to move on: <strong>{markText(levels.moveOn)}</strong></span>
+      <span><span className="mk-sym" aria-hidden>✓</span> Good enough to move on: <strong>{markText(levels.moveOn, 'moveOn')}</strong></span>
       <span><span className="mk-sym" aria-hidden>★</span> Mastered: <strong>{markText(levels.mastered)}</strong></span>
     </p>
   );
@@ -351,7 +370,7 @@ export function LevelFeedback({ o, levels, note }: { o: Outcome; levels: CheckLe
     <div className="shortfall">
       <h3>Not yet. Here's what fell short</h3>
       <ul className="stagger">{o.shortfall.map((s, k) => <li key={k}>{s}</li>)}</ul>
-      {!levels.single && markText(levels.moveOn) && <p className="small">Good enough to move on: {markText(levels.moveOn)}.</p>}
+      {!levels.single && markText(levels.moveOn) && <p className="small">Good enough to move on: {markText(levels.moveOn, 'moveOn')}.</p>}
       <p className="small">{note ?? 'This is now a priority in your next practice sessions (Today page).'}{o.troubles?.length ? ' These might help:' : ''}</p>
       {!!o.troubles?.length && <div className="trouble-grid">{o.troubles.map(t => <TroubleLink key={t} id={t} />)}</div>}
     </div>
@@ -406,7 +425,7 @@ export function LessonChecks({ lesson }: { lesson: Lesson }) {
           <div key={i} ref={el => { cards.current[i] = el; }} className={`check-card ${counted ? 'passed' : ''} ${mastered ? 'mastered' : ''} ${skipped ? 'moved' : ''}`}>
             <button className="check-head" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
               <span className={`check-dot ${mastered ? 'good star' : passed ? 'good' : skipped ? 'moved' : ''}`} aria-hidden>{mastered ? '★' : passed ? '✓' : skipped ? '↻' : i + 1}</span>
-              <span className="check-title">{titleOf(c)}</span>
+              <span className="check-title">{titleOf(c)}{st?.best !== undefined && !mastered && <span className="check-best small muted"> · best {Math.round(st.best * 100)}%</span>}</span>
               <span className="muted small"><Labels cur={open === i && cur !== 'm' && cur !== 'p' && cur !== 'k' ? 'c' : cur} items={{ s: 'Start', c: 'Close', p: 'Passed', m: 'Mastered', k: 'Moved on' }} /></span>
             </button>
             {open === i && (
@@ -414,6 +433,7 @@ export function LessonChecks({ lesson }: { lesson: Lesson }) {
                 <Marks levels={levels} />
                 {passed && !mastered && !fb && <p className="small muted">Good enough to move on{st?.bestText ? ` (best so far: ${st.bestText})` : ''}. Have another go whenever you like: reaching mastered takes it off your polishing list.</p>}
                 {skipped && <p className="small muted">You moved on from this one. It's on your polishing list and comes back in your daily practice; reaching move-on or mastered here counts too.</p>}
+                <CheckRef.Provider value={{ lessonId: lesson.id, index: i }}>
                 <CheckView levels={levels} onDone={o => {
                   const r = store.checkResult(lesson.id, i, o.level, o.score, o.shortfall, o.summary, 'lesson');
                   for (const sk of lesson.skills) store.record(sk, o.score, o.level !== 'none');
@@ -421,7 +441,9 @@ export function LessonChecks({ lesson }: { lesson: Lesson }) {
                   if (o.level !== 'none') setJustPassed(j => ({ i, lesson: r.newlyPassed, mastered: r.newlyMastered, n: (j?.n ?? 0) + 1 }));
                   if (r.newlyPassed && o.level === 'mastered') setTimeout(() => setOpen(null), 1500);
                 }} />
+                </CheckRef.Provider>
                 {fb && <LevelFeedback o={fb} levels={levels} />}
+                <ScoreTrend state={st} marks={scoreMarks(levels)} />
                 {!counted && fails >= SKIP_AFTER_FAILS && (levels.strict
                   ? <p className="note small skip-note">Checkpoints need <strong>good enough to move on</strong> on every check, so there's no skipping here. A few days of short daily practice on the weak spots usually gets you there.</p>
                   : <div className="move-anyway">
@@ -487,6 +509,7 @@ export function PolishCheck({ lessonId, index, source = 'polish' }: { lessonId: 
           <span className="small muted">Climb a rung after a solid take. Only a take at {target} bpm can count as mastered.</span>
         </div>
       )}
+      <CheckRef.Provider value={{ lessonId, index }}>
       <CheckView key={`${bpm}`} levels={play} onDone={o => {
         let level = o.level;
         let note: string | undefined;
@@ -497,7 +520,9 @@ export function PolishCheck({ lessonId, index, source = 'polish' }: { lessonId: 
         setFb({ o: { ...o, level }, note });
         if (r.newlyMastered) setTimeout(() => celebrate('small', document.querySelector('.polish-check .check-passed')), 300);
       }} />
+      </CheckRef.Provider>
       {fb && <LevelFeedback o={fb.o} levels={levels} note={fb.note ?? (fb.o.level === 'none' ? 'No problem: it comes back sooner in your daily practice.' : undefined)} />}
+      <ScoreTrend state={st} marks={scoreMarks(levels)} />
       {fb?.o.level === 'mastered' && <p className="small muted">That's it off your polishing list. ★</p>}
       {fb && below && fb.o.level !== 'none' && nextRung && <button className="btn" onClick={() => { setBpm(nextRung); setFb(null); }}>Climb to {nextRung} bpm →</button>}
     </div>
