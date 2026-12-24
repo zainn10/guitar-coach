@@ -55,6 +55,15 @@ export interface BarResult {
   looseMatched?: number;
 }
 
+/**
+ * How a bar is shown. A clean chord played early or late ("timing") looks different from a messy one ("amber"):
+ * they're different things to work on, and the first is much less of a problem.
+ */
+export type BarLook = BarStatus | 'timing';
+export function barLook(b: BarResult): BarLook {
+  return b.status === 'amber' && b.chordSolid !== false && Math.abs(b.offsetMs ?? 0) > DEFAULT_TIMING.onTimeMs ? 'timing' : b.status;
+}
+
 export interface TroubleSpot { kind: 'change' | 'chord'; from?: string; to: string; bar: number; problem: string }
 
 export interface TakeResult {

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { engine } from '../audio/engine';
 import { scheduleClicks } from '../audio/metronome';
 import { scheduleStrums } from '../audio/sounds';
-import { analyseTake, Song, TakeResult, barStrums, BarResult } from '../audio/performance';
+import { analyseTake, Song, TakeResult, barStrums, BarResult, barLook } from '../audio/performance';
 import { useStrums } from '../audio/useStrums';
 import { ChordDiagram, chordText } from '../visuals/ChordDiagram';
 import { CHORDS, chordById, THRESHOLDS } from '../content';
@@ -12,6 +12,9 @@ import { effectiveLatency, store } from '../storage/store';
 import { useStore, startMic, stopMic, micErrorText, MicIcon, Swap, Labels, Spinner } from '../ui';
 
 export interface Take { signal: Float32Array; sr: number; downbeats: number[]; result: TakeResult; bpm: number; song: Song }
+
+/** The chord itself was fine, but strums of the pattern weren't heard. */
+export const hasGaps = (b: BarResult) => (!b.chordResult || b.chordResult.verdict === 'clean') && (b.expected ?? 1) > 1 && (b.matched ?? 0) < (b.expected ?? 1);
 
 /** A short verdict for one bar, shown the moment it's been played. */
 export function barVerdict(b: BarResult): { word: string; detail: string } {
@@ -24,19 +27,28 @@ export function barVerdict(b: BarResult): { word: string; detail: string } {
   if (issue) return { word: 'Messy', detail: chordText(`${issue.message} ${issue.fix}`) };
   // the chord was fine: timing is only ever a tip
   const off = b.offsetMs ?? 0;
-  if (Math.abs(off) > THRESHOLDS.timing.onTimeMs) {
+  if (barLook(b) === 'timing') {
     const way = off > 0 ? 'late' : 'early';
-    return { word: r ? 'Clean chord' : `A bit ${way}`, detail: `${r ? 'Nicely played, just' : 'Just'} a bit ${way}. That tightens up with practice.` };
+    return { word: r ? `Clean, a bit ${way}` : `A bit ${way}`, detail: `${r ? 'The chord was good. ' : ''}Timing tightens up with practice.` };
   }
+  if (hasGaps(b)) return { word: b.status === 'red' ? 'Most strums missing' : 'Some strums missing', detail: `${r ? 'The chord was good. ' : ''}I heard ${b.matched} of the ${b.expected} strums in the pattern. Keep your hand moving, even if some miss.` };
   const other = b.messages.find(m => !/ (late|early)\.$/.test(m)) ?? b.messages[0];
   return { word: 'Messy', detail: chordText(other?.replace(/^Bar \d+( \([^)]*\))?:\s*/, '') ?? 'Some strings or strums were not clean.') };
 }
 
-export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, startLabel = 'Start', compact = false, bigSummary }: {
+export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, startLabel = 'Start', compact = false, bigSummary, repeat = false, autoStart = 0, loopNote, onLoopEnd }: {
   song: Song; bpm: number; barRange?: [number, number]; loops?: number;
-  onResult: (take: Take) => void; onStart?: () => void; startLabel?: string; compact?: boolean;
+  /** return 'stop' to end a repeating loop */
+  onResult: (take: Take) => void | 'stop'; onStart?: () => void; startLabel?: string; compact?: boolean;
   /** shown inside Big screen after a take (result, best, progress), so there's no need to leave it */
   bigSummary?: ReactNode;
+  /** loop practice: start the next round by itself (count-in first) until Stop is pressed */
+  repeat?: boolean;
+  /** change this number to start straight away (the learner pressed "Start loop") */
+  autoStart?: number;
+  /** what's happening in the loop: shown in the runner, so it's there in Big screen too */
+  loopNote?: ReactNode;
+  onLoopEnd?: () => void;
 }) {
   const { settings } = useStore();
   const [phase, setPhase] = useState<'idle' | 'starting' | 'running' | 'analysing' | 'demo'>('idle');
@@ -68,7 +80,40 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
   const sequence: number[] = [];
   for (let l = 0; l < loops; l++) for (let b = b0; b <= b1; b++) sequence.push(b - 1);
   useStrums(() => setFlash(f => f + 1), phase === 'running');
-  useEffect(() => () => { cancel.current(); stopDemo.current(); stopGuide.current(); }, []);
+  // `runId` changes whenever a take is stopped, so a take that was still starting up knows not to carry on
+  const runId = useRef(0);
+  const busy = useRef(false);
+  const again = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [looping, setLooping] = useState(false);
+  const loopRef = useRef(false);
+  const startRef = useRef<() => void>(() => {});
+  const setLoop = (on: boolean) => { loopRef.current = on; setLooping(on); };
+  const halt = () => {
+    runId.current++; busy.current = false;
+    if (again.current) clearTimeout(again.current);
+    cancel.current(); cancel.current = () => {}; stopGuide.current(); stopMic();
+  };
+  const stopAll = () => { const was = loopRef.current; halt(); setPos(null); setPhase('idle'); setLoop(false); if (was) onLoopEnd?.(); };
+  useEffect(() => () => { if (busy.current || loopRef.current) halt(); stopDemo.current(); stopGuide.current(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // a different tempo or section stops what's playing, except the loop's own step up between rounds
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) { firstRun.current = false; return; }
+    stopDemo.current();
+    if (loopRef.current ? !repeat : busy.current) stopAll();
+  }, [bpm, b0, b1, repeat]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Esc turns the mic off; in a loop that also means "stop going round", even in the breath between rounds
+  useEffect(() => {
+    if (!looping) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') stopAll(); };
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, [looping]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!autoStart) return;
+    box.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    startRef.current();
+  }, [autoStart]);
 
   /** The strums of the bars in `seq`, as times: bar k starts at `firstBar + k * barDur`. */
   const strumTimes = (seq: number[], firstBar: number, beatDur: number) => {
@@ -96,11 +141,16 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
   };
 
   const start = async () => {
+    if (busy.current) halt();
+    const id = ++runId.current;
+    busy.current = true;
+    setLoop(repeat);
     setErr(null); setLive({}); setLastLive(null);
     stopDemo.current();
     onStart?.();
     setPhase('starting'); // answered at once: the mic can take a moment to start
-    try { await startMic(); } catch (e) { setErr(micErrorText(e)); setPhase('idle'); return; }
+    try { await startMic(); } catch (e) { if (id === runId.current) { stopAll(); setErr(micErrorText(e)); } return; }
+    if (id !== runId.current) { if (!busy.current) stopMic(); return; } // stopped while the mic was starting
     const ctx = engine.ctx!;
     const sr = engine.sampleRate;
     const s = { ...song, bpm };
@@ -140,17 +190,18 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
         }
       }
     }, 25);
-    cancel.current = () => { stopped = true; clicks.cancel(); stopGuide.current(); clearInterval(timer); stopMic(); setPos(null); setPhase('idle'); };
+    cancel.current = () => { stopped = true; clicks.cancel(); stopGuide.current(); clearInterval(timer); };
     const L = Math.round((lat.ms / 1000) * sr);
     const recFrom = Math.round(t0 * sr) - Math.round(0.3 * sr);
     const recTo = Math.round(end * sr) + L + Math.round(0.3 * sr);
     try { await engine.waitForFrame(recTo, (end - ctx.currentTime) * 1000 + 5000); }
-    catch { if (!stopped) cancel.current(); return; }
+    catch { if (!stopped) stopAll(); return; }
     if (stopped) return;
     clearInterval(timer); setPos(null); setPhase('analysing');
     const signal = engine.getRange(recFrom, recTo);
     stopMic();
     await new Promise(r => setTimeout(r, 30));
+    if (id !== runId.current) return;
     // Build a song made of exactly the bars played, so scoring lines up with the take.
     const played: Song = { ...s, bars: sequence.map(i => song.bars[i]) };
     const downbeats = sequence.map((_, k) => Math.round((t0 + (song.countInBars + k) * barDur) * sr) + L - recFrom);
@@ -158,13 +209,23 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
     // number bars as in the original song
     result.bars.forEach((b, k) => { b.bar = sequence[k] + 1; b.messages = b.messages.map(m => m.replace(/^Bar \d+/, `Bar ${sequence[k] + 1}`)); });
     result.trouble.forEach(t => { t.bar = sequence[t.bar - 1] + 1; });
+    busy.current = false; cancel.current = () => {};
+    const verdict = onResult({ signal, sr, downbeats, result, bpm, song: played });
+    if (loopRef.current && verdict !== 'stop') {
+      // next round: a short breath (this round's bar colours stay up), then the count-in again
+      setPhase('starting');
+      again.current = setTimeout(() => { if (loopRef.current) startRef.current(); }, 1200);
+      return;
+    }
     setPhase('idle');
     setLive({}); setLastLive(null);
-    onResult({ signal, sr, downbeats, result, bpm, song: played });
+    if (loopRef.current) { setLoop(false); onLoopEnd?.(); }
   };
+  startRef.current = start;
 
   const running = phase === 'running' || phase === 'demo';
   const demoing = phase === 'demo';
+  const stoppable = phase === 'running' || looping; // a loop can be stopped at any moment, also between rounds
   const k = pos && pos.bar >= 0 ? Math.min(pos.bar, sequence.length - 1) : 0;
   const counting = running && (!pos || pos.bar < 0);
   const curBar = sequence[k];
@@ -179,15 +240,16 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
     <div ref={box} className={`take-runner ${compact ? 'compact' : ''} ${big ? 'stage-mode' : ''} ${big && bigSummary && phase === 'idle' ? 'has-result' : ''}`}>
       {/* Big screen: the last result, your best and your progress at the top; the buttons stay put at the bottom */}
       {big && bigSummary && phase === 'idle' && bigSummary}
+      {loopNote && <div className="loop-note" aria-live="polite">{loopNote}</div>}
       <ol className="bar-strip" aria-label="Bars">
         {sequence.slice(0, 16).map((bi, i) => (
-          <li key={i} className={`${running && !counting && i === k ? 'now' : ''} ${live[i] ? `s-${live[i].status}` : ''}`} title={live[i] ? barVerdict(live[i]).word : undefined}><span className="bar-no">{bi + 1}</span>{chordText(song.bars[bi])}
+          <li key={i} className={`${running && !counting && i === k ? 'now' : ''} ${live[i] ? `s-${barLook(live[i])}` : ''}`} title={live[i] ? barVerdict(live[i]).word : undefined}><span className="bar-no">{bi + 1}</span>{chordText(song.bars[bi])}
             {/* secondary action: the current bar ticks with the beat */}
             {running && !counting && i === k && pos && <i key={`${pos.bar}-${pos.beat}`} className="beat-tick" aria-hidden />}
           </li>
         ))}
       </ol>
-      {(running || phase === 'idle' || phase === 'starting') && (
+      {(
         <div className="stage">
           <div className="stage-main">
             <p className="stage-label">{demoing ? (counting ? 'Example: count-in' : 'Example: listen') : counting ? 'Get ready' : running ? 'Now' : 'First chord'}</p>
@@ -209,7 +271,7 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
             <div className="live-verdict" aria-live="polite">
               {running && lastLive !== null && live[lastLive] && (() => {
                 const v = barVerdict(live[lastLive]);
-                return <><span className={`lv-word s-${live[lastLive].status}`}>Bar {sequence[lastLive] + 1}: {v.word}</span><span className="lv-detail small">{v.detail}</span></>;
+                return <><span className={`lv-word s-${barLook(live[lastLive])}`}>Bar {sequence[lastLive] + 1}: {v.word}</span><span className="lv-detail small">{v.detail}</span></>;
               })()}
             </div>
             {/* the "Next" chord is shown from the start (as "Then"), so its space is never an empty gap and the buttons below never move */}
@@ -219,17 +281,17 @@ export function TakeRunner({ song, bpm, barRange, loops = 1, onResult, onStart, 
       )}
       <div className="row wrap take-buttons">
         {/* one button that never changes size: Start → Starting… → Stop (mic off) → Checking… */}
-        <button data-pedal="go" data-pedal-prio="2" className={`btn big take-go ${phase === 'running' ? 'stop' : 'primary'}`}
-          onClick={phase === 'running' ? () => cancel.current() : start} disabled={phase === 'analysing' || phase === 'starting'} aria-busy={phase === 'analysing' || phase === 'starting'}>
-          <Labels cur={phase === 'running' ? 'run' : phase === 'starting' ? 'start' : phase === 'analysing' ? 'check' : 'idle'}
-            items={{ idle: startLabel, start: <><Spinner /> Starting…</>, run: 'Stop (mic off)', check: <><Spinner /> Checking…</> }} />
+        <button data-pedal="go" data-pedal-prio="2" className={`btn big take-go ${stoppable ? 'stop' : 'primary'}`}
+          onClick={stoppable ? stopAll : start} disabled={!stoppable && (phase === 'analysing' || phase === 'starting')} aria-busy={phase === 'analysing' || phase === 'starting'}>
+          <Labels cur={stoppable ? 'run' : phase === 'starting' ? 'start' : phase === 'analysing' ? 'check' : 'idle'}
+            items={{ idle: startLabel, start: <><Spinner /> Starting…</>, run: repeat ? 'Stop loop' : 'Stop (mic off)', check: <><Spinner /> Checking…</> }} />
         </button>
         <button className="btn" onClick={toggleBig} title="Fill the screen so you can read it from further away">{big ? '⤡ Normal size' : '⛶ Big screen'}</button>
         {/* hidden, not removed, during a take: its space stays, so the other buttons don't move */}
-        <button className="btn big fixed-w-demo" style={phase === 'running' ? { visibility: 'hidden' } : undefined} onClick={demo} disabled={phase === 'analysing' || phase === 'starting'}><Swap on={demoing} a="■ Stop example" b="▶ Hear how it should sound" /></button>
-        <span className="small muted"><MicIcon on={phase === 'running'} /> {phase === 'running' ? 'Microphone on for this take.' : 'Mic switches on for the take only.'}</span>
+        <button className="btn big fixed-w-demo" style={stoppable ? { visibility: 'hidden' } : undefined} onClick={demo} disabled={phase === 'analysing' || phase === 'starting'}><Swap on={demoing} a="■ Stop example" b="▶ Hear how it should sound" /></button>
+        <span className="small muted mic-line"><MicIcon on={phase === 'running'} /> {looping ? 'Microphone on until you stop the loop.' : phase === 'running' ? 'Microphone on for this take.' : 'Mic switches on for the take only.'}</span>
       </div>
-      {phase !== 'running' && (
+      {!stoppable && (
         <label className={`small guide-toggle ${settings.headphones ? '' : 'muted'}`}>
           <input type="checkbox" checked={!!settings.guideGuitar && settings.headphones} disabled={!settings.headphones} onChange={e => store.setSettings({ guideGuitar: e.target.checked })} />
           {' '}Faint guide guitar while I play{settings.headphones ? ' (so you can join in at the same pace)' : ': needs headphones, or the microphone would hear it as your playing. Switch to headphones in Settings.'}

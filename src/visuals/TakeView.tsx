@@ -6,6 +6,7 @@ import { encodeWav } from '../audio/wav';
 import { saveRecording } from '../storage/folder';
 import { ChordDiagram, statusStyle, chordText } from './ChordDiagram';
 import { SongMap, SongMapKey } from './SongMap';
+import { barLook } from '../audio/performance';
 import { chordById } from '../content';
 import { STRING_SHORT } from '../audio/notes';
 import { useStore } from '../ui';
@@ -64,18 +65,18 @@ export function TakeView({ take, onFixIt, showSave = true }: { take: Take; onFix
     <div className="take-view">
       <p className="headline">{result.headline}</p>
       <DelayHint take={take} />
-      <SongMap bars={result.bars} beatMs={beatMs} selected={sel === undefined ? undefined : result.bars[sel]?.bar} onSelect={b => setSel(result.bars.findIndex(x => x.bar === b))} />
+      <SongMap bars={result.bars} beatMs={beatMs} selected={sel} onSelect={setSel} />
       <SongMapKey />
       {range && onFixIt && (
         <div className="fixit">
           <div>
-            <strong>Fix it:</strong> loop bars {range[0]}–{range[1]} slower, then speed back up as they get clean.
+            <strong>Fix it:</strong> loop {range[0] === range[1] ? `bar ${range[0]}` : `bars ${range[0]}–${range[1]}`} slower, then speed back up as they get clean.
           </div>
           <button className="btn primary" onClick={() => onFixIt(range)}>Start fix-it loop</button>
         </div>
       )}
       {bar && (
-        <div className={`bar-detail s-${bar.status}`}>
+        <div className={`bar-detail s-${barLook(bar)}`}>
           <div className="row spread wrap">
             <h3>Bar {bar.bar}: {chordText(bar.prevChord && bar.prevChord !== bar.chord.split(' ')[0] ? `${bar.prevChord} → ${bar.chord}` : bar.chord)}</h3>
             <div className="row">

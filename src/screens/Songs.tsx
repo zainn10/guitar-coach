@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { SONGS, songById, chordById, THRESHOLDS } from '../content';
 import { Song } from '../audio/performance';
 import { TakeRunner, Take } from '../checks/TakeRunner';
 import { ScoreTrend } from '../checks/ScoreTrend';
 const songMarks = () => ({ moveOn: (THRESHOLDS.mastery as { moveOn?: { song?: { minGreen?: number } } }).moveOn?.song?.minGreen, mastered: THRESHOLDS.mastery.song.minGreen });
 import type { CheckState, TakeSummary } from '../storage/store';
+import { BarResults } from '../visuals/SongMap';
 import { TakeView } from '../visuals/TakeView';
 import { chordSymbol, chordText } from '../visuals/ChordDiagram';
 import { capoFor } from '../engine/capo';
@@ -24,29 +25,43 @@ export function ladderFor(song: Song) {
   return l ?? { bpm: song.startBpm ?? Math.max(40, song.bpm - 20), cleanReps: 0, best: 0 };
 }
 
+export interface LoopState { range: [number, number]; bpm: number; round: number; note?: string }
+
+/** After a loop round (the section twice through): one pass with every chord clean steps the tempo up, whatever the timing. */
+export function nextRound(l: LoopState, bars: { chordSolid?: boolean }[], targetBpm: number): LoopState {
+  const n = l.range[1] - l.range[0] + 1;
+  const passes = [bars.slice(0, n), bars.slice(n)].filter(p => p.length === n).map(p => p.filter(b => b.chordSolid).length);
+  const best = Math.max(0, ...passes);
+  const round = l.round + 1;
+  if (best < n) return { ...l, round, note: `Best pass last round: ${best} of ${n} bar${n === 1 ? '' : 's'} with clean chords. Same tempo again.` };
+  if (l.bpm >= targetBpm) return { ...l, round, note: 'Clean at full tempo! Keep going, or stop whenever you like.' };
+  const bpm = Math.min(targetBpm, l.bpm + 5);
+  return { ...l, round, bpm, note: `Clean! Up to ${bpm} bpm.` };
+}
+
 export function SongPractice({ song, onDone }: { song: Song; onDone?: () => void }) {
   const d = useStore();
   const ladder = ladderFor(song);
   const [bpm, setBpm] = useState(ladder.bpm);
   const [take, setTake] = useState<Take | null>(null);
-  const [fix, setFix] = useState<{ range: [number, number]; bpm: number; clean: number } | null>(null);
+  const [fix, setFix] = useState<LoopState | null>(null);
+  const [loopStart, setLoopStart] = useState(0); // changes when "Start loop" is pressed
+  const lastRound = useRef<Take | null>(null);
+  const beginLoop = (range: [number, number], at: number) => { setFix({ range, bpm: at, round: 1 }); setMsg(null); setTake(null); setLoopStart(n => n + 1); };
   const [msg, setMsg] = useState<string | null>(null);
   const [loopFrom, setLoopFrom] = useState(1);
   const [loopTo, setLoopTo] = useState(Math.min(4, song.bars.length));
   const minGreen = THRESHOLDS.mastery.song.minGreen;
 
   const afterTake = (t: Take) => {
-    setTake(t);
     if (fix) {
-      const clean = t.result.greenCount === t.result.bars.length;
-      if (clean) {
-        const next = Math.min(song.bpm, fix.bpm + 5);
-        if (fix.bpm >= song.bpm || next === fix.bpm) { setMsg(`Those bars are clean at ${fix.bpm} bpm. Fix-it loop complete!`); setFix(null); }
-        else { setFix({ ...fix, bpm: next, clean: fix.clean + 1 }); setMsg(`Clean! Speeding up to ${next} bpm.`); }
-      } else setMsg('Not clean yet. Same tempo again: relax and keep going.');
-      recordTake(song.id, t, song.bpm);
+      lastRound.current = t;
+      recordTake(song.id, t, song.bpm, true);
+      if (t.result.bars.every(b => b.onsetFrame === null)) { setFix({ ...fix, note: 'I didn\'t hear any strums that round, so the loop stopped. Press Start loop when you\'re ready.' }); return 'stop' as const; }
+      setFix(nextRound(fix, t.result.bars, song.bpm));
       return;
     }
+    setTake(t);
     recordTake(song.id, t, song.bpm);
     const ratio = t.result.greenCount / t.result.bars.length;
     const l = ladderFor(song);
@@ -84,18 +99,22 @@ export function SongPractice({ song, onDone }: { song: Song; onDone?: () => void
           <div className="row wrap">
             <label>From bar <select value={loopFrom} onChange={e => { const v = +e.target.value; setLoopFrom(v); if (loopTo < v) setLoopTo(v); }}>{song.bars.map((b, i) => <option key={i} value={i + 1}>{i + 1}: {chordText(b)}</option>)}</select></label>
             <label>to bar <select value={loopTo} onChange={e => setLoopTo(+e.target.value)}>{song.bars.map((b, i) => i + 1 >= loopFrom && <option key={i} value={i + 1}>{i + 1}: {chordText(b)}</option>)}</select></label>
-            <button className="btn primary" onClick={() => { setFix({ range: [loopFrom, loopTo], bpm, clean: 0 }); setMsg(null); setTake(null); }}>Loop these bars</button>
+<button className="btn primary" onClick={() => beginLoop([loopFrom, loopTo], bpm)}>▶ Start loop</button>
           </div>
-          <p className="small muted">Plays those bars twice through at the current tempo. Each clean pass speeds it up by 5.</p>
+          <p className="small muted">Counts you in, then goes round and round until you press Stop. Play one pass with clean chords and it speeds up by 5 bpm. Being a bit early or late is fine.</p>
         </details>
       )}
-      {fix && <p className="note warn"><strong>Fix-it loop:</strong> bars {fix.range[0]}–{fix.range[1]}, twice through, at {fix.bpm} bpm. <button className="btn link" onClick={() => setFix(null)}>Exit loop</button></p>}
-      <TakeRunner key={fix ? `fix-${fix.bpm}` : `song-${bpm}`} onStart={() => { setTake(null); setMsg(null); }} song={song} bpm={fix ? fix.bpm : bpm} barRange={fix?.range} loops={fix ? 2 : 1}
-        startLabel={take ? 'Play again' : 'Start'} onResult={afterTake}
-        bigSummary={take ? <div className="take-big-summary"><p className="tbs-score">{take.result.headline.replace(' Tap a bar to see what happened.', '')}</p>{msg && <p className="small">{msg}</p>}<ScoreTrend state={songTrend(d.takes, song.id)} big marks={songMarks()} /></div> : null} />
+      <TakeRunner onStart={() => { setTake(null); setMsg(null); }} song={song} bpm={fix ? fix.bpm : bpm} barRange={fix?.range} loops={fix ? 2 : 1}
+        repeat={!!fix} autoStart={loopStart} onLoopEnd={() => { if (fix && lastRound.current) setTake(lastRound.current); lastRound.current = null; }}
+        loopNote={fix && <>
+          <p><strong>Looping {fix.range[0] === fix.range[1] ? `bar ${fix.range[0]}` : `bars ${fix.range[0]}–${fix.range[1]}`}</strong> · round {fix.round} · {fix.bpm} bpm <button className="btn link" onClick={() => { setFix(null); setTake(null); }}>Back to the whole song</button></p>
+          <p className="small">{fix.note ?? 'Goes round until you press Stop. One pass with clean chords speeds it up by 5 bpm.'}</p>
+        </>}
+        startLabel={fix ? 'Start loop' : take ? 'Play again' : 'Start'} onResult={afterTake}
+        bigSummary={take ? <div className="take-big-summary"><p className="tbs-score">{take.result.headline.replace(' Tap a bar to see what happened.', '')}</p>{msg && <p className="small">{msg}</p>}<BarResults bars={take.result.bars} beatMs={60000 / take.bpm} />{!fix && <ScoreTrend state={songTrend(d.takes, song)} big marks={songMarks()} />}</div> : null} />
       {msg && <p className="note ok" role="status">{msg}</p>}
-      <ScoreTrend state={songTrend(d.takes, song.id)} marks={songMarks()} />
-      {take && <Card title="Song map"><TakeView take={take} onFixIt={range => { setFix({ range, bpm: Math.max(40, (fix?.bpm ?? bpm) - 15), clean: 0 }); setMsg(null); }} /></Card>}
+      <ScoreTrend state={songTrend(d.takes, song)} marks={songMarks()} />
+      {take && <Card title="Song map"><TakeView take={take} onFixIt={range => beginLoop(range, Math.max(40, (fix?.bpm ?? bpm) - 15))} /></Card>}
       {onDone && <button className="btn" onClick={onDone}>Done with this song</button>}
     </div>
   );
@@ -164,8 +183,8 @@ export function Songs({ sub }: { sub?: string }) {
 }
 
 /** A song's last full takes (not fix-it loops) as a score history: share of bars solid, best so far. */
-export function songTrend(takes: TakeSummary[], songId: string): CheckState | undefined {
-  const mine = takes.filter(t => t.song === songId && t.statuses.length > 0);
+export function songTrend(takes: TakeSummary[], song: Pick<Song, 'id' | 'bars'>): CheckState | undefined {
+  const mine = takes.filter(t => t.song === song.id && t.statuses.length >= song.bars.length);
   if (!mine.length) return undefined;
   const moveOn = (THRESHOLDS.mastery as { moveOn?: { song?: { minGreen?: number } } }).moveOn?.song?.minGreen ?? 0.6;
   const mastered = THRESHOLDS.mastery.song.minGreen;

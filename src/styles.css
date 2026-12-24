@@ -1465,3 +1465,56 @@ input[type="range"] { accent-color: var(--accent); cursor: pointer; }
 .take-runner.stage-mode .guide-toggle { order: -1; }
 .take-runner.stage-mode.has-result .stage, .take-runner.stage-mode.has-result .bar-strip, .take-runner.stage-mode.has-result .guide-toggle { display: none; }
 @media (max-width: 760px) { .take-runner.stage-mode { padding-inline: 16px; } .take-buttons .btn { flex-shrink: 0; } }
+/* Loop practice status: two fixed lines, so nothing below it moves between rounds */
+.loop-note { padding: 10px 14px; margin-bottom: 10px; border-radius: var(--r-nested, 10px); background: var(--surface-2); min-height: 5.2em; }
+.loop-note p { margin: 0 0 4px; }
+.take-runner.stage-mode .loop-note { font-size: 1.2rem; margin: 0; }
+/* Big screen: chord diagrams shrink to the height that's left, so the pinned buttons never cover them */
+.take-runner.stage-mode .stage { min-height: 0; align-items: start; }
+.take-runner.stage-mode .stage svg { width: auto; max-width: 100%; height: auto; }
+.take-runner.stage-mode .stage-main svg { height: clamp(150px, calc(100dvh - 430px), 520px); }
+.take-runner.stage-mode .next svg { height: clamp(90px, calc(100dvh - 660px), 240px); }
+.loop-note { min-height: 4.6em; }
+@media (max-width: 760px) {
+  .take-runner.stage-mode { padding-top: 14px; gap: 6px; }
+  .take-runner.stage-mode .stage { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 0 1 auto; }
+  .take-runner.stage-mode .stage-main svg { height: clamp(120px, calc(100dvh - 620px), 340px); }
+  .take-runner.stage-mode .bar-strip { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin: 4px 0; }
+  .take-runner.stage-mode .bar-strip li { font-size: .85rem; padding: 3px 0; }
+  .take-runner.stage-mode .beats .beat { width: 46px; height: 40px; font-size: 1.1rem; }
+  .take-runner.stage-mode .pattern-line { font-size: 1.4rem; margin: 2px 0; }
+  .take-runner.stage-mode .lv-word { font-size: 1.2rem; }
+  .take-runner.stage-mode .lv-detail { font-size: .95rem; }
+  .take-runner.stage-mode .next svg, .take-runner.stage-mode .heard, .take-runner.stage-mode .stage-side > p.small { display: none; }
+  .take-runner.stage-mode .stage-side { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .take-runner.stage-mode .next { display: flex; gap: 10px; align-items: baseline; margin: 0; }
+  .take-runner.stage-mode .next p { margin: 0; }
+  .take-runner.stage-mode .live-verdict { min-height: 4em; margin: 0; text-align: center; justify-items: center; }
+  .take-runner.stage-mode .loop-note { font-size: 1rem; }
+  .take-runner.stage-mode .mic-line { display: none; }
+  .take-runner.stage-mode .take-buttons { gap: 8px; }
+  .take-runner.stage-mode .take-buttons .btn { padding-inline: 16px; }
+  .take-runner.stage-mode .take-buttons .fixed-w-demo { order: -1; }
+  .take-runner.stage-mode .take-buttons .fixed-w-demo[style*="hidden"] { display: none; }
+}
+@media (min-width: 761px) {
+  .take-runner.stage-mode .stage-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-content: start; }
+  .take-runner.stage-mode .stage-side > * { grid-column: 1; }
+  .take-runner.stage-mode .stage-side > .next { grid-column: 2; grid-row: 1 / span 6; }
+  .take-runner.stage-mode .next svg { height: clamp(110px, calc(100dvh - 560px), 240px); }
+}
+/* A clean chord played early or late: light green with a dashed edge, clearly not the solid amber of a messy one */
+.s-timing, .bar-strip li.s-timing, .lv-word.s-timing { background: color-mix(in srgb, var(--ok) 22%, var(--surface)); color: var(--fg); }
+.bar-strip li.s-timing, .bar-cell.s-timing, .map-key .k.s-timing, .lv-word.s-timing { border: 2px dashed var(--ok); }
+.bar-detail.s-timing { background: none; border-left: 6px dashed var(--ok); }
+.bar-strip li.now { border: 2px solid var(--fg); }
+.bar-cell.sel { outline: 3px solid var(--fg); outline-offset: 1px; }
+.bar-word { font-size: .72rem; font-weight: 600; line-height: 1.1; }
+.big-bars .song-map { grid-template-columns: repeat(auto-fit, minmax(68px, 110px)); margin: 6px 0; }
+.big-bars .big-bar-line { margin: 0 0 6px; min-height: 2.8em; }
+.big-bars .map-key { margin: 0; font-size: .85rem; }
+@media (max-width: 760px) { .big-bars .song-map { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .take-runner.stage-mode .stage-main { width: 100%; text-align: center; }
+  .take-runner.stage-mode .stage-main .chord-diagram { width: fit-content !important; max-width: 100%; margin: 0 auto; }
+}

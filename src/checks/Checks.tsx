@@ -19,6 +19,7 @@ import { StrumPattern } from '../visuals/StrumPattern';
 import { ChordCheckBody } from '../screens/ChordCheck';
 import { ChangeDrill } from './ChangeDrill';
 import { TakeRunner, Take } from './TakeRunner';
+import { BarResults } from '../visuals/SongMap';
 import { CheckRef, ScoreTrend, scoreMarks, useCheckState } from './ScoreTrend';
 import { TakeView } from '../visuals/TakeView';
 import { chordText } from '../visuals/ChordDiagram';
@@ -162,6 +163,7 @@ function TimedTakeCheck({ song, bpm, levels, by, onDone, recordAs }: { song: Son
     <div className={`take-big-summary lvl-${last.level}`}>
       <p className="tbs-level">{last.level === 'mastered' ? '★ Mastered' : last.level === 'moveOn' ? '✓ Good enough to move on' : 'Not yet: keep going'}</p>
       <p className="tbs-score">{last.summary}</p>
+      <BarResults key={take.downbeats[0] + take.result.headline} bars={take.result.bars} beatMs={60000 / take.bpm} />
       <ScoreTrend state={st} big marks={scoreMarks(levels)} />
     </div>
   ) : null;

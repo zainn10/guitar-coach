@@ -43,6 +43,10 @@ Personal context about the user is deliberately NOT kept in this public reposito
   timing. Timing alone never turns a bar red, and chord problems are always named before timing.
 - Every check shows best so far + the last tries (`src/checks/ScoreTrend.tsx`, `CheckState.recent`). Big screen
   shows the result and Try again without leaving it.
+- Early/late with a clean chord has its own look (`barLook` = 'timing': light green, dashed, "late"/"early"), never
+  the amber of a messy bar. The word on a bar (`lookWord`) and its explanation (`barVerdict`) must agree.
+- Loop practice (`repeat` in TakeRunner, `nextRound` in Songs) keeps going round until Stop; one pass of clean
+  chords steps up 5 bpm. Loop rounds never count as song scores. Don't key TakeRunner by tempo: it drops Big screen.
 - Songs are chord progressions only: no lyrics, melodies, riffs or solos of copyrighted songs.
 - "Ask Claude" uses the user's own API key, stored in the browser only, excluded from backups.
 - Never commit personal information about the user to this repository.
